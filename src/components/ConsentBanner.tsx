@@ -46,7 +46,10 @@ const ConsentBanner = () => {
         "bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+60px+0.75rem)]",
         onAdmin && "md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]",
       )
-    : "bottom-[max(0.75rem,env(safe-area-inset-bottom))]";
+    : pathname === "/login"
+      ? // Over the photo, never over the form
+        "top-[max(0.75rem,env(safe-area-inset-top))] md:bottom-3 md:left-3 md:right-auto md:top-auto"
+      : "bottom-[max(0.75rem,env(safe-area-inset-bottom))]";
 
   return (
     <section

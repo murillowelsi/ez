@@ -271,7 +271,7 @@ const AthleteProfile = () => {
           </TabsContent>
 
           <TabsContent value="pain" className="mt-4">
-            {user && <PainHistory athleteId={user.uid} />}
+            {user && <PainHistory athleteId={user.uid} className="rounded-3xl" />}
           </TabsContent>
 
           <TabsContent value="activities" className="mt-4 space-y-5">

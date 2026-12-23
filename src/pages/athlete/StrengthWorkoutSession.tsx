@@ -1363,7 +1363,7 @@ const StrengthWorkoutSession = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <ListSkeleton className="mx-auto max-w-2xl p-4 pt-[max(1rem,env(safe-area-inset-top))]" rows={4} avatar={false} />
       </div>
     );
@@ -1371,7 +1371,7 @@ const StrengthWorkoutSession = () => {
 
   if (!assignment || assignment.workout.type !== "strength") {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+      <div className="min-h-dvh bg-background flex flex-col items-center justify-center p-4">
         <p className="text-muted-foreground mb-4">{t.athlete.session.workoutNotFound}</p>
         <Button type="button" onClick={() => navigate("/athlete")}>{t.athlete.session.goBack}</Button>
       </div>
@@ -1452,7 +1452,7 @@ const StrengthWorkoutSession = () => {
         onShare={handleShareSummary}
       />
     )}
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-dvh bg-background flex flex-col">
       {/* Header — before start only; once started the controls live in the floating glass bar */}
       {!isWorkoutStarted && (
         <header className="sticky top-0 z-50 bg-background border-b border-border">

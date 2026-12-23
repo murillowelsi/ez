@@ -860,7 +860,7 @@ const AthleteWorkoutView = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-dvh bg-background">
         <DetailSkeleton className="mx-auto max-w-2xl p-4 pt-[max(1rem,env(safe-area-inset-top))]" />
       </div>
     );
@@ -868,7 +868,7 @@ const AthleteWorkoutView = () => {
 
   if (!assignment) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+      <div className="min-h-dvh bg-background flex flex-col items-center justify-center p-4">
         <p className="text-muted-foreground mb-4">{t.athlete.workoutView.workoutNotFound}</p>
         <Button onClick={() => navigate("/athlete")}>{t.athlete.workoutView.goBack}</Button>
       </div>

@@ -156,15 +156,15 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
   );
 
   return (
-    <div className={cn("ez-shell bg-background", fullHeight ? "h-dvh overflow-hidden" : "min-h-screen")}>
+    <div className={cn("ez-shell bg-background", fullHeight ? "h-dvh overflow-hidden" : "min-h-dvh")}>
       <div className={cn(immersive && "max-md:hidden")}>
         <AdminTopBar chatUnreadCount={chatUnreadCount} pageTitle={pageTitle} />
       </div>
 
-      <div className={cn("pt-[73px] flex", fullHeight ? "h-dvh" : "min-h-[calc(100vh-73px)]")}>
+      <div className={cn("pt-[73px] flex", fullHeight ? "h-dvh" : "min-h-[calc(100dvh-73px)]")}>
         {/* Desktop Sidebar */}
         <aside className={cn(
-          "ez-sidebar hidden md:flex border-r bg-card flex-col fixed left-0 top-[73px] h-[calc(100vh-73px)] overflow-clip transition-[width] duration-300",
+          "ez-sidebar hidden md:flex border-r bg-card flex-col fixed left-0 top-[73px] h-[calc(100dvh-73px)] overflow-clip transition-[width] duration-300",
           "w-20"
         )}>
           <SideNav

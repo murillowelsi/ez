@@ -1,9 +1,10 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import runPhoto from "@/assets/login-run.webp";
+import { GlassButton } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -64,123 +65,94 @@ const AdminLogin = () => {
   // form on screen with the button busy instead of a full-screen spinner.
   const busy = loading || authLoading;
 
+  // The browser's own fill colour would hide the glass
+  const fieldText = "[&:-webkit-autofill]:[-webkit-text-fill-color:currentColor] [&:-webkit-autofill]:[transition:background-color_99999s]";
+
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Hero / Brand section */}
-      <div className="relative flex flex-col items-center justify-end bg-linear-to-b from-primary/10 via-primary/5 to-background pt-16 pb-10 px-6 overflow-hidden">
-        {/* Decorative circle behind logo */}
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-primary/8 blur-2xl pointer-events-none" />
-
-        {/* Logo */}
-        <div className="relative mb-4 w-20 h-20 rounded-2xl bg-linear-to-br from-primary/20 to-primary/10 border border-primary/30 flex items-center justify-center shadow-lg">
-          <span className="font-display font-black text-4xl tracking-tighter text-primary leading-none">
-            EZ
-          </span>
-        </div>
-
-        {/* Brand name */}
-        <h1 className="font-display font-extrabold text-2xl tracking-tight text-foreground text-center leading-tight">
-          EZ Training Hub
-        </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground font-medium text-center">
-          {t.auth.signInDescription}
-        </p>
+    <div className="relative flex min-h-dvh flex-col justify-end overflow-hidden bg-background md:grid md:grid-cols-[1.25fr_1fr] md:items-center">
+      {/* The photo runs into the page: down on a phone, sideways on a wide screen */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[68dvh] md:relative md:h-dvh">
+        <img src={runPhoto} alt="" className="h-full w-full object-cover object-[50%_0%]" />
+        <div className="absolute inset-0 bg-linear-to-t from-background from-8% via-background/55 via-40% to-transparent to-70% md:bg-linear-to-l md:from-0% md:via-background/30 md:via-25% md:to-60%" />
       </div>
 
-      {/* Form section */}
-      <div className="flex-1 flex flex-col px-5 pt-6 pb-10 max-w-md w-full mx-auto">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          {/* Email */}
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm font-semibold text-foreground">
-              {t.common.email}
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder={t.auth.emailPlaceholder}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              disabled={busy}
-              aria-invalid={!!error}
-              aria-describedby={error ? "login-error" : undefined}
-              className="h-13 text-base rounded-xl border-border/70 focus-visible:ring-primary/50 bg-card px-4"
-              style={{ height: "52px" }}
-            />
-          </div>
+      <div className="relative mx-auto w-full max-w-[26rem] px-6 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] pt-[38dvh] md:px-8 md:py-10">
+        <h1 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-tighter md:text-6xl">
+          <span className="block text-primary">EZ</span>
+          Training Hub
+        </h1>
+        <p className="mt-3 text-base text-muted-foreground">{t.auth.signInDescription}</p>
 
-          {/* Password */}
-          <div className="space-y-2">
-            <Label htmlFor="password" className="text-sm font-semibold text-foreground">
-              {t.admin.userForm.password}
-            </Label>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder={t.auth.passwordPlaceholder}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-                disabled={busy}
-                aria-invalid={!!error}
-                aria-describedby={error ? "login-error" : undefined}
-                className="h-13 text-base rounded-xl border-border/70 focus-visible:ring-primary/50 bg-card px-4 pr-12"
-                style={{ height: "52px" }}
-              />
+        <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-3">
+          <Label htmlFor="email" className="sr-only">{t.common.email}</Label>
+          <GlassInput
+            id="email"
+            type="email"
+            size="lg"
+            start={<Mail />}
+            clearable={false}
+            placeholder={t.common.email}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+            autoCapitalize="none"
+            disabled={busy}
+            aria-invalid={!!error}
+            aria-describedby={error ? "login-error" : undefined}
+            className="w-full"
+            inputClassName={fieldText}
+          />
+
+          <Label htmlFor="password" className="sr-only">{t.admin.userForm.password}</Label>
+          <GlassInput
+            id="password"
+            type={showPassword ? "text" : "password"}
+            size="lg"
+            start={<Lock />}
+            end={
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 disabled={busy}
-                tabIndex={-1}
                 aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
                 aria-pressed={showPassword}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-primary transition-colors rounded-md"
+                className="pointer-events-auto -mr-2 grid h-10 w-10 place-items-center rounded-full transition-opacity hover:opacity-70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <EyeOff /> : <Eye />}
               </button>
-            </div>
-          </div>
+            }
+            clearable={false}
+            placeholder={t.admin.userForm.password}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete="current-password"
+            disabled={busy}
+            aria-invalid={!!error}
+            aria-describedby={error ? "login-error" : undefined}
+            className="w-full"
+            inputClassName={fieldText}
+          />
 
           {/* Error stays in the form until the next attempt (design system 8.4) */}
           {error && (
-            <p
-              id="login-error"
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm font-medium text-destructive-ink"
-            >
-              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+            <p id="login-error" role="alert" className="flex items-start gap-2 px-2 py-1 text-sm font-medium text-destructive-ink">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               {error}
             </p>
           )}
 
-          {/* Submit */}
-          <Button
+          <GlassButton
             type="submit"
+            size="lg"
+            material="tinted"
             disabled={busy}
-            className="h-13 w-full rounded-xl font-bold text-sm tracking-wide mt-2 btn-primary"
-            style={{ height: "52px" }}
+            className="mt-3 w-full bg-primary !font-semibold text-primary-foreground"
           >
-            {busy ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t.auth.signingIn}
-              </>
-            ) : (
-              t.auth.signIn
-            )}
-          </Button>
+            {busy ? t.auth.signingIn : t.auth.signIn}
+          </GlassButton>
         </form>
-
-        {/* Decorative divider */}
-        <div className="flex items-center gap-3 mt-8">
-          <div className="flex-1 h-px bg-border/50" />
-          <span className="text-xs text-muted-foreground font-medium px-1">EZ Training Hub</span>
-          <div className="flex-1 h-px bg-border/50" />
-        </div>
       </div>
     </div>
   );

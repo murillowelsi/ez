@@ -190,7 +190,8 @@ const AthletePortalLayout = ({
   };
 
   return (
-    <div className="ez-portal min-h-screen bg-background flex flex-col">
+    // No minimum height: on iOS 100vh is taller than what shows, so even a short page would scroll
+    <div className="ez-portal bg-background flex flex-col">
       {/* Top Header */}
       {showHeader && (
         // Standalone PWA with viewport-fit=cover: keep the bar below the iPhone status bar
@@ -311,7 +312,7 @@ const AthletePortalLayout = ({
       />
 
       {/* Main content area */}
-      <main className={fullHeight ? (hideBottomNav || underNav ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-hidden flex flex-col" : "h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] overflow-hidden flex flex-col") : cn("flex-1 overflow-auto", hideBottomNav ? "pb-6" : "pb-28")}>{children}</main>
+      <main className={fullHeight ? (hideBottomNav || underNav ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-hidden flex flex-col" : "h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] overflow-hidden flex flex-col") : cn("flex-1 overflow-x-hidden", hideBottomNav ? "pb-6" : "pb-28")}>{children}</main>
 
       {/* Bottom navigation — floating liquid-glass pill */}
       {!hideBottomNav && (

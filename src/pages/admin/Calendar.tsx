@@ -667,26 +667,30 @@ const AdminCalendar = () => {
       <div className="flex flex-col md:h-full">
         {isMobile && <UpcomingEventsBanner athleteIdFilter={selectedAthleteId} />}
         {/* Header */}
-        <div ref={stickyHeaderRef} className="sticky top-[73px] md:top-0 px-4 py-3 border-b bg-background z-10">
-          {/* Where you are on the left, what you're looking at on the right */}
-          <div className="flex flex-wrap items-center gap-2">
+        <div ref={stickyHeaderRef} className="@container sticky top-[73px] md:top-0 px-4 py-3 border-b bg-background z-10">
+          {/* Where you are on the left, what you're looking at on the right.
+              One line from md up: when it gets tight, words go before anything wraps */}
+          <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-1.5 @3xl:md:gap-2">
             <h1 className="sr-only">{t.admin.calendar.title}</h1>
-            <h2 className="min-w-0 mr-auto text-xl font-bold capitalize tracking-tight md:mr-2 md:min-w-52 md:text-2xl" aria-live="polite">{periodLabel}</h2>
+            <h2 className="min-w-0 mr-auto text-xl font-bold capitalize tracking-tight md:mr-0 md:shrink-0 md:whitespace-nowrap @3xl:md:mr-2 md:text-lg @4xl:md:text-xl @5xl:md:min-w-52 @5xl:md:text-2xl" aria-live="polite">
+              <span className="md:hidden @3xl:md:inline">{periodLabel}</span>
+              <span className="hidden md:inline @3xl:md:hidden">{byWeek ? periodLabel : format(currentMonth, "LLL yy", { locale: dateFnsLocale })}</span>
+            </h2>
             {/* One control for moving through time */}
-            <GlassButtonGroup material="clear" size="lg" className="!p-0.5">
-              <GlassButtonGroupItem aria-label={t.admin.calendar.previous} onClick={handlePrevMonth}>
+            <GlassButtonGroup material="clear" size="lg" className="shrink-0 !p-0.5">
+              <GlassButtonGroupItem className="md:!px-2 @4xl:md:!px-4" aria-label={t.admin.calendar.previous} onClick={handlePrevMonth}>
                 <ChevronLeft />
               </GlassButtonGroupItem>
-              <GlassButtonGroupItem onClick={handleToday}>{t.admin.calendar.today}</GlassButtonGroupItem>
-              <GlassButtonGroupItem aria-label={t.admin.calendar.next} onClick={handleNextMonth}>
+              <GlassButtonGroupItem className="md:!px-2 @4xl:md:!px-4" onClick={handleToday}>{t.admin.calendar.today}</GlassButtonGroupItem>
+              <GlassButtonGroupItem className="md:!px-2 @4xl:md:!px-4" aria-label={t.admin.calendar.next} onClick={handleNextMonth}>
                 <ChevronRight />
               </GlassButtonGroupItem>
             </GlassButtonGroup>
-            <div className="hidden md:mr-auto md:block">
+            <div className="hidden shrink-0 md:mr-auto md:block">
               {!isMobile && <UpcomingEventsBanner compact athleteIdFilter={selectedAthleteId} />}
             </div>
             {/* What you're looking at, then the one action; a line of its own on phones */}
-            <div className="flex w-full items-center gap-2 md:w-auto">
+            <div className="flex w-full items-center gap-2 md:w-auto md:min-w-0">
             {!isMobile && (
               <GlassTabs<"month" | "week">
                 aria-label={t.admin.calendar.title}
@@ -696,12 +700,12 @@ const AdminCalendar = () => {
                   value: option,
                   label: option === "month" ? t.admin.calendar.viewMonth : t.admin.calendar.viewWeek,
                 }))}
-                className="!p-1.5"
+                className="shrink-0 !p-1.5"
                 highlightClassName="bg-neutral-200 dark:bg-neutral-700"
               />
             )}
             <Select value={selectedAthleteId} onValueChange={setSelectedAthleteId}>
-              <SelectTrigger className={cn(SOFT_BUTTON, "min-w-0 flex-1 px-4 text-sm md:w-48 md:flex-none")} aria-label={t.admin.calendar.allAthletes}>
+              <SelectTrigger className={cn(SOFT_BUTTON, "min-w-0 flex-1 px-4 text-sm md:w-48 md:min-w-20 md:flex-initial md:px-3 @4xl:md:min-w-36 @4xl:md:px-4")} aria-label={t.admin.calendar.allAthletes}>
                 <SelectValue placeholder={t.admin.calendar.allAthletes} />
               </SelectTrigger>
               <SelectContent>
@@ -719,8 +723,8 @@ const AdminCalendar = () => {
                 ))}
               </SelectContent>
             </Select>
-            <GlassButton material="tinted" className="!h-11 bg-primary text-primary-foreground" icon={<Plus />} iconPosition="start" onClick={() => handleEmptyCellClick(startOfDay(new Date()))}>
-              {t.admin.dashboard.assign}
+            <GlassButton material="tinted" aria-label={t.admin.dashboard.assign} className="!h-11 shrink-0 bg-primary text-primary-foreground" icon={<Plus />} iconPosition="start" onClick={() => handleEmptyCellClick(startOfDay(new Date()))}>
+              <span className="md:hidden @3xl:md:inline">{t.admin.dashboard.assign}</span>
             </GlassButton>
             </div>
           </div>

@@ -541,8 +541,6 @@
     "logout": "Sair",
     "signIn": "Entrar",
     "signingIn": "Entrando...",
-    "emailPlaceholder": "admin@exemplo.com",
-    "passwordPlaceholder": "Digite sua senha",
     "signInDescription": "Entre para acessar sua conta",
     "welcomeBack": "Bem-vindo de volta!",
     "loggedIn": "Sessão iniciada com sucesso.",

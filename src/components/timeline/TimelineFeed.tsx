@@ -231,7 +231,7 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
       </div>
 
       {/* Scrollable feed */}
-      <div ref={scrollRef} className="relative flex-1 overflow-y-auto">
+      <div ref={scrollRef} className="relative flex-1 touch-pan-y overflow-y-auto overscroll-x-none">
         {/* New posts arrived while scrolled down: one tap goes back to the top */}
         {newPosts.length > 0 && (
           <div className="pointer-events-none sticky top-2 z-sticky flex justify-center">

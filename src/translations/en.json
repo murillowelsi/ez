@@ -541,8 +541,6 @@
     "logout": "Logout",
     "signIn": "Sign In",
     "signingIn": "Signing in...",
-    "emailPlaceholder": "admin@example.com",
-    "passwordPlaceholder": "Enter your password",
     "signInDescription": "Sign in to access your account",
     "welcomeBack": "Welcome back!",
     "loggedIn": "You have successfully logged in.",

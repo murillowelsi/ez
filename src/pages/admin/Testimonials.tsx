@@ -157,7 +157,7 @@ const AdminTestimonials = () => {
   };
 
   return (
-    <AdminLayout>
+    <AdminLayout pageTitle={tt.title}>
       <div className="p-4 md:p-8 pb-24 md:pb-8 space-y-4 max-w-5xl mx-auto">
         <AdminPageHeader
           title={tt.title}

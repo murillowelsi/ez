@@ -707,6 +707,21 @@ layer(base);
     @apply bg-background text-foreground font-sans wrap-break-word;
   }
 
+  /* The same for the page: a glass card's shadow near the edge must not make it wider than the screen.
+     On body, not html, so the modals' scroll lock (body overflow) keeps working; clip keeps sticky bars. */
+  body {
+    overflow-x: hidden;
+  }
+  #root {
+    overflow-x: clip;
+  }
+
+  /* A list that scrolls down never scrolls sideways: the glass draws a little past its own box, and
+     iOS lets the whole list be dragged by that much. An overflow-x-* class still wins. */
+  .overflow-y-auto {
+    overflow-x: hidden;
+  }
+
   /* Montserrat only for page/section titles; card and group titles use Inter (design system 2) */
   h1, h2 {
     @apply font-display font-bold;

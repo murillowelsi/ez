@@ -18,7 +18,7 @@ import { FormSkeleton, SkeletonFrame } from "@/components/feedback/skeletons";
 
 /** Invite card placeholder: team photo, title, form (loading the team or auto-joining). */
 const InviteCardSkeleton = () => (
-  <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+  <div className="min-h-dvh flex items-center justify-center p-4 bg-background">
     <div className="w-full max-w-sm space-y-6">
       <SkeletonFrame className="flex flex-col items-center gap-3">
         <Skeleton className="h-16 w-16 rounded-full" />
@@ -147,7 +147,7 @@ export default function JoinTeam() {
 
   if (teamError) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-dvh flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <p className="text-lg font-semibold text-destructive mb-2">{t.joinTeam.invalidInvite}</p>
           <p className="text-muted-foreground">{teamError}</p>
@@ -161,7 +161,7 @@ export default function JoinTeam() {
   // Guard: admin visiting join page
   if (isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-dvh flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <p className="text-lg font-semibold mb-2">{t.joinTeam.athletesOnly}</p>
           <p className="text-muted-foreground">{t.joinTeam.athletesOnlyDesc}</p>
@@ -173,7 +173,7 @@ export default function JoinTeam() {
   // Guard: athlete already a member
   if (isAthlete && user && alreadyMember) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-dvh flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <p className="text-lg font-semibold mb-2">{t.joinTeam.alreadyMember}</p>
           <p className="text-muted-foreground">{t.joinTeam.alreadyMemberDesc}</p>
@@ -194,7 +194,7 @@ export default function JoinTeam() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <div className="min-h-dvh flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
           {team.teamPhotoURL && (

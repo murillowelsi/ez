@@ -54,7 +54,7 @@ export const AppShellSkeleton = () => {
 
   if (pathname.startsWith("/admin")) {
     return (
-      <div data-app-shell-skeleton="coach" className="min-h-screen bg-background">
+      <div data-app-shell-skeleton="coach" className="min-h-dvh bg-background">
         <header aria-hidden="true" className="fixed z-chrome w-full bg-background px-4 py-4 md:pl-7 md:pr-8">
           <div className="flex h-10 items-center justify-between">
             <Logo />
@@ -62,7 +62,7 @@ export const AppShellSkeleton = () => {
           </div>
         </header>
         <div className="flex pt-[73px]">
-          <aside aria-hidden="true" className="fixed left-0 top-[73px] hidden h-[calc(100vh-73px)] w-64 flex-col gap-2 border-r bg-card p-3 pt-4 md:flex">
+          <aside aria-hidden="true" className="fixed left-0 top-[73px] hidden h-[calc(100dvh-73px)] w-64 flex-col gap-2 border-r bg-card p-3 pt-4 md:flex">
             {Array.from({ length: 8 }, (_, i) => (
               <Skeleton key={i} className="h-9 w-full" />
             ))}
@@ -75,7 +75,7 @@ export const AppShellSkeleton = () => {
   }
 
   return (
-    <div data-app-shell-skeleton="athlete" className="min-h-screen bg-background">
+    <div data-app-shell-skeleton="athlete" className="min-h-dvh bg-background">
       <header aria-hidden="true" className="sticky top-0 z-chrome bg-background pt-[env(safe-area-inset-top)]">
         <div className="flex h-16 items-center justify-between px-4">
           <div className="flex gap-2">
