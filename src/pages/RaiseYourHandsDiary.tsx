@@ -54,10 +54,10 @@ function Entry({ entry, lang }: { entry: DiaryEntry; lang: DiaryLang }) {
     <article
       id={entry.id}
       aria-labelledby={`${entry.id}-t`}
-      className="max-w-[65ch] scroll-mt-6 border-b border-[var(--ryh-line)] pb-16 pt-1 [&:not(:first-child)]:pt-16 last:border-0"
+      className="max-w-[65ch] scroll-mt-6 border-b border-(--ryh-line) pb-16 pt-1 not-first:pt-16 last:border-0"
     >
-      <p className="text-[14.5px] leading-[1.6] text-[var(--ryh-muted)]">
-        {entry.dateText} · <b className="font-medium text-[var(--ryh-sage)]">{entry.kind === "Trajeto" ? d.route : d.local}:</b> {entry.place}
+      <p className="text-[14.5px] leading-[1.6] text-(--ryh-muted)">
+        {entry.dateText} · <b className="font-medium text-(--ryh-sage)">{entry.kind === "Trajeto" ? d.route : d.local}:</b> {entry.place}
         {entry.stage && <> · {d.stage.replace("{{n}}", entry.stage)}</>}
       </p>
       <h2 id={`${entry.id}-t`} className="ryh-serif mb-[22px] mt-2.5 text-[28px] font-normal leading-[1.15] tracking-[-0.015em] md:mb-[26px] md:text-[36px]">
@@ -74,7 +74,7 @@ function Entry({ entry, lang }: { entry: DiaryEntry; lang: DiaryLang }) {
               {b.items.map((item, j) => (
                 <li
                   key={j}
-                  className="relative pl-[22px] before:absolute before:left-0 before:top-[0.75em] before:h-[7px] before:w-[7px] before:rounded-full before:bg-[var(--ryh-y)]"
+                  className="relative pl-[22px] before:absolute before:left-0 before:top-[0.75em] before:h-[7px] before:w-[7px] before:rounded-full before:bg-(--ryh-y)"
                 >
                   <InlineText parts={item} />
                 </li>
@@ -85,7 +85,7 @@ function Entry({ entry, lang }: { entry: DiaryEntry; lang: DiaryLang }) {
       </div>
       {/* DB-6: only when the entry has a photo, always with its description */}
       {entry.photo && (
-        <img src={entry.photo.src} alt={entry.photo.alt} loading="lazy" className="mb-1 mt-[30px] w-full rounded-[20px] bg-[var(--ryh-soft)] object-cover" />
+        <img src={entry.photo.src} alt={entry.photo.alt} loading="lazy" className="mb-1 mt-[30px] w-full rounded-[20px] bg-(--ryh-soft) object-cover" />
       )}
       {/* Photos of the day (Edgar's Instagram), tap to enlarge */}
       <PhotoStrip photos={photos} label={d.photos.replace("{{date}}", shortDate(entry.date, lang))} />
@@ -110,7 +110,7 @@ const RaiseYourHandsDiary = () => {
         <header className="ryh-band mb-10 pb-[34px] pt-9 md:pb-14 md:pt-[72px]">
           <div className="max-w-[46em]">
             <h1 className={ryh.h1}>{page.title}</h1>
-            <p className="text-[17px] leading-[1.7] text-[var(--ryh-muted)] md:text-[19px]">{page.subtitle}</p>
+            <p className="text-[17px] leading-[1.7] text-(--ryh-muted) md:text-[19px]">{page.subtitle}</p>
             {latest && (
               <a href={`#${latest.id}`} className={cn(ryh.link, ryh.focus, "mt-[26px] text-[15px]")}>
                 {d.recent.replace("{{label}}", latest.label).replace("{{date}}", shortDate(latest.date, lang))}
@@ -123,7 +123,7 @@ const RaiseYourHandsDiary = () => {
         <div id="indice" className="scroll-mt-4">
           {/* DB-4: chips on mobile */}
           <nav aria-label={d.toc} className="md:hidden">
-            <ul className="-mx-[22px] mb-9 flex gap-2 overflow-x-auto border-y border-[var(--ryh-line)] px-[22px] py-3.5 [scrollbar-width:none]">
+            <ul className="mx-[-22px] mb-9 flex gap-2 overflow-x-auto border-y border-(--ryh-line) px-[22px] py-3.5 scrollbar-none">
               {entries.map((e) => (
                 <li key={e.id} className="shrink-0">
                   <a
@@ -133,8 +133,8 @@ const RaiseYourHandsDiary = () => {
                       ryh.focus,
                       "block whitespace-nowrap rounded-full border px-3.5 py-2 text-sm",
                       active === e.id
-                        ? "border-[var(--ryh-fg)] bg-[var(--ryh-fg)] text-[var(--ryh-bg)]"
-                        : "border-[var(--ryh-line)] bg-[var(--ryh-paper)] text-[var(--ryh-muted)]",
+                        ? "border-(--ryh-fg) bg-(--ryh-fg) text-(--ryh-bg)"
+                        : "border-(--ryh-line) bg-(--ryh-paper) text-(--ryh-muted)",
                     )}
                   >
                     {e.label} · {shortDate(e.date, lang)}
@@ -147,7 +147,7 @@ const RaiseYourHandsDiary = () => {
           <div className="pb-[72px] md:grid md:grid-cols-[200px_1fr] md:gap-14 md:pb-[120px] md:pt-4 lg:grid-cols-[230px_1fr] lg:gap-20">
             {/* DB-4: sticky index on desktop */}
             <nav aria-label={d.toc} className="hidden self-start md:sticky md:top-24 md:block">
-              <b className="mb-3.5 block text-[13px] font-medium tracking-[0.02em] text-[var(--ryh-muted)]">{d.toc}</b>
+              <b className="mb-3.5 block text-[13px] font-medium tracking-[0.02em] text-(--ryh-muted)">{d.toc}</b>
               <ul className="text-[15px]">
                 {entries.map((e) => (
                   <li key={e.id}>
@@ -156,10 +156,10 @@ const RaiseYourHandsDiary = () => {
                       aria-current={active === e.id ? "location" : undefined}
                       className={cn(
                         ryh.focus,
-                        "relative flex justify-between border-b border-[var(--ryh-line)] py-[9px]",
+                        "relative flex justify-between border-b border-(--ryh-line) py-[9px]",
                         active === e.id
-                          ? "font-medium text-[var(--ryh-fg)] before:absolute before:-left-4 before:top-[17px] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[var(--ryh-y)]"
-                          : "text-[var(--ryh-muted)] hover:text-[var(--ryh-fg)]",
+                          ? "font-medium text-(--ryh-fg) before:absolute before:-left-4 before:top-[17px] before:h-1.5 before:w-1.5 before:rounded-full before:bg-(--ryh-y)"
+                          : "text-(--ryh-muted) hover:text-(--ryh-fg)",
                       )}
                     >
                       {e.label}

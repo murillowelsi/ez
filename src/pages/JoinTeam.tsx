@@ -33,7 +33,7 @@ const InviteCardSkeleton = () => (
 export default function JoinTeam() {
   const { inviteToken } = useParams<{ inviteToken: string }>();
   const navigate = useNavigate();
-  const { user, isAdmin, isEditor, isAthlete, loading: authLoading } = useAuth();
+  const { user, isAdmin, isAthlete, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -158,8 +158,8 @@ export default function JoinTeam() {
 
   if (!team) return null;
 
-  // Guard: admin/editor visiting join page
-  if (isAdmin || isEditor) {
+  // Guard: admin visiting join page
+  if (isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="text-center max-w-sm">

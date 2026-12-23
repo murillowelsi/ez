@@ -1,3 +1,5 @@
+import { GlassRow } from "@/components/glass/GlassRow";
+import { BackButton } from "@/components/BackButton";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { formatHold, parseTimedReps } from "@/utils/timedReps";
 import WorkoutChecklistDrawer from "@/components/athlete/WorkoutChecklistDrawer";
@@ -47,7 +49,6 @@ import { durationUnitLabel, workoutLabels, type WorkoutLabels } from "@/utils/wo
 import { pacePer100m, pacePerKm, swimDistanceMeters } from "@/utils/activityFormat";
 import { formatDuration as formatElapsed, nextDurationInput, normalizeDurationInput, parseDuration, type DurationInputMode } from "@/utils/durationInput";
 import {
-  ArrowLeft,
   CheckCircle2,
   ChevronDown,
   Circle,
@@ -185,7 +186,7 @@ const StepRow = ({ stage, sport, t, nested = false }: { stage: WorkoutStage; spo
         {(chip || swim.length > 0) && (
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {chip && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-foreground/10 bg-foreground/[0.05] px-1.5 py-0.5">
+              <span className="inline-flex items-center gap-1 rounded-md border border-foreground/10 bg-foreground/5 px-1.5 py-0.5">
                 <b className="font-semibold text-foreground">{chip.kind}</b>
                 {chip.value && <span className="tabular-nums">{chip.value}</span>}
               </span>
@@ -214,7 +215,7 @@ const StageTimeline = ({ stages, sport, workoutType, t }: { stages: WorkoutStage
               return <p className="shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{stepSecondsLabel(total)}</p>;
             })()}
           </div>
-          <ol className="-ml-[2px]">
+          <ol className="ml-[-2px]">
             {(stage.stages ?? []).map((nested) => (
               <StepRow key={nested.id} stage={nested} sport={sport} t={t} nested />
             ))}
@@ -269,7 +270,7 @@ const ExerciseItem = ({
               <Dumbbell className="h-4 w-4" />
             </div>
             <div className="flex-1 text-left min-w-0">
-              <p className="font-semibold text-sm line-clamp-2 break-words">{exerciseName}</p>
+              <p className="font-semibold text-sm line-clamp-2 wrap-break-word">{exerciseName}</p>
               <p className="text-xs text-muted-foreground">
                 {workoutExercise.sets} {t.athlete.workoutView.sets.toLowerCase()} × {holdSeconds ? formatHold(holdSeconds) : `${workoutExercise.reps || "10"} ${t.athlete.workoutView.reps.toLowerCase()}`}
                 {workoutExercise.restSeconds > 0 && ` · ${workoutExercise.restSeconds}s ${t.athlete.workoutView.rest.toLowerCase()}`}
@@ -955,24 +956,21 @@ const AthleteWorkoutView = () => {
       {/* Content */}
       <div className="flex-1 overflow-auto pb-24">
         {/* Own header (back + workout name + checklist) replaces the app header, so there's one bar, not two */}
-        <div className="sticky top-0 z-40 flex items-center px-2 h-14 bg-background/90 backdrop-blur border-b border-border/50">
-          <button
-            onClick={() => navigate("/athlete/calendar")}
-            aria-label={t.athlete.workoutView.goBack}
-            className="h-11 w-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+        <div className="sticky top-0 z-40 flex items-center px-2 h-14 bg-background/90 backdrop-blur-sm border-b border-border/50">
+          <BackButton onClick={() => navigate("/athlete/calendar")} label={t.athlete.workoutView.goBack} />
           {/* The name lives in the card below; the bar only says where you are */}
           <p className="absolute left-1/2 -translate-x-1/2 text-[17px] font-semibold">{t.athlete.workoutView.title}</p>
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => setShowChecklistDrawer(true)}
-            className="ml-auto h-11 w-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            className="ml-auto h-11 w-11 rounded-full"
             aria-label={t.athlete.workoutView.checklist}
             title={t.athlete.workoutView.checklist}
           >
             <ClipboardList className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Workout card: the plan, or the real numbers once done (same card as the feed) */}
@@ -992,7 +990,7 @@ const AthleteWorkoutView = () => {
                 </Link>
               </p>
               {workout.notes?.trim() && (
-                <div className="rounded-xl bg-foreground/[0.04] px-3 py-2.5">
+                <div className="rounded-xl bg-foreground/4 px-3 py-2.5">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t.athlete.workoutView.fromCoach}</p>
                   <p className="mt-0.5 text-sm whitespace-pre-wrap">{workout.notes}</p>
                 </div>
@@ -1317,8 +1315,7 @@ const AthleteWorkoutView = () => {
             <DrawerTitle>{t.athlete.workoutView.incompleteDrawerTitle}</DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-2">
-            <button
-              className="flex items-center gap-3 w-full p-4 rounded-xl border bg-card hover:bg-muted transition-colors text-left"
+            <GlassRow
               onClick={handleEditActivityData}
             >
               <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
@@ -1328,9 +1325,8 @@ const AthleteWorkoutView = () => {
                 <p className="font-semibold text-sm">{t.athlete.workoutView.incompleteDrawerEdit}</p>
                 <p className="text-xs text-muted-foreground">{t.athlete.workoutView.incompleteDrawerEditDesc}</p>
               </div>
-            </button>
-            <button
-              className="flex items-center gap-3 w-full p-4 rounded-xl border bg-card hover:bg-muted transition-colors text-left"
+            </GlassRow>
+            <GlassRow
               onClick={handleMarkIncomplete}
               disabled={completing}
             >
@@ -1341,7 +1337,7 @@ const AthleteWorkoutView = () => {
                 <p className="font-semibold text-sm text-destructive">{t.athlete.workoutView.incompleteDrawerReset}</p>
                 <p className="text-xs text-muted-foreground">{t.athlete.workoutView.incompleteDrawerResetDesc}</p>
               </div>
-            </button>
+            </GlassRow>
           </div>
         </DrawerContent>
       </Drawer>

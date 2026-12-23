@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Plus } from "lucide-react";
@@ -77,18 +78,18 @@ export function GlassFab({ label, onClick, actions, icon: Icon = Plus, hideFrom 
           )}
         </AnimatePresence>
 
-        <motion.button
-          whileTap={{ scale: 0.88 }}
-          transition={spring}
+        {/* The one primary action of the screen: solid gold, like every primary button */}
+        <GlassButton
+          material="tinted"
+          className="!h-14 w-14 !px-0 bg-primary text-primary-foreground [&_svg]:!size-6"
           onClick={() => (isDial ? setOpen((v) => !v) : onClick?.())}
           aria-label={label}
           aria-expanded={isDial ? open : undefined}
-          className="glass h-14 w-14 rounded-full flex items-center justify-center text-primary [-webkit-tap-highlight-color:transparent]"
         >
           <motion.span animate={{ rotate: isDial && open ? 45 : 0 }} transition={spring} className="flex">
-            <Icon className="h-6 w-6" strokeWidth={2.4} />
+            <Icon strokeWidth={2.4} />
           </motion.span>
-        </motion.button>
+        </GlassButton>
       </div>
     </MotionConfig>
   );

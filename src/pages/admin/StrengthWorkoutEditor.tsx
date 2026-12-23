@@ -677,7 +677,7 @@ const StrengthWorkoutEditor = () => {
                   onClick={() => setLibraryTab(tab.key)}
                   className={cn(
                     "h-9 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 transition-colors",
-                    libraryTab === tab.key ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"
+                    libraryTab === tab.key ? "bg-background shadow-xs text-foreground" : "text-muted-foreground"
                   )}
                 >
                   <tab.icon className="h-4 w-4" />

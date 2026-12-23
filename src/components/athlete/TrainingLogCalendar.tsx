@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -23,8 +24,11 @@ const bump = (map: Map<WorkoutType, number>, key: WorkoutType) =>
 
 export const TrainingLogCalendar = ({
   assignments,
+  mini,
 }: {
   assignments: AssignmentWithWorkout[];
+  /** A small month that takes the height of the parent: a dot per sport under each day (coach, desktop) */
+  mini?: boolean;
 }) => {
   const { t, language } = useLanguage();
   const locale = dateLocale(language);
@@ -81,29 +85,92 @@ export const TrainingLogCalendar = ({
   const totalDone = SPORTS.reduce((acc, s) => acc + monthTotals[s].done, 0);
   const totalPlanned = SPORTS.reduce((acc, s) => acc + monthTotals[s].planned, 0);
 
+  if (mini) {
+    return (
+      <Card className="h-full min-h-0 border-border/50">
+        <CardContent className="flex h-full min-h-0 flex-col p-4">
+          <div className="flex items-center gap-1">
+            <h3 className="mr-auto truncate font-display font-bold capitalize">{formatDate(cursor, "monthYear", language)}</h3>
+            {totalPlanned > 0 && (
+              <span className="mr-1 text-xs tabular-nums text-muted-foreground">
+                <span className="font-semibold text-foreground">{totalDone}</span>/{totalPlanned}
+              </span>
+            )}
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label={tp.prevMonth} onClick={() => setCursor((c) => addMonths(c, -1))}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label={tp.nextMonth} onClick={() => setCursor((c) => addMonths(c, 1))}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="mt-2 grid grid-cols-7 text-center text-[10px] font-medium uppercase text-muted-foreground">
+            {weekdayLabels.map((w, i) => (
+              <div key={i}>{w}</div>
+            ))}
+          </div>
+          <div className="mt-1 grid min-h-0 flex-1 auto-rows-fr grid-cols-7 gap-0.5">
+            {days.map((day) => {
+              const info = dayMap.get(format(day, "yyyy-MM-dd"));
+              const done = info ? Array.from(info.done.keys()) : [];
+              const open = info ? Array.from(info.planned.keys()).filter((s) => !info.done.has(s)) : [];
+              return (
+                <div
+                  key={day.toISOString()}
+                  title={[...done, ...open].map((s) => tp.modalities[s]).join(", ") || undefined}
+                  className={cn(
+                    "flex min-h-0 flex-col items-center justify-center gap-1 rounded-lg text-xs tabular-nums",
+                    !isSameMonth(day, cursor) && "opacity-30",
+                    done.length > 0 && "bg-foreground/[0.06]",
+                    isToday(day) && "font-bold text-primary-ink ring-1 ring-primary"
+                  )}
+                >
+                  <span className="leading-none">{format(day, "d")}</span>
+                  <span className="flex h-1.5 gap-0.5">
+                    {done.map((s) => (
+                      <span key={s} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: modalityAccent(s) }} />
+                    ))}
+                    {open.map((s) => (
+                      <span key={s} className="h-1.5 w-1.5 rounded-full border" style={{ borderColor: modalityAccent(s) }} />
+                    ))}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="border-border/50">
       <CardContent className="p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display font-bold">{tp.trainingLog}</h3>
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setCursor((c) => addMonths(c, -1))}
-              className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-muted"
+              className="h-9 w-9 rounded-full"
               aria-label={t.athlete.profile.prevMonth}
             >
               <ChevronLeft className="h-4 w-4" />
-            </button>
+            </Button>
             <span className="text-sm font-semibold w-28 text-center capitalize">
               {formatDate(cursor, "monthYear", language)}
             </span>
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setCursor((c) => addMonths(c, 1))}
-              className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-muted"
+              className="h-9 w-9 rounded-full"
               aria-label={t.athlete.profile.nextMonth}
             >
               <ChevronRight className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
 

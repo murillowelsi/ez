@@ -38,7 +38,7 @@ const LatestVideoSection = () => {
     <section className="container mx-auto px-4 py-12 md:py-16" aria-labelledby="latest-video-title">
       <SectionHeading id="latest-video-title" title={t.youtube.title} highlight={t.youtube.titleHighlight} subtitle={t.youtube.subtitle} />
       <div className="mx-auto max-w-3xl">
-        <div className="aspect-video w-full overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="aspect-video w-full overflow-hidden rounded-2xl border bg-card shadow-xs">
           {loading || !video?.videoId ? (
             <SkeletonFrame className="h-full w-full" label={t.youtube.loading}>
               <Skeleton className="aspect-video w-full rounded-none" />

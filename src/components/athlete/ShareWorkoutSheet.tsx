@@ -1,3 +1,6 @@
+import { GlassRow } from "@/components/glass/GlassRow";
+import { GlassTabs } from "@/components/liquid-glass";
+import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { WorkoutSummaryCard } from "@/components/timeline/WorkoutSummaryCard";
 import { useAuth } from "@/contexts/AuthContext";
@@ -117,10 +120,7 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
 
           {/* Post on the app feed */}
           {onPostToFeed && (
-          <button
-            onClick={onPostToFeed}
-            className="flex items-center gap-3 w-full p-4 rounded-2xl border bg-card hover:bg-muted transition-colors text-left"
-          >
+          <GlassRow onClick={onPostToFeed}>
             <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <LayoutGrid className="h-5 w-5" />
             </div>
@@ -131,13 +131,13 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
               </p>
             </div>
             {alreadyPosted && <Check className="h-4 w-4 text-green-500 shrink-0" />}
-          </button>
+          </GlassRow>
           )}
 
           {/* Image for Instagram, WhatsApp, Strava… */}
           <div className="rounded-2xl border bg-card p-4 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 text-white flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-linear-to-br from-fuchsia-500 via-rose-500 to-amber-400 text-white flex items-center justify-center shrink-0">
                 <Share2 className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -148,20 +148,15 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
 
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium">{t.timeline.create.format}</span>
-              <div className="flex rounded-full bg-muted p-1">
-                {(["story", "post"] as ShareImageFormat[]).map((value) => (
-                  <button
-                    key={value}
-                    onClick={() => setFormat(value)}
-                    className={cn(
-                      "px-3 h-8 rounded-full text-xs font-semibold transition-colors",
-                      format === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-                    )}
-                  >
-                    {value === "story" ? ts.formatStory : ts.formatPost}
-                  </button>
-                ))}
-              </div>
+              <GlassTabs
+                aria-label={t.timeline.create.format}
+                value={format}
+                onValueChange={(v) => setFormat(v as ShareImageFormat)}
+                options={[
+                  { value: "story", label: ts.formatStory },
+                  { value: "post", label: ts.formatPost },
+                ]}
+              />
             </div>
 
             {/* Live preview */}
@@ -169,7 +164,7 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
               <div
                 className={cn(
                   "relative overflow-hidden rounded-2xl bg-muted shadow-lg",
-                  format === "story" ? "h-72 aspect-[9/16]" : "h-64 aspect-[4/5]"
+                  format === "story" ? "h-72 aspect-9/16" : "h-64 aspect-4/5"
                 )}
               >
                 {preview && <img src={preview.url} alt="" className="h-full w-full object-cover" />}
@@ -180,44 +175,47 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
                   </div>
                 )}
                 {photoUrl && (
-                  <button
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon"
                     onClick={() => setPhotoUrl(null)}
-                    className="absolute top-2 right-2 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center"
+                    className="!absolute top-2 right-2 h-8 w-8 rounded-full"
                     aria-label={t.timeline.create.removePhoto}
                   >
                     <X className="h-4 w-4" />
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
 
             {/* Photo behind the stats */}
             <div className="grid grid-cols-2 gap-2">
-              <button
+              <Button type="button" variant="outline"
                 onClick={() => cameraRef.current?.click()}
-                className="h-11 rounded-full border border-border flex items-center justify-center gap-2 text-sm font-medium hover:bg-muted"
+                className="h-11 gap-2 rounded-full text-sm font-medium"
               >
                 <Camera className="h-4 w-4 text-primary" />
                 {t.timeline.create.camera}
-              </button>
-              <button
+              </Button>
+              <Button type="button" variant="outline"
                 onClick={() => galleryRef.current?.click()}
-                className="h-11 rounded-full border border-border flex items-center justify-center gap-2 text-sm font-medium hover:bg-muted"
+                className="h-11 gap-2 rounded-full text-sm font-medium"
               >
                 <ImagePlus className="h-4 w-4 text-primary" />
                 {photoUrl ? ts.changePhoto : t.timeline.create.gallery}
-              </button>
+              </Button>
             </div>
             <p className="text-xs text-muted-foreground text-center -mt-1">{photoUrl ? ts.photoAdded : ts.photoHint}</p>
 
-            <button
+            <Button type="button" 
               onClick={handleImage}
               disabled={generating || !preview}
-              className="w-full h-12 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
+              className="h-12 w-full gap-2 rounded-full font-semibold"
             >
               {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
               {ts.shareImage}
-            </button>
+            </Button>
           </div>
         </div>
 

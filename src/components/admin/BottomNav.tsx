@@ -23,5 +23,5 @@ export function BottomNav() {
     { href: "/admin/workouts", label: t.admin.nav.workouts, icon: Dumbbell },
   ];
 
-  return <GlassTabBar id="admin" items={navItems} className="z-40 md:hidden" />;
+  return <GlassTabBar items={navItems} className="z-40 md:hidden" />;
 }

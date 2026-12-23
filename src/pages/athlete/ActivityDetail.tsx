@@ -1,20 +1,16 @@
+import { BackButton } from "@/components/BackButton";
 import AdminLayout from "@/components/AdminLayout";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { cn } from "@/lib/utils";
 import EditActivitySheet from "@/components/athlete/EditActivitySheet";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { deleteAssignment, subscribeToAssignmentsByAthlete } from "@/services/workoutAssignmentsService";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { useToast } from "@/hooks/use-toast";
 import { getPublicProfile } from "@/services/usersService";
@@ -27,7 +23,7 @@ import {
   formatSpeed,
   formatTimeShort,
 } from "@/utils/activityFormat";
-import { ChevronLeft, Dumbbell, Flame, Footprints, Gauge, HeartPulse, MoreHorizontal, Pencil, Timer, Trash2, Zap } from "lucide-react";
+import { Dumbbell, Flame, Footprints, Gauge, HeartPulse, MoreHorizontal, Pencil, Timer, Trash2, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SessionResults } from "@/components/workout/SessionResults";
 import { GrSwim, GrBike, GrRun } from "react-icons/gr";
@@ -142,35 +138,22 @@ const ActivityDetail = () => {
     <Layout showHeader={false}>
       <div className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border/50">
         <div className="flex items-center justify-between px-3 py-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
+          <BackButton onClick={() => navigate(-1)} />
           <h1 className="font-display font-bold text-lg flex items-center gap-2">
             <Icon className="h-5 w-5" style={{ color }} />
             {assignment.workout.name}
           </h1>
-          <div className={cn("flex items-center", isCoachView && "invisible")}>
+          <div className={cn("flex items-center gap-2", isCoachView && "invisible")}>
             {!isStrength && (
               <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)}>
                 <Pencil className="h-4 w-4" />
               </Button>
             )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <MoreHorizontal className="h-5 w-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={() => setDeleteOpen(true)}
-                  className="text-destructive focus:text-destructive"
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  {ta.remove}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <ActionMenu items={[{ icon: Trash2, label: ta.remove, destructive: true, onClick: () => setDeleteOpen(true) }]}>
+              <Button variant="ghost" size="icon" aria-label={t.common.actions}>
+                <MoreHorizontal className="h-5 w-5" />
+              </Button>
+            </ActionMenu>
           </div>
         </div>
       </div>

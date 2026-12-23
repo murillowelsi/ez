@@ -1,6 +1,7 @@
+import { GlassLogo } from "@/components/glass/GlassLogo";
 import { Moon, Sun, LogOut, MessageSquare, Camera, X, Flame, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -10,12 +11,12 @@ import { auth } from "../lib/firebase";
 import { signOut } from "firebase/auth";
 import { updateOwnPhoto } from "../services/usersService";
 import { uploadImageToCloudinary } from "../lib/cloudinary";
-import GB from "country-flag-icons/react/3x2/GB";
-import PT from "country-flag-icons/react/3x2/PT";
+import LanguageChoice from "@/components/LanguageChoice";
+import { GlassRow } from "@/components/glass/GlassRow";
 import { useRef, useState } from "react";
 import { useTopBarMenu } from "../contexts/TopBarMenuContext";
 import { useTimelineActions } from "../contexts/TimelineActionsContext";
-import { GlassIconButton, GlassIconLink, GlassToolbar } from "@/components/glass/GlassToolbar";
+import { GlassActionBar } from "@/components/glass/GlassActionBar";
 import { PushToggle } from "@/components/push/PushToggle";
 
 interface AdminTopBarProps {
@@ -26,8 +27,9 @@ interface AdminTopBarProps {
 const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
   const { theme, toggleTheme } = useTheme();
   const { user, photoURL, setPhotoURL } = useAuth();
-  const { language, changeLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const location = useLocation();
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const { isMenuOpen, setIsMenuOpen } = useTopBarMenu();
@@ -35,7 +37,6 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
 
   const navItems = [
     { href: "/admin", label: t.admin.nav.home, exact: true },
-    { href: "/admin/posts", label: t.admin.nav.posts },
     { href: "/admin/users", label: t.admin.nav.users },
     { href: "/admin/workouts", label: t.admin.nav.workouts },
     { href: "/admin/teams", label: t.admin.nav.teams },
@@ -90,9 +91,10 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
     <header className="fixed w-full z-50">
       <div aria-hidden className="glass-fade absolute inset-x-0 top-0 -bottom-4 pointer-events-none" />
       <div className="relative px-4 py-4 md:pl-7 md:pr-8 flex items-center justify-between">
+        <GlassLogo to="/admin" label={t.admin.nav.home} className="md:hidden" />
         <Link
           to="/admin"
-          className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+          className="hidden items-center gap-2 hover:opacity-80 transition-opacity md:flex"
         >
           <span className="text-primary font-display font-extrabold text-3xl tracking-tighter">
             EZ
@@ -100,32 +102,20 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
         </Link>
 
         {currentTitle && (
-          <h1 className="absolute left-1/2 -translate-x-1/2 text-lg font-semibold">
+          <h1 className="mr-auto min-w-0 truncate pl-3 text-lg font-semibold md:absolute md:left-1/2 md:mr-0 md:-translate-x-1/2 md:pl-0">
             {currentTitle}
           </h1>
         )}
 
-        <GlassToolbar>
-          <GlassIconButton active={createOpen} aria-expanded={createOpen} onClick={() => setCreateOpen(true)}>
-            <Plus className="h-5 w-5" />
-          </GlassIconButton>
-
-          <GlassIconButton active={activityOpen} aria-expanded={activityOpen} onClick={() => setActivityOpen(true)}>
-            <Flame className="h-5 w-5" />
-            {activityUnreadCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-background" />
-            )}
-          </GlassIconButton>
-
-          <GlassIconLink to="/admin/chat" active={location.pathname.startsWith("/admin/chat") && !createOpen && !activityOpen}>
-            <MessageSquare className="h-5 w-5" />
-            {chatUnreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
-                {chatUnreadCount > 9 ? "9+" : chatUnreadCount}
-              </span>
-            )}
-          </GlassIconLink>
-        </GlassToolbar>
+        <GlassActionBar
+          label={t.common.actions}
+          value={createOpen ? "create" : activityOpen ? "activity" : location.pathname.startsWith("/admin/chat") ? "chat" : null}
+          items={[
+            { id: "create", label: t.timeline.newPost, icon: Plus, onSelect: () => setCreateOpen(true) },
+            { id: "activity", label: t.timeline.activity.title, icon: Flame, badge: activityUnreadCount > 0, onSelect: () => setActivityOpen(true) },
+            { id: "chat", label: t.admin.nav.chat, icon: MessageSquare, badge: chatUnreadCount, onSelect: () => navigate("/admin/chat") },
+          ]}
+        />
       </div>
     </header>
 
@@ -139,7 +129,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploadingPhoto}
-                  className="relative group rounded-full focus:outline-none"
+                  className="relative group rounded-full focus:outline-hidden"
                 >
                   <CachedAvatar
                     src={photoURL}
@@ -182,43 +172,22 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
 
             <div className="border-t pt-4 space-y-2">
               {/* Language */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => changeLanguage("en")}
-                  className={`flex items-center justify-center gap-2 flex-1 py-2.5 rounded-xl text-sm font-medium border transition-colors ${language === "en" ? "bg-accent border-primary/30" : "border-border text-muted-foreground hover:bg-accent/50"}`}
-                >
-                  <GB className="w-5 h-4 rounded-sm shrink-0" />
-                  English
-                </button>
-                <button
-                  onClick={() => changeLanguage("pt")}
-                  className={`flex items-center justify-center gap-2 flex-1 py-2.5 rounded-xl text-sm font-medium border transition-colors ${language === "pt" ? "bg-accent border-primary/30" : "border-border text-muted-foreground hover:bg-accent/50"}`}
-                >
-                  <PT className="w-5 h-4 rounded-sm shrink-0" />
-                  Português
-                </button>
-              </div>
+              <LanguageChoice />
 
               {/* Push notifications */}
               <PushToggle />
 
               {/* Theme */}
-              <button
-                onClick={toggleTheme}
-                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-border hover:bg-accent/50 transition-colors text-sm"
-              >
+              <GlassRow onClick={toggleTheme}>
                 {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
                 <span>{theme === "light" ? t.settings.darkMode : t.settings.lightMode}</span>
-              </button>
+              </GlassRow>
 
               {/* Logout */}
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-sm font-medium"
-              >
+              <GlassRow onClick={handleLogout} className="!text-destructive dark:!text-red-400">
                 <LogOut size={18} />
                 {t.athlete.logout}
-              </button>
+              </GlassRow>
             </div>
           </div>
         </DrawerContent>

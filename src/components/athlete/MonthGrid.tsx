@@ -47,9 +47,9 @@ export function MonthGrid({ days, selected, onSelect, raceDays }: Props) {
               aria-label={[formatDate(d.date, "weekdayLong", language), statuses, race ? tc.race : ""].filter(Boolean).join(" · ")}
               className={cn(
                 "relative flex h-12 flex-col items-center justify-start rounded-lg pt-1 transition-colors hover:bg-accent/60",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 !d.inMonth && "opacity-40",
-                isSelected && "bg-surface-2 outline outline-2 -outline-offset-2 outline-primary"
+                isSelected && "bg-surface-2 outline-solid outline-2 -outline-offset-2 outline-primary"
               )}
             >
               <span className={cn("text-sm tabular-nums", d.isToday ? "font-extrabold text-primary-ink" : "font-medium")}>

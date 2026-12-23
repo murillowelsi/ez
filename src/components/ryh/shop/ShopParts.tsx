@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 /** Development-only marker for content the user still has to approve or send */
 export const Pending = ({ children, className }: { children: ReactNode; className?: string }) =>
   showPlaceholders ? (
-    <span className={cn("ml-2 rounded bg-[var(--ryh-soft)] px-1.5 py-0.5 align-middle text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--ryh-muted)]", className)}>
+    <span className={cn("ml-2 rounded bg-(--ryh-soft) px-1.5 py-0.5 align-middle text-[11px] font-semibold uppercase tracking-[0.04em] text-(--ryh-muted)", className)}>
       {children}
     </span>
   ) : null;
@@ -20,7 +20,7 @@ export const SoonPill = ({ children, dark = false, className }: { children: Reac
   <span
     className={cn(
       "inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-semibold leading-none",
-      dark ? "bg-[var(--ryh-btn-bg)] text-[var(--ryh-btn-fg)]" : "bg-[var(--ryh-paper)] text-[var(--ryh-fg)]",
+      dark ? "bg-(--ryh-btn-bg) text-(--ryh-btn-fg)" : "bg-(--ryh-paper) text-(--ryh-fg)",
       className,
     )}
   >
@@ -54,15 +54,15 @@ export function Swatches({
           aria-label={labelOf(c)}
           title={labelOf(c)}
           onClick={() => onSelect(c.id)}
-          className={cn("grid place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ryh-sage)]", size === "sm" ? "h-7 w-7" : "h-9 w-9")}
+          className={cn("grid place-items-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ryh-sage)", size === "sm" ? "h-7 w-7" : "h-9 w-9")}
         >
           <span
             aria-hidden
             className={cn(
-              "ryh-swatch block rounded-full border border-[var(--ryh-line)]",
+              "ryh-swatch block rounded-full border border-(--ryh-line)",
               size === "sm" ? "h-[18px] w-[18px]" : "h-7 w-7",
               // Selected: 2 px ring in the text colour with a 2 px gap
-              c.id === selected && "ring-2 ring-[var(--ryh-fg)] ring-offset-2 ring-offset-[var(--ryh-bg)]",
+              c.id === selected && "ring-2 ring-(--ryh-fg) ring-offset-2 ring-offset-(--ryh-bg)",
             )}
             style={{ backgroundColor: c.hex }}
           />
@@ -90,7 +90,7 @@ export function ShopMeanwhile({ className }: { className?: string }) {
             href={RYH.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(ryh.focus, "inline-flex h-[50px] items-center rounded-full border border-[var(--ryh-line)] px-5 text-[15.5px] font-medium transition-colors hover:border-[var(--ryh-fg)]")}
+            className={cn(ryh.focus, "inline-flex h-[50px] items-center rounded-full border border-(--ryh-line) px-5 text-[15.5px] font-medium transition-colors hover:border-(--ryh-fg)")}
           >
             {s.instagram}
             <span className="sr-only"> {s.newTab}</span>

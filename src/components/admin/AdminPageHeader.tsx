@@ -1,5 +1,6 @@
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { GlassFab } from "@/components/glass/GlassFab";
+import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 import { Plus } from "lucide-react";
 import { ReactNode } from "react";
@@ -9,30 +10,39 @@ interface AdminPageHeaderProps {
   description?: string;
   action?: { label: string; onClick: () => void; icon?: LucideIcon };
   actions?: ReactNode;
+  /** Search and filters: on desktop they share the line with the action */
+  toolbar?: ReactNode;
   /** Custom FAB content for mobile (e.g. a DropdownMenu). Overrides default action FAB. */
   mobileFab?: ReactNode;
 }
 
-export function AdminPageHeader({ title, description, action, actions, mobileFab }: AdminPageHeaderProps) {
+export function AdminPageHeader({ title, description, action, actions, toolbar, mobileFab }: AdminPageHeaderProps) {
   const ActionIcon = action?.icon;
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 md:mb-8">
-        <div className="hidden md:block">
-          <h1 className="text-xl md:text-2xl font-bold">{title}</h1>
+      <div className={cn("flex items-center justify-between gap-3", (description || action || actions || toolbar) && "mb-3 md:mb-4")}>
+        <div className={cn("hidden md:block", toolbar && "md:contents md:[&>p]:hidden")}>
+          {/* The top bar already shows the title; kept here for screen readers */}
+          <h1 className="sr-only">{title}</h1>
           {description && (
             <p className="text-sm text-muted-foreground mt-0.5">{description}</p>
           )}
         </div>
+        {toolbar && <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center">{toolbar}</div>}
         {/* Desktop only */}
         {action && (
-          <Button onClick={action.onClick} className="hidden sm:flex w-auto">
-            {ActionIcon && <ActionIcon className="h-4 w-4 mr-2" />}
+          <GlassButton
+            material="tinted"
+            onClick={action.onClick}
+            className="ml-auto !hidden !h-11 bg-primary text-primary-foreground sm:!inline-flex"
+            icon={ActionIcon && <ActionIcon />}
+            iconPosition="start"
+          >
             {action.label}
-          </Button>
+          </GlassButton>
         )}
-        {actions && <div className="hidden sm:flex gap-2 w-auto">{actions}</div>}
+        {actions && <div className="ml-auto hidden sm:flex gap-2 w-auto">{actions}</div>}
       </div>
 
       {/* Mobile FAB — bottom-right, above BottomNav */}

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
+import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -19,7 +20,7 @@ import { TEAM_COLORS, getTeamColor } from "@/lib/teamColors";
 import { getUserById } from "@/services/usersService";
 import type { User } from "@/types/user";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Shield, Loader2, Trash2, Check, EllipsisVertical, Search, Camera, X } from "lucide-react";
+import { Shield, Loader2, Trash2, Check, EllipsisVertical, Search, Camera } from "lucide-react";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -54,80 +55,106 @@ function MemberAvatarStack({ memberIds, memberMap }: { memberIds: string[]; memb
   );
 }
 
-function TeamPhotoUpload({
+function TeamFields({
+  idPrefix,
+  name,
+  onNameChange,
+  color,
+  onColorChange,
   photoURL,
   onUpload,
   onRemove,
   uploading,
-  label,
-  hint,
-  removeLabel,
 }: {
+  idPrefix: string;
+  name: string;
+  onNameChange: (name: string) => void;
+  color: string;
+  onColorChange: (key: string) => void;
   photoURL: string | null;
   onUpload: (file: File) => void;
   onRemove: () => void;
   uploading: boolean;
-  label: string;
-  hint: string;
-  removeLabel: string;
 }) {
+  const { t } = useLanguage();
+  const tint = getTeamColor(color).color;
+
   return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
-      <div className="flex items-center gap-3">
-        <label className="relative cursor-pointer group">
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onUpload(file);
-              e.target.value = "";
-            }}
-            disabled={uploading}
-          />
-          <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center overflow-hidden ring-2 ring-background">
-            {uploading ? (
-              <Skeleton className="h-full w-full rounded-full" />
-            ) : photoURL ? (
-              <img src={photoURL} alt={label} className="h-full w-full object-cover" />
-            ) : (
-              <Camera className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-            )}
-          </div>
-          {!uploading && !photoURL && (
-            <span className="text-xs text-muted-foreground mt-1 block text-center">{hint}</span>
+    <>
+      <div className="flex items-start gap-4">
+        <div className="flex shrink-0 flex-col items-center gap-1">
+          <label className="relative block cursor-pointer" aria-label={t.admin.teams.teamPhoto} title={t.admin.teams.teamPhotoHint}>
+            <input
+              type="file"
+              accept="image/*"
+              className="peer sr-only"
+              disabled={uploading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onUpload(file);
+                e.target.value = "";
+              }}
+            />
+            <span
+              className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+              style={{ backgroundColor: `${tint}26`, boxShadow: `inset 0 0 0 2px ${tint}` }}
+            >
+              {uploading ? (
+                <Skeleton className="h-full w-full rounded-full" />
+              ) : photoURL ? (
+                <img src={photoURL} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <Shield className="h-7 w-7" style={{ color: tint }} />
+              )}
+            </span>
+            <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border border-foreground/10 bg-background">
+              <Camera className="h-3.5 w-3.5" />
+            </span>
+          </label>
+          {photoURL && !uploading && (
+            <button type="button" onClick={onRemove} className="text-xs text-muted-foreground transition-colors hover:text-destructive">
+              {t.admin.teams.removePhoto}
+            </button>
           )}
-        </label>
-        {photoURL && !uploading && (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors"
-          >
-            <X className="h-3 w-3" />
-            {removeLabel}
-          </button>
-        )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+          <Label htmlFor={`${idPrefix}-name`} className="pl-4">{t.admin.teams.teamName}</Label>
+          <Input
+            id={`${idPrefix}-name`}
+            className="h-11 rounded-full px-4"
+            placeholder={t.admin.teams.teamNamePlaceholder}
+            value={name}
+            onChange={(e) => onNameChange(e.target.value)}
+            required
+            autoFocus
+          />
+        </div>
       </div>
-    </div>
+      <div className="flex flex-col gap-2.5">
+        <p className="pl-4 text-sm font-medium">{t.admin.teams.teamColor}</p>
+        <ColorPicker value={color} onChange={onColorChange} />
+      </div>
+    </>
   );
 }
 
 function ColorPicker({ value, onChange }: { value: string; onChange: (key: string) => void }) {
   return (
-    <div className="flex gap-2 flex-wrap">
+    <div className="flex flex-wrap justify-between gap-2 px-1">
       {TEAM_COLORS.map((c) => (
         <button
           key={c.key}
           type="button"
           onClick={() => onChange(c.key)}
-          className="h-7 w-7 rounded-full flex items-center justify-center transition-transform hover:scale-110 active:scale-95 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className={cn(
+            "flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-background transition-transform hover:scale-105 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+            value === c.key && "ring-2 ring-foreground"
+          )}
           style={{ backgroundColor: c.color }}
           aria-label={c.key}
+          aria-pressed={value === c.key}
         >
-          {value === c.key && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
+          {value === c.key && <Check className="h-4 w-4 text-white" strokeWidth={3} />}
         </button>
       ))}
     </div>
@@ -277,22 +304,22 @@ export default function AdminTeams() {
 
   return (
     <AdminLayout>
-      <div className="p-4 md:p-8">
+      <div className="p-4 md:p-5">
         <AdminPageHeader
           title={t.admin.teams.title}
-          description={t.admin.teams.description}
           action={{ label: t.admin.teams.newTeam, onClick: () => setIsNewTeamOpen(true) }}
+          toolbar={
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+              <Input
+                placeholder={t.admin.teams.searchPlaceholder}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-8 h-9 text-base md:text-sm rounded-full"
+              />
+            </div>
+          }
         />
-
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-          <Input
-            placeholder={t.admin.teams.searchPlaceholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-8 text-base md:text-sm rounded-full"
-          />
-        </div>
 
         {loading ? (
           <ListSkeleton />
@@ -303,7 +330,7 @@ export default function AdminTeams() {
             description={t.admin.teams.noTeamsDescription}
           />
         ) : (
-          <div className="space-y-2">
+          <div className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
             {(search ? teams.filter((t) => t.name.toLowerCase().includes(search.toLowerCase())) : teams).map((team) => {
               const color = getTeamColor(team.color);
               return (
@@ -313,7 +340,7 @@ export default function AdminTeams() {
                   icon={team.photoURL
                     ? <img src={team.photoURL} alt={team.name} className="h-10 w-10 object-cover rounded-full" />
                     : <Shield className="h-5 w-5" style={{ color: color.color }} />}
-                  iconClassName={team.photoURL ? "shrink-0 !p-0" : "shrink-0"}
+                  iconClassName={team.photoURL ? "shrink-0 p-0!" : "shrink-0"}
                   iconStyle={team.photoURL ? undefined : { backgroundColor: `${color.color}1a` }}
                   title={team.name}
                   subtitle={`${team.memberIds.length} ${team.memberIds.length !== 1 ? t.admin.teams.members : t.admin.teams.member}`}
@@ -341,33 +368,21 @@ export default function AdminTeams() {
           open={isNewTeamOpen}
           onOpenChange={(open) => { setIsNewTeamOpen(open); if (!open) { setNewTeamName(""); setNewTeamColor(TEAM_COLORS[0].key); setNewTeamPhoto(null); } }}
           title={t.admin.teams.newTeam}
+          className="w-[min(34rem,calc(100%-2rem))] min-w-0"
         >
-          <form onSubmit={handleCreate} className="space-y-4 p-2">
-            <TeamPhotoUpload
+          <form onSubmit={handleCreate} className="space-y-5 p-2">
+            <TeamFields
+              idPrefix="new-team"
+              name={newTeamName}
+              onNameChange={setNewTeamName}
+              color={newTeamColor}
+              onColorChange={setNewTeamColor}
               photoURL={newTeamPhoto}
               onUpload={(file) => handlePhotoUpload(file, "new")}
               onRemove={() => setNewTeamPhoto(null)}
               uploading={uploadingNewPhoto}
-              label={t.admin.teams.teamPhoto}
-              hint={t.admin.teams.teamPhotoHint}
-              removeLabel={t.admin.teams.removePhoto}
             />
-            <div className="space-y-1.5">
-              <Label htmlFor="teamName">{t.admin.teams.teamName}</Label>
-              <Input
-                id="teamName"
-                placeholder={t.admin.teams.teamNamePlaceholder}
-                value={newTeamName}
-                onChange={(e) => setNewTeamName(e.target.value)}
-                required
-                autoFocus
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label>{t.admin.teams.teamColor}</Label>
-              <ColorPicker value={newTeamColor} onChange={setNewTeamColor} />
-            </div>
-            <Button type="submit" className="w-full" disabled={creating || uploadingNewPhoto || !newTeamName.trim()}>
+            <Button type="submit" className="h-11 w-full rounded-full" disabled={creating || uploadingNewPhoto || !newTeamName.trim()}>
               {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t.admin.teams.createTeam}
             </Button>
@@ -379,44 +394,35 @@ export default function AdminTeams() {
           open={!!editTeam}
           onOpenChange={(open) => { if (!open) setEditTeam(null); }}
           title={t.admin.teams.editTeam}
+          className="w-[min(34rem,calc(100%-2rem))] min-w-0"
         >
-          <form onSubmit={handleSaveEdit} className="space-y-4 p-2">
-            <TeamPhotoUpload
+          <form onSubmit={handleSaveEdit} className="space-y-5 p-2">
+            <TeamFields
+              idPrefix="edit-team"
+              name={editName}
+              onNameChange={setEditName}
+              color={editColor}
+              onColorChange={setEditColor}
               photoURL={editPhoto}
               onUpload={(file) => handlePhotoUpload(file, "edit")}
               onRemove={() => setEditPhoto(null)}
               uploading={uploadingEditPhoto}
-              label={t.admin.teams.teamPhoto}
-              hint={t.admin.teams.teamPhotoHint}
-              removeLabel={t.admin.teams.removePhoto}
             />
-            <div className="space-y-1.5">
-              <Label htmlFor="editTeamName">{t.admin.teams.teamName}</Label>
-              <Input
-                id="editTeamName"
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                required
-                autoFocus
-              />
+            <div className="flex items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-11 gap-2 rounded-full text-destructive-ink hover:text-destructive-ink"
+                onClick={() => { setConfirmTeam(editTeam); setEditTeam(null); }}
+              >
+                <Trash2 className="h-4 w-4" />
+                {t.common.delete}
+              </Button>
+              <Button type="submit" className="h-11 rounded-full px-8" disabled={saving || uploadingEditPhoto || !editName.trim()}>
+                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t.admin.teams.saveTeam}
+              </Button>
             </div>
-            <div className="space-y-1.5">
-              <Label>{t.admin.teams.teamColor}</Label>
-              <ColorPicker value={editColor} onChange={setEditColor} />
-            </div>
-            <Button type="submit" className="w-full" disabled={saving || uploadingEditPhoto || !editName.trim()}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t.admin.teams.saveTeam}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full gap-2 text-destructive hover:text-destructive"
-              onClick={() => { setConfirmTeam(editTeam); setEditTeam(null); }}
-            >
-              <Trash2 className="h-4 w-4" />
-              {t.common.delete}
-            </Button>
           </form>
         </ResponsiveModal>
 

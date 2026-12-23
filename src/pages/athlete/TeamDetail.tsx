@@ -1,10 +1,11 @@
+import { BackButton } from "@/components/BackButton";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { ListItemCard } from "@/components/shared/ListItemCard";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
@@ -13,7 +14,7 @@ import { getPublicProfile } from "@/services/usersService";
 import type { Team } from "@/types/team";
 import type { PublicProfile } from "@/types/user";
 import { getTeamColor } from "@/lib/teamColors";
-import { ChevronLeft, Shield, Users } from "lucide-react";
+import { Shield, Users } from "lucide-react";
 import { DetailSkeleton } from "@/components/feedback/skeletons";
 
 function getInitials(name: string) {
@@ -70,15 +71,7 @@ export default function AthleteTeamDetail() {
       <div className="p-4 space-y-6">
         {/* Header */}
         <div className="relative flex items-center">
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8 shrink-0"
-            onClick={() => navigate("/athlete/teams")}
-            aria-label={t.common.back}
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
+          <BackButton onClick={() => navigate("/athlete/teams")} />
           <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 max-w-[60%]">
             {team.photoURL && (
               <img src={team.photoURL} alt={team.name} className="h-8 w-8 object-cover rounded-full shrink-0" />

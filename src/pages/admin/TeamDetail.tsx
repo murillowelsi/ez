@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/BackButton";
 import { useEffect, useMemo, useState } from "react";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { GlassFab } from "@/components/glass/GlassFab";
@@ -38,7 +39,6 @@ import {
   MessageSquare,
   QrCode,
   Settings2,
-  ChevronLeft,
 } from "lucide-react";
 
 function getInitials(name: string) {
@@ -219,15 +219,7 @@ export default function AdminTeamDetail() {
       <div className="p-4 md:p-8 space-y-6">
         {/* Header — back button + centered name + action buttons */}
         <div className="relative flex items-center md:mb-8">
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8 shrink-0"
-            onClick={() => navigate("/admin/teams")}
-            aria-label={t.common.back}
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
+          <BackButton onClick={() => navigate("/admin/teams")} />
           <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 max-w-[60%]">
             {team.photoURL && (
               <img src={team.photoURL} alt={team.name} className="h-8 w-8 object-cover rounded-full shrink-0" />

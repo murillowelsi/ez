@@ -1,3 +1,4 @@
+import { GlassRow } from "@/components/glass/GlassRow";
 import { Badge } from "@/components/ui/badge";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
 import { AdminEmptyState } from "../../components/admin/AdminEmptyState";
+import { WorkoutTypeTabs } from "@/components/admin/WorkoutTypeTabs";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import { ListItemCard } from "../../components/shared/ListItemCard";
 import { AssignWorkoutDialog } from "../../components/workout/AssignWorkoutDialog";
@@ -148,53 +150,32 @@ const AdminWorkouts = () => {
 
   return (
     <AdminLayout>
-      <div className="p-4 md:p-8 pb-24 md:pb-8">
+      <div className="p-4 md:p-5 pb-24 md:pb-5">
         <AdminPageHeader
           title={t.admin.workouts.title}
           action={{ label: t.admin.workouts.newWorkout, onClick: () => setNewWorkoutDrawerOpen(true) }}
+          toolbar={
+            <>
+              <WorkoutTypeTabs
+                label={t.admin.workouts.title}
+                value={activeTab}
+                onChange={setActiveTab}
+                counts={tabCounts}
+                allLabel={t.common.all}
+                typeLabel={(type) => t.workoutMeta.types[type]}
+              />
+              <div className="relative w-full min-w-40 md:flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <Input
+                  placeholder={t.admin.workouts.searchPlaceholder}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-8 h-9 text-base md:text-sm rounded-full"
+                />
+              </div>
+            </>
+          }
         />
-
-        <div className="relative mb-3">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-          <Input
-            placeholder={t.admin.workouts.searchPlaceholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-8 text-base md:text-sm rounded-full"
-          />
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto pb-3 mb-1 scrollbar-hide">
-          {([
-            { key: "all", label: t.common.all, icon: null, color: null },
-            { key: "running", label: t.workoutMeta.types.running, icon: <GrRun className="h-3.5 w-3.5" />, color: workoutTypeColors.running },
-            { key: "cycling", label: t.workoutMeta.types.cycling, icon: <GrBike className="h-3.5 w-3.5" />, color: workoutTypeColors.cycling },
-            { key: "swimming", label: t.workoutMeta.types.swimming, icon: <GrSwim className="h-3.5 w-3.5" />, color: workoutTypeColors.swimming },
-            { key: "strength", label: t.workoutMeta.types.strength, icon: <Dumbbell className="h-3.5 w-3.5" />, color: workoutTypeColors.strength },
-          ] as const).map(({ key, label, icon, color }) => {
-            const isActive = activeTab === key;
-            const count = tabCounts[key];
-            return (
-              <button
-                key={key}
-                onClick={() => setActiveTab(key)}
-                className="flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all border"
-                style={isActive
-                  ? { backgroundColor: color ?? "hsl(var(--primary))", color: "#fff", borderColor: "transparent" }
-                  : { backgroundColor: "transparent", color: "hsl(var(--muted-foreground))", borderColor: "hsl(var(--border))" }
-                }
-              >
-                {icon}
-                {label}
-                <span
-                  className="ml-0.5 text-[10px] opacity-75"
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
 
         <div>
 
@@ -207,7 +188,7 @@ const AdminWorkouts = () => {
               description={t.admin.workouts.empty.description}
             />
           ) : (
-            <div className="space-y-2">
+            <div className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
               {filteredWorkouts.map((workout) => {
                 const color = workoutTypeColors[workout.type] ?? "#8b5cf6";
                 const stagesLabel = workout.type === "strength"
@@ -269,11 +250,7 @@ const AdminWorkouts = () => {
           ].map(({ label, icon: Icon, hex, to, type }) => {
             const count = workouts.filter((w) => w.type === type).length;
             return (
-              <button
-                key={to}
-                onClick={() => { navigate(to); setNewWorkoutDrawerOpen(false); }}
-                className="flex items-center gap-3 w-full p-4 rounded-xl border bg-card hover:border-primary/40 hover:shadow-sm transition-all text-left"
-              >
+              <GlassRow key={to} onClick={() => { navigate(to); setNewWorkoutDrawerOpen(false); }}>
                 <div className="p-2.5 rounded-xl shrink-0" style={{ backgroundColor: `${hex}1a`, color: hex }}>
                   <Icon className="h-5 w-5" />
                 </div>
@@ -281,7 +258,7 @@ const AdminWorkouts = () => {
                   <p className="font-semibold text-sm">{label}</p>
                   <p className="text-xs text-muted-foreground">{count === 1 ? t.common.workoutCountOne : t.common.workoutCountOther.replace("{{count}}", String(count))}</p>
                 </div>
-              </button>
+              </GlassRow>
             );
           })}
         </div>

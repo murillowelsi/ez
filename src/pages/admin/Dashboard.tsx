@@ -1,8 +1,8 @@
 import AdminLayout from "@/components/AdminLayout";
 import { CalendarAssignDialog } from "@/components/workout/CalendarAssignDialog";
-import { AttentionList, type AttentionItem, type AttentionReason } from "@/components/admin/dashboard/AttentionList";
+import type { AttentionItem, AttentionReason } from "@/components/admin/dashboard/AttentionList";
+import { DashboardPrototype } from "@/components/admin/dashboard/DashboardPrototype";
 import { QuickActions } from "@/components/admin/dashboard/QuickActions";
-import { NoticeChips, TodayCard, WeekCard } from "@/components/admin/dashboard/TodayAndWeek";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
@@ -115,7 +115,6 @@ const AdminDashboard = () => {
 
   const week = useMemo(() => teamWeekStats(assignments), [assignments]);
   const today = useMemo(() => groupByWorkout(assignments, new Date()), [assignments]);
-  const tomorrow = useMemo(() => groupByWorkout(assignments, addDays(new Date(), 1)), [assignments]);
   const races = useMemo(() => upcomingRaces(events), [events]);
   const pendingTestimonials = useMemo(
     () => testimonials.filter((x) => x.source === "athlete" && !x.approved).length,
@@ -142,31 +141,18 @@ const AdminDashboard = () => {
 
   return (
     <AdminLayout>
-      <div className="mx-auto max-w-7xl space-y-3.5 p-4 pb-28 md:p-6 md:pb-8">
-        {/* Greeting · Actions ▾ · Assign workout */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm text-muted-foreground first-letter:uppercase">{formatDate(new Date(), "weekdayLong", language)}</p>
-            <h1 className="truncate font-display text-2xl font-extrabold">
-              {greeting}
-              {firstName && `, ${firstName}`}
-            </h1>
-          </div>
-          <QuickActions teams={teams} onAssign={() => openAssign()} />
-        </div>
-
-        {/* Notices only when there are any */}
-        <NoticeChips races={races} pendingTestimonials={pendingTestimonials} athleteName={athleteName} />
-
-        {/* Two columns of the same height: attention 60% | today + this week 40% */}
-        <div className="grid gap-3.5 lg:grid-cols-[3fr_2fr] lg:items-stretch">
-          <AttentionList items={attention} onAssign={openAssign} />
-          <div className="flex min-w-0 flex-col gap-3.5 [&>section:last-child]:flex-1">
-            <TodayCard groups={today} tomorrow={tomorrow} />
-            <WeekCard week={week} />
-          </div>
-        </div>
-      </div>
+      <DashboardPrototype
+        greeting={firstName ? `${greeting}, ${firstName}` : greeting}
+        actions={<QuickActions teams={teams} onAssign={() => openAssign()} />}
+        athletes={allAthletes}
+        attention={attention}
+        today={today}
+        week={week}
+        races={races}
+        pendingTestimonials={pendingTestimonials}
+        athleteName={athleteName}
+        onAssign={openAssign}
+      />
 
       <CalendarAssignDialog
         open={assignDialogOpen}

@@ -66,7 +66,7 @@ const RestTimerPill = ({ remainingSec, durationSec, nextLabel, labels, onAdjust,
             {formatClock(remainingSec)}
           </p>
           {/* "Rest · next: Set 2"; may wrap, so it's never cut off */}
-          <p className="mt-0.5 text-[11px] text-muted-foreground leading-tight line-clamp-2 break-words">
+          <p className="mt-0.5 text-[11px] text-muted-foreground leading-tight line-clamp-2 wrap-break-word">
             {labels.rest}
             {nextLabel && ` · ${nextLabel}`}
           </p>

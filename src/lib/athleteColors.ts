@@ -68,12 +68,9 @@ export const athleteColorVars = (color?: AthleteColor): CSSProperties =>
     ? { "--ah": color.hue, "--as": `${color.saturation}%`, "--al": `${color.lightness}%` }
     : { "--ah": 0, "--as": "0%", "--al": "60%" }) as CSSProperties;
 
-// Light tint background + solid accent stripe on the left; the stripe carries
-// the identity so the text can stay neutral and readable.
+// One solid block in the athlete's colour: no border or stripe, which read as a card behind a card
 export const athleteChipClass =
-  "text-foreground border-l-4 " +
-  "bg-[hsl(var(--ah)_var(--as)_94%)] border-[hsl(var(--ah)_var(--as)_85%)] border-l-[hsl(var(--ah)_var(--as)_var(--al))] " +
-  "dark:bg-[hsl(var(--ah)_var(--as)_16%)] dark:border-[hsl(var(--ah)_var(--as)_28%)] dark:border-l-[hsl(var(--ah)_var(--as)_var(--al))]";
+  "text-foreground bg-[hsl(var(--ah)_var(--as)_90%)] dark:bg-[hsl(var(--ah)_var(--as)_22%)]";
 
 /** Solid accent color, e.g. for icons. */
 export const athleteAccentTextClass = "text-[hsl(var(--ah)_var(--as)_var(--al))]";

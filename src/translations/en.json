@@ -621,7 +621,6 @@
     "collapse": "Collapse",
     "nav": {
       "home": "Home",
-      "posts": "Posts",
       "users": "Users",
       "athletes": "Athletes",
       "workouts": "Workouts",
@@ -644,11 +643,8 @@
       "noTeamMembers": "No admins or editors.",
       "record": {
         "tab": "Record",
-        "private": "Visible to administrators only. The athlete cannot see this.",
-        "notesTitle": "Notes and observations",
-        "notesPlaceholder": "Notes about the athlete…",
-        "saveNotes": "Save notes",
-        "notesSaved": "Notes saved",
+        "private": "Only administrators see these notes.",
+        "notesTitle": "Notes",
         "painTitle": "Pain history",
         "addPain": "Log pain",
         "date": "Date",
@@ -660,7 +656,26 @@
         "deletePain": "Delete entry",
         "deleteConfirm": "Delete this pain entry? This cannot be undone.",
         "loadError": "Could not load the record.",
-        "saveError": "Could not save."
+        "saveError": "Could not save.",
+        "newNote": "Take a note…",
+        "addNote": "Add",
+        "editNote": "Edit note",
+        "saveNote": "Save",
+        "deleteNote": "Delete",
+        "noNotes": "Notes you add appear here.",
+        "noteColor": "Note color",
+        "colors": {
+          "plain": "No color",
+          "yellow": "Yellow",
+          "green": "Green",
+          "blue": "Blue",
+          "pink": "Pink"
+        },
+        "painSharedCoach": "The athlete can see and add to this list.",
+        "painSharedAthlete": "Your coach can see this list.",
+        "byYou": "You",
+        "byAthlete": "Athlete",
+        "byCoach": "Coach"
       }
     },
     "dashboard": {
@@ -718,6 +733,7 @@
       "total": "total",
       "more": "more",
       "v2": {
+        "weekTotal": "{{n}} planned this week",
         "greetMorning": "Good morning",
         "greetAfternoon": "Good afternoon",
         "greetEvening": "Good evening",
@@ -757,31 +773,6 @@
         "raceToday": "{{name}} · {{race}} today",
         "testimonialNotice": "{{n}} testimonial(s) to review",
         "review": "Review"
-      }
-    },
-    "posts": {
-      "title": "Posts",
-      "newPost": "New Post",
-      "columns": {
-        "title": "Title",
-        "status": "Status",
-        "created": "Created"
-      },
-      "published": "Published",
-      "draft": "Draft",
-      "empty": {
-        "title": "No posts yet",
-        "description": "Create your first blog post to get started."
-      },
-      "delete": {
-        "title": "Delete Post",
-        "description": "Are you sure you want to delete \"{{name}}\"?"
-      },
-      "toast": {
-        "loadError": "Failed to load posts.",
-        "deleted": "Post deleted",
-        "deletedDescription": "The post has been permanently deleted.",
-        "deleteError": "Failed to delete post."
       }
     },
     "testimonials": {
@@ -844,7 +835,6 @@
       },
       "roles": {
         "admin": "Admin",
-        "editor": "Editor",
         "athlete": "Athlete"
       },
       "empty": {
@@ -905,8 +895,7 @@
       "passwordHint": "Must be at least 6 characters long.",
       "rolePlaceholder": "Select a role",
       "roleDescriptions": {
-        "admin": "Full access to manage users and posts",
-        "editor": "Can create and edit blog posts",
+        "admin": "Full access to manage users and the team",
         "athlete": "Access to athlete dashboard"
       },
       "editNote": "Email and password cannot be changed here. Contact the system administrator for those changes.",
@@ -924,51 +913,6 @@
         "created": "User created",
         "createdDescription": "New user has been created successfully."
       }
-    },
-    "postForm": {
-      "createTitle": "Create New Post",
-      "editTitle": "Edit Post",
-      "createDescription": "Write and publish a new blog post.",
-      "editDescription": "Update your blog post content and settings.",
-      "titleLabel": "Title",
-      "titlePlaceholder": "Enter post title",
-      "excerptLabel": "Excerpt",
-      "excerptPlaceholder": "Brief summary of the post (displayed in blog listings)",
-      "featuredImage": "Featured Image",
-      "publishLabel": "Publish this post",
-      "savePublish": "Save & Publish",
-      "saveDraft": "Save as Draft",
-      "toast": {
-        "imageUploaded": "Image uploaded",
-        "imageUploadedDescription": "Your image has been successfully uploaded.",
-        "uploadFailed": "Upload failed",
-        "uploadFailedDescription": "Failed to upload image. Please try again.",
-        "notFound": "Post not found",
-        "notFoundDescription": "The post you're trying to edit doesn't exist.",
-        "loadError": "Failed to load post.",
-        "titleRequired": "Title is required.",
-        "contentRequired": "Content is required.",
-        "updated": "Post updated",
-        "updatedDescription": "Your changes have been saved.",
-        "createdPublished": "Your post has been published.",
-        "createdDraft": "Your post has been saved as a draft.",
-        "invalidFile": "Please upload an image file.",
-        "validationError": "Validation error",
-        "created": "Post created",
-        "invalidFileTitle": "Invalid file"
-      },
-      "slugLabel": "Slug",
-      "slugPlaceholder": "post-url-slug",
-      "slugHint": "URL-friendly identifier for this post",
-      "uploadingImage": "Uploading image...",
-      "uploading": "Uploading...",
-      "dropImage": "Drop your image here or click to browse",
-      "dropOrClick": "Drop or click to upload",
-      "recommendedSize": "Recommended: 1200×630 px",
-      "imagePreviewAlt": "Featured image preview",
-      "imageHint": "Image displayed in blog cards",
-      "contentLabel": "Content",
-      "contentPlaceholder": "Write your post content here..."
     },
     "workoutEditor": {
       "stagesTitle": "Stages",
@@ -1065,7 +1009,16 @@
       "tomorrow": "Tomorrow",
       "workout": "workout",
       "workouts": "workouts",
+      "message": "Message",
+      "eventsShort": "events",
+      "previous": "Previous",
+      "next": "Next",
+      "viewMonth": "Month",
+      "viewWeek": "Week",
       "legend": {
+        "planned": "Planned",
+        "skipped": "Not done",
+        "late": "Late",
         "workoutTypes": "Workout types:",
         "completed": "= Completed"
       },
@@ -1196,7 +1149,8 @@
       },
       "notAssigned": "Not assigned",
       "completed": "Completed",
-      "notCompleted": "Not completed"
+      "notCompleted": "Not completed",
+      "summary": "{{done}} of {{total}} workouts completed"
     },
     "stageEditor": {
       "duration": "Duration",
@@ -1646,7 +1600,8 @@
       "tabs": {
         "activities": "Activities",
         "events": "Events",
-        "progress": "Progress"
+        "progress": "Progress",
+        "pain": "Pain"
       },
       "stats": {
         "planned": "Planned",
@@ -2012,21 +1967,6 @@
     "registrationFailed": "Registration failed.",
     "loginFailed": "Login failed."
   },
-  "blog": {
-    "title": "Blog &",
-    "titleHighlight": "Articles",
-    "subtitle": "Practical tips on training, nutrition, and athletic performance",
-    "noPosts": "No posts published yet. Check back soon!",
-    "readMore": "Read more",
-    "loadMore": "Load more posts",
-    "notFoundTitle": "Post not found",
-    "notFoundDescription": "The article you're looking for doesn't exist or has been removed.",
-    "backToBlog": "Back to blog",
-    "minRead": "{{n}} min read",
-    "ctaTitle": "Want to take your training to the next level?",
-    "ctaDescription": "Get in touch for personalized coaching focused on your specific goals.",
-    "ctaButton": "Schedule a consultation"
-  },
   "timeline": {
     "story": {
       "footer": "Trained with EZ Training"
@@ -2078,6 +2018,7 @@
       "like": "Like comment, {{n}}",
       "unlike": "Unlike comment, {{n}}",
       "delete": "Delete comment",
+      "emojis": "Emojis",
       "addEmoji": "Add {{emoji}}",
       "send": "Send comment",
       "cancelReply": "Cancel reply",
@@ -2180,7 +2121,18 @@
     "coach": {
       "title": "Feed",
       "newNotice": "New notice",
-      "composerPlaceholder": "Write a notice for the team…"
+      "composerPlaceholder": "Write a notice for the team…",
+      "filters": {
+        "all": "All",
+        "notices": "Notices",
+        "workouts": "Workouts"
+      },
+      "sidebar": {
+        "today": "Today",
+        "week": "This week",
+        "upcoming": "Upcoming events",
+        "nothingToday": "No workouts today."
+      }
     }
   },
   "gallery": {

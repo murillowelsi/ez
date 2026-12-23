@@ -28,7 +28,7 @@ Password for every account: `ez-demo-123`
 
 | Account | Role | What it covers |
 |---|---|---|
-| `coach@ez.test` | admin (coach) | Coach portal: dashboard, athletes, workouts, team, chat, feed, blog, testimonials |
+| `coach@ez.test` | admin (coach) | Coach portal: dashboard, athletes, workouts, team, chat, feed, testimonials |
 | `ana@ez.test` | athlete | Team member; unread chat; pending testimonial; race in 45 days; skipped workout |
 | `bruno@ez.test` | athlete | Team member; partial session (60%); 10 km race in 12 days |
 | `carla@ez.test` | athlete | Team member; trial plan; self-logged run; past test event |
@@ -60,7 +60,7 @@ Log in at `/login`. Team invite link: `/join/demo-invite-token`.
   | `demo-tl-carla-old-run`, `demo-tl-ana-old-strength` | Posts 18 and 30 days old (relative dates, pagination) |
 
   Photos are generated SVG placeholders (`data:` URIs labelled "Foto fictícia"), not real photos, and need no network.
-- 3 athlete events, subscription history, 3 testimonials (2 approved), 3 blog posts (1 draft).
+- 3 athlete events, subscription history, 3 testimonials (2 approved).
 
 All names, e-mails and numbers are invented. Never add real athlete data to `scripts/emulator/seed.mjs`.
 

@@ -14,10 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Drawer as DrawerPrimitive } from "vaul";
+
 import {
   createExercise,
   deleteExercise,
@@ -74,7 +72,7 @@ const LibraryExerciseCard = ({
 
   return (
     <div
-      className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-sm transition-all cursor-pointer"
+      className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer"
       onClick={onPreview}
     >
       <div className="w-12 h-12 rounded-lg overflow-hidden bg-muted shrink-0 flex items-center justify-center relative">
@@ -258,7 +256,6 @@ const ExerciseFormDialog = ({
   const [equipment, setEquipment] = useState<EquipmentType[]>([]);
 
   const isEditing = !!exerciseToEdit;
-  const isMobile = useIsMobile();
 
   // Populate form when editing
   useEffect(() => {
@@ -539,36 +536,15 @@ const ExerciseFormDialog = ({
   );
 
   return (
-    <DrawerPrimitive.Root
+    <ResponsiveModal
+      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       open={open}
       onOpenChange={onOpenChange}
-      direction={isMobile ? "bottom" : "right"}
+      title={isEditing ? translations.workout.exerciseForm.editExercise : translations.workout.exerciseForm.createCustomExercise}
+      description={isEditing ? translations.workout.exerciseForm.updateExerciseDetails : translations.workout.exerciseForm.addNewExercise}
     >
-      <DrawerPrimitive.Portal>
-        <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80" />
-        <DrawerPrimitive.Content
-          className={cn(
-            "fixed z-50 flex flex-col bg-background",
-            isMobile
-              ? "inset-x-0 bottom-0 rounded-t-[10px] max-h-[90dvh]"
-              : "inset-y-0 right-0 h-full w-[480px] border-l"
-          )}
-        >
-          {isMobile && <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shrink-0" />}
-          <div className="px-4 py-4 border-b shrink-0">
-            <DrawerPrimitive.Title className="text-lg font-semibold leading-none tracking-tight">
-              {isEditing ? translations.workout.exerciseForm.editExercise : translations.workout.exerciseForm.createCustomExercise}
-            </DrawerPrimitive.Title>
-            <DrawerPrimitive.Description className="text-sm text-muted-foreground mt-1">
-              {isEditing ? translations.workout.exerciseForm.updateExerciseDetails : translations.workout.exerciseForm.addNewExercise}
-            </DrawerPrimitive.Description>
-          </div>
-          <div className="px-4 py-4 overflow-y-auto flex-1">
-            {formContent}
-          </div>
-        </DrawerPrimitive.Content>
-      </DrawerPrimitive.Portal>
-    </DrawerPrimitive.Root>
+      {formContent}
+    </ResponsiveModal>
   );
 };
 

@@ -67,7 +67,7 @@ export const FeedSkeleton = ({ posts = 2, className, label }: PresetProps & { po
   <SkeletonFrame className={className} label={label}>
     <div className="mx-auto max-w-[600px] space-y-3 px-2 md:space-y-4 md:px-0">
       {Array.from({ length: posts }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-2xl border bg-card pb-3 shadow-sm dark:shadow-none">
+        <div key={i} className="overflow-hidden rounded-2xl border bg-card pb-3 shadow-xs dark:shadow-none">
           <div className="flex items-center gap-2.5 py-3 pl-3.5 pr-3">
             <Skeleton className="h-10 w-10 rounded-full" />
             <div className="flex-1 space-y-2">
@@ -153,7 +153,7 @@ export const TableSkeleton = ({
       {Array.from({ length: rows }, (_, r) => (
         <div key={r} className="flex gap-4 border-b px-4 py-3 last:border-0">
           {Array.from({ length: cols }, (_, c) => (
-            <Skeleton key={c} className={cn("h-4 flex-1", c === 0 && "flex-[2]")} />
+            <Skeleton key={c} className={cn("h-4 flex-1", c === 0 && "flex-2")} />
           ))}
         </div>
       ))}

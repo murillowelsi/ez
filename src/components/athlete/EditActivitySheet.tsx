@@ -2,14 +2,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
 import { updateAssignmentActivityData } from "@/services/workoutAssignmentsService";
 import type { ActivityData } from "@/types/workoutAssignment";
 import type { WorkoutType } from "@/types/workout";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Drawer as DrawerPrimitive } from "vaul";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pacePer100m, pacePerKm, swimDistanceMeters } from "@/utils/activityFormat";
 import { formatDuration, normalizeDurationInput, parseDuration } from "@/utils/durationInput";
@@ -38,7 +36,6 @@ const EditActivitySheet = ({ open, onOpenChange, assignmentId, workoutType, init
   const { t } = useLanguage();
   const ta = t.athlete.activity;
   const { toast } = useToast();
-  const isMobile = useIsMobile();
 
   const [distance, setDistance] = useState("");
   const [elapsed, setElapsed] = useState("");
@@ -169,27 +166,14 @@ const EditActivitySheet = ({ open, onOpenChange, assignmentId, workoutType, init
   );
 
   return (
-    <DrawerPrimitive.Root open={open} onOpenChange={onOpenChange} direction={isMobile ? "bottom" : "right"}>
-      <DrawerPrimitive.Portal>
-        <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80" />
-        <DrawerPrimitive.Content
-          className={cn(
-            "fixed z-50 flex flex-col bg-background",
-            isMobile
-              ? "inset-x-0 bottom-0 rounded-t-[10px] max-h-[90dvh]"
-              : "inset-y-0 right-0 h-full w-[480px] border-l"
-          )}
-        >
-          {isMobile && <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shrink-0" />}
-          <div className="px-4 py-4 border-b shrink-0">
-            <DrawerPrimitive.Title className="text-lg font-semibold leading-none tracking-tight">
-              {ta.edit}
-            </DrawerPrimitive.Title>
-          </div>
-          <div className="px-4 py-4 overflow-y-auto flex-1">{formContent}</div>
-        </DrawerPrimitive.Content>
-      </DrawerPrimitive.Portal>
-    </DrawerPrimitive.Root>
+    <ResponsiveModal
+      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={ta.edit}
+    >
+      {formContent}
+    </ResponsiveModal>
   );
 };
 

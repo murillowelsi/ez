@@ -1,5 +1,5 @@
 // User roles
-export type UserRole = "admin" | "editor" | "athlete";
+export type UserRole = "admin" | "athlete";
 
 // Subscription status
 export type SubscriptionStatus = "active" | "inactive" | "expired" | "trial";

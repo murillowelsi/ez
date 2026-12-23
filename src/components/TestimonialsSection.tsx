@@ -53,7 +53,7 @@ const TestimonialsSection = () => {
         <div className="max-w-4xl mx-auto">
           <div className="relative bg-card rounded-xl shadow-md p-8 md:p-12">
             <div className="flex flex-col md:flex-row gap-8 items-center">
-              <div className="w-32 h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-primary bg-muted flex items-center justify-center">
+              <div className="w-32 h-32 rounded-full overflow-hidden shrink-0 border-4 border-primary bg-muted flex items-center justify-center">
                 {active.photoURL ? (
                   <img
                     src={active.photoURL}

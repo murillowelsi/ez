@@ -6,6 +6,7 @@ import { getUserById } from "@/services/usersService";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { AthleteEvent, AthleteEventType } from "@/types/athleteEvent";
 import { Card } from "@/components/ui/card";
+import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from "@/components/liquid-glass/glass-popover";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/dates";
 
@@ -20,7 +21,7 @@ interface EventWithAthlete extends AthleteEvent {
   athleteName: string;
 }
 
-const UpcomingEventsBanner = ({ athleteIdFilter }: { athleteIdFilter?: string }) => {
+const UpcomingEventsBanner = ({ athleteIdFilter, compact = false }: { athleteIdFilter?: string; compact?: boolean }) => {
   const { t, language } = useLanguage();
   const [events, setEvents] = useState<EventWithAthlete[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +56,45 @@ const UpcomingEventsBanner = ({ athleteIdFilter }: { athleteIdFilter?: string })
 
   if (loading || filtered.length === 0) return null;
 
+  const countdownFor = (date: Date) => {
+    const days = differenceInCalendarDays(date, new Date());
+    const cd = t.athlete.events.countdown;
+    if (days === 0) return cd.today;
+    if (days === 1) return cd.tomorrow;
+    return days < 14
+      ? cd.daysShort.replace("{{count}}", String(days))
+      : cd.weeksShort.replace("{{count}}", String(differenceInWeeks(date, new Date())));
+  };
+
+  // Desktop: one button in the calendar header, so the month gets the whole height
+  if (compact) {
+    return (
+      <GlassPopover>
+        <GlassPopoverTrigger data-glass-fill="" className="!h-11 dark:!bg-[#343436]" aria-label={`${t.admin.calendar.upcomingAthleteEvents} (${filtered.length})`}>
+          <Target className="text-primary" />
+          <span className="tabular-nums">{filtered.length}</span> {t.admin.calendar.eventsShort}
+        </GlassPopoverTrigger>
+        <GlassPopoverContent over="edge" align="start" className="w-80">
+          <p className="font-semibold">{t.admin.calendar.upcomingAthleteEvents}</p>
+          <ul className="mt-3 max-h-80 space-y-3 overflow-y-auto">
+            {filtered.map((e) => (
+              <li key={e.id} className="flex items-center gap-3">
+                <span className="w-11 shrink-0 text-center leading-none">
+                  <span className="block text-[10px] font-bold uppercase text-muted-foreground">{formatDate(e.eventDate, "month", language)}</span>
+                  <span className="text-xl font-bold">{e.eventDate.getDate()}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{e.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{e.athleteName} · {countdownFor(e.eventDate)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </GlassPopoverContent>
+      </GlassPopover>
+    );
+  }
+
 
   return (
     <div className="px-4 pt-3 pb-2">
@@ -66,17 +106,8 @@ const UpcomingEventsBanner = ({ athleteIdFilter }: { athleteIdFilter?: string })
       <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
         {filtered.map((e) => {
           const days = differenceInCalendarDays(e.eventDate, new Date());
-          const weeks = differenceInWeeks(e.eventDate, new Date());
           const Icon = typeIcon[e.type];
-          const cd = t.athlete.events.countdown;
-          const countdown =
-            days === 0
-              ? cd.today
-              : days === 1
-              ? cd.tomorrow
-              : days < 14
-              ? cd.daysShort.replace("{{count}}", String(days))
-              : cd.weeksShort.replace("{{count}}", String(weeks));
+          const countdown = countdownFor(e.eventDate);
           const isClose = days <= 7;
 
           return (
@@ -92,7 +123,7 @@ const UpcomingEventsBanner = ({ athleteIdFilter }: { athleteIdFilter?: string })
                   className={cn(
                     "flex flex-col items-center justify-center rounded-lg px-2 py-1 shrink-0",
                     isClose
-                      ? "bg-gradient-to-br from-primary to-primary/80 text-primary-foreground"
+                      ? "bg-linear-to-br from-primary to-primary/80 text-primary-foreground"
                       : "bg-muted text-muted-foreground"
                   )}
                   style={{ minWidth: 44 }}

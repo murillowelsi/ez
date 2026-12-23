@@ -1,15 +1,17 @@
 import * as React from "react"
 
+import { GlassSurface } from "@/components/glass/GlassSurface"
 import { cn } from "@/lib/utils"
 
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div
+  <GlassSurface
     ref={ref}
+    // `ui-glass`: the glass finish from the stylesheet, where the card does not draw its own glass
     className={cn(
-      "rounded-lg border bg-card text-card-foreground shadow-sm",
+      "ui-glass rounded-lg border bg-card text-card-foreground shadow-xs",
       className
     )}
     {...props}

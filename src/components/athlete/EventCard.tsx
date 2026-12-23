@@ -49,14 +49,14 @@ const EventCard = ({ event, onClick, compact, hidePastLabel }: Props) => {
       className={cn(
         "overflow-hidden border-border/50 transition-all duration-300 cursor-pointer",
         "hover:shadow-lg hover:border-primary/30",
-        compact && "shadow-sm"
+        compact && "shadow-xs"
       )}
     >
       <div className="flex">
         <div
           className={cn(
             "flex flex-col items-center justify-center px-4 py-3 shrink-0 text-primary-foreground",
-            "bg-gradient-to-br from-primary to-primary/80 relative",
+            "bg-linear-to-br from-primary to-primary/80 relative",
             isPast && "from-muted to-muted/70 text-muted-foreground"
           )}
           style={{ minWidth: 72 }}

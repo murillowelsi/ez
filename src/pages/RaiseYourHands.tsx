@@ -38,7 +38,7 @@ const srcSet = (p: DiaryPhoto) => `${p.base}-640.webp 640w, ${p.base}-1280.webp 
 /** Pending content: a soft box in development, nothing in production */
 const Placeholder = ({ children, className }: { children: ReactNode; className?: string }) =>
   showPlaceholders ? (
-    <div className={cn("grid place-items-center rounded-[28px] bg-[var(--ryh-soft)] p-6 text-center text-[13px] text-[var(--ryh-muted)]", className)}>
+    <div className={cn("grid place-items-center rounded-[28px] bg-(--ryh-soft) p-6 text-center text-[13px] text-(--ryh-muted)", className)}>
       {children}
     </div>
   ) : null;
@@ -49,7 +49,7 @@ const RaiseYourHands = () => {
   const lang = language === "pt" ? "pt" : "en";
   const { toast } = useToast();
   // eslint-disable-next-line i18next/no-literal-string -- project name, same in every language
-  const projectName = <strong className="font-medium text-[var(--ryh-fg)]">Raise Your Hands</strong>;
+  const projectName = <strong className="font-medium text-(--ryh-fg)">Raise Your Hands</strong>;
 
   // RC-5: the most recent logbook entry
   const latest = diaryEntries(lang).at(-1);
@@ -120,18 +120,18 @@ const RaiseYourHands = () => {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="aspect-[16/10] w-full bg-[var(--ryh-soft)] object-cover transition-transform duration-300 hover:scale-[1.03] md:aspect-[4/5]"
+                  className="aspect-16/10 w-full bg-(--ryh-soft) object-cover transition-transform duration-300 hover:scale-[1.03] md:aspect-4/5"
                 />
               </Link>
             ) : null}
             <div>
-              <p className="mb-2 text-sm leading-normal text-[var(--ryh-muted)]">
-                <b className="font-medium text-[var(--ryh-sage)]">{r.latest.label}</b> · {latest.dateText}
+              <p className="mb-2 text-sm leading-normal text-(--ryh-muted)">
+                <b className="font-medium text-(--ryh-sage)">{r.latest.label}</b> · {latest.dateText}
               </p>
-              <h2 id="ryh-latest" className="ryh-serif mb-1.5 text-[21px] font-normal leading-[1.25] tracking-[-0.015em] md:text-[25px]">
+              <h2 id="ryh-latest" className="ryh-serif mb-1.5 text-[21px] font-normal leading-tight tracking-[-0.015em] md:text-[25px]">
                 {latest.title}
               </h2>
-              <p className="max-w-[52em] text-base leading-[1.7] text-[var(--ryh-muted)]">{firstSentence(latest)}</p>
+              <p className="max-w-[52em] text-base leading-[1.7] text-(--ryh-muted)">{firstSentence(latest)}</p>
             </div>
             <Link to={`${ryhPaths.diary}#${latest.id}`} className={cn(ryh.link, ryh.focus, "mt-2 justify-self-start md:mt-0")}>
               {r.latest.read}
@@ -151,7 +151,7 @@ const RaiseYourHands = () => {
                 <p>{withName(r.purpose.p1, projectName)}</p>
                 <p>{r.purpose.p2}</p>
               </div>
-              <blockquote className="ryh-serif mt-[30px] border-l-2 border-[var(--ryh-y)] pl-[22px] text-[22px] italic leading-[1.45] md:text-[27px]">
+              <blockquote className="ryh-serif mt-[30px] border-l-2 border-(--ryh-y) pl-[22px] text-[22px] italic leading-[1.45] md:text-[27px]">
                 {/* eslint-disable-next-line i18next/no-literal-string -- project name */}
                 {withName(r.purpose.quote, <>"Raise Your Hands"</>)}
               </blockquote>
@@ -160,17 +160,17 @@ const RaiseYourHands = () => {
               <PhotoSlideshow
                 photos={purposePhotos}
                 labels={{ label: r.road.slides, pause: r.road.pause, play: r.road.play, goTo: r.road.goTo }}
-                className="aspect-[4/5] w-full"
+                className="aspect-4/5 w-full"
               />
             ) : RYH.purposePhoto.src ? (
               <img
                 src={RYH.purposePhoto.src}
                 alt={RYH.purposePhoto.alt}
                 loading="lazy"
-                className="aspect-[4/3] w-full rounded-[28px] bg-[var(--ryh-soft)] object-cover lg:aspect-[4/5]"
+                className="aspect-4/3 w-full rounded-[28px] bg-(--ryh-soft) object-cover lg:aspect-4/5"
               />
             ) : (
-              <Placeholder className="aspect-[4/3] lg:aspect-[4/5]">{r.purpose.photoPlaceholder}</Placeholder>
+              <Placeholder className="aspect-4/3 lg:aspect-4/5">{r.purpose.photoPlaceholder}</Placeholder>
             )}
           </div>
         </div>
@@ -186,7 +186,7 @@ const RaiseYourHands = () => {
             {r.route.kpis.map(({ value, label }) => (
               <li key={value}>
                 <b className="ryh-serif block text-[34px] font-normal leading-none tracking-[-0.02em] tabular-nums md:text-[46px]">{value}</b>
-                <span className="text-[15px] text-[var(--ryh-muted)]">{label}</span>
+                <span className="text-[15px] text-(--ryh-muted)">{label}</span>
               </li>
             ))}
           </ul>
@@ -201,7 +201,7 @@ const RaiseYourHands = () => {
               rel="noopener noreferrer"
               className={cn(
                 ryh.focus,
-                "mt-[26px] inline-block text-[15px] text-[var(--ryh-muted)] underline decoration-[var(--ryh-line)] underline-offset-4 hover:text-[var(--ryh-fg)]",
+                "mt-[26px] inline-block text-[15px] text-(--ryh-muted) underline decoration-(--ryh-line) underline-offset-4 hover:text-(--ryh-fg)",
               )}
             >
               {r.route.komoot}
@@ -239,7 +239,7 @@ const RaiseYourHands = () => {
               <li key={title}>
                 {/* Mobile: number and title on one line; desktop: number above the title */}
                 <div className="flex items-baseline gap-3 md:block">
-                  <span aria-hidden className="ryh-serif block shrink-0 text-[32px] leading-none text-[var(--ryh-sage)] md:mb-[18px] md:text-[40px]">
+                  <span aria-hidden className="ryh-serif block shrink-0 text-[32px] leading-none text-(--ryh-sage) md:mb-[18px] md:text-[40px]">
                     {i + 1}
                   </span>
                   <h3 className={ryh.h3}>{title}</h3>
@@ -266,7 +266,7 @@ const RaiseYourHands = () => {
             <div>
               <p className="flex flex-wrap items-baseline gap-x-3.5">
                 <b className="ryh-serif text-[56px] font-normal leading-none tracking-[-0.02em] tabular-nums md:text-[72px]">{f.amount}</b>
-                <span className="ryh-serif text-[20px] text-[var(--ryh-muted)] md:text-[24px]">{f.amountLabel}</span>
+                <span className="ryh-serif text-[20px] text-(--ryh-muted) md:text-[24px]">{f.amountLabel}</span>
               </p>
               <p className={cn(ryh.p, "mt-5 max-w-[24em]")}>{f.via}</p>
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -280,8 +280,8 @@ const RaiseYourHands = () => {
                 </Link>
               </div>
             </div>
-            <figure className="border-l-2 border-[var(--ryh-y)] pl-[22px] md:pl-7">
-              <figcaption className="mb-2 text-sm text-[var(--ryh-sage)]">{f.storyLabel}</figcaption>
+            <figure className="border-l-2 border-(--ryh-y) pl-[22px] md:pl-7">
+              <figcaption className="mb-2 text-sm text-(--ryh-sage)">{f.storyLabel}</figcaption>
               <blockquote className="ryh-serif text-[19px] italic leading-[1.75] md:text-[21px]">
                 <p>{f.story}</p>
               </blockquote>
@@ -291,7 +291,7 @@ const RaiseYourHands = () => {
                   <summary
                     className={cn(
                       ryh.focus,
-                      "inline-flex cursor-pointer list-none items-center gap-1.5 border-b border-[var(--ryh-line)] pb-0.5 text-[15px] text-[var(--ryh-muted)] hover:text-[var(--ryh-fg)] [&::-webkit-details-marker]:hidden",
+                      "inline-flex cursor-pointer list-none items-center gap-1.5 border-b border-(--ryh-line) pb-0.5 text-[15px] text-(--ryh-muted) hover:text-(--ryh-fg) [&::-webkit-details-marker]:hidden",
                     )}
                   >
                     {f.readFull}
@@ -318,7 +318,7 @@ const RaiseYourHands = () => {
           <span className={ryh.kicker}>{r.stories.kicker}</span>
           <h2 className={ryh.h2}>{r.stories.title}</h2>
           <p className={cn(ryh.p, "max-w-[40em]")}>{r.stories.sub}</p>
-          <div className="mt-9 aspect-video max-w-[900px] overflow-hidden rounded-[24px] bg-[var(--ryh-soft)] md:mt-[52px]">
+          <div className="mt-9 aspect-video max-w-[900px] overflow-hidden rounded-[24px] bg-(--ryh-soft) md:mt-[52px]">
             <YouTubeFacade videoId={RYH.episode1VideoId} list={RYH.playlistId} title="Raise Your Hands" />
           </div>
           <a href={RYH.playlistUrl} target="_blank" rel="noopener noreferrer" className={cn(ryh.link, ryh.focus, "mt-9")}>
@@ -328,7 +328,7 @@ const RaiseYourHands = () => {
       </section>
 
       {/* RC-10 · Final call on a paper band, no waves */}
-      <section className="bg-[var(--ryh-paper)] py-[76px] text-center md:py-[120px]">
+      <section className="bg-(--ryh-paper) py-[76px] text-center md:py-[120px]">
         <div className={ryh.wrap}>
           <h2 className={ryh.h2}>{r.cta.title}</h2>
           <p className={cn(ryh.p, "mx-auto max-w-[36em]")}>{r.cta.body}</p>

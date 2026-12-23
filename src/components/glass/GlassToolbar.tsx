@@ -12,7 +12,7 @@ const buttonClass = (active?: boolean, className?: string) =>
     "[&_svg]:h-4 [&_svg]:w-4",
     "transition-[transform,background-color,color] duration-150 ease-out active:scale-90 motion-reduce:active:scale-100",
     // No default focus outline (it stays after a drawer closes); a soft ring for keyboard users only
-    "outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+    "outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50",
     // Touch screens keep :hover after a tap, so only hover-capable pointers get the tint
     active ? "text-primary glass-lens" : "[@media(hover:hover)]:hover:bg-foreground/5 active:bg-foreground/10",
     className
@@ -60,7 +60,7 @@ const circleClass = (active?: boolean, className?: string) =>
     "glass h-10 w-10 shrink-0 flex items-center justify-center rounded-full [-webkit-tap-highlight-color:transparent]",
     "[&_svg]:h-5 [&_svg]:w-5",
     "transition-[transform,color] duration-150 ease-out active:scale-90 motion-reduce:active:scale-100",
-    "outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+    "outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50",
     active ? "text-primary" : "text-foreground",
     className
   );

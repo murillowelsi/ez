@@ -160,7 +160,7 @@ export function WeekCard({ week }: { week: TeamWeek }) {
                 aria-current={d.isToday ? "date" : undefined}
                 className={cn(
                   "flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] text-muted-foreground transition-colors hover:bg-accent/60",
-                  d.isToday && "outline outline-2 -outline-offset-2 outline-primary"
+                  d.isToday && "outline-solid outline-2 -outline-offset-2 outline-primary"
                 )}
               >
                 <span aria-hidden>{formatDate(d.date, "dayNameShort", language).replace(".", "")}</span>

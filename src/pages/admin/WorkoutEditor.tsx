@@ -1,3 +1,4 @@
+import { BackButton } from "@/components/BackButton";
 import {
   DndContext,
   DragEndEvent,
@@ -42,7 +43,7 @@ import {
   intensityTypesByWorkout,
 } from "@/types/workout";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Copy, GripVertical, LayoutTemplate, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react";
+import { Copy, GripVertical, LayoutTemplate, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
@@ -129,7 +130,7 @@ const StageRow = ({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">{L.stage(stage.type)}</span>
               {chip && (
-                <span className="mt-0.5 inline-flex items-center gap-1 rounded-md border border-foreground/10 bg-foreground/[0.05] px-1.5 text-xs">
+                <span className="mt-0.5 inline-flex items-center gap-1 rounded-md border border-foreground/10 bg-foreground/5 px-1.5 text-xs">
                   <b className="font-semibold">{chip.kind}</b>
                   {chip.value && <span className="tabular-nums text-muted-foreground">{chip.value}</span>}
                 </span>
@@ -745,10 +746,7 @@ const WorkoutEditor = () => {
   const stageEditor = editingInfo ? (
     <>
       {editingInfo.parent && (
-        <Button variant="ghost" size="sm" className="-ml-2 mb-2 rounded-full text-muted-foreground" onClick={() => setEditingStageId(editingInfo.parent!.id)}>
-          <ArrowLeft className="mr-1 h-4 w-4" />
-          {te.backToBlock}
-        </Button>
+        <BackButton className="mb-2" onClick={() => setEditingStageId(editingInfo.parent!.id)} label={te.backToBlock} />
       )}
       <StageEditor
         key={editingInfo.stage.id}

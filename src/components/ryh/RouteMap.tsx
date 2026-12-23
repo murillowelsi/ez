@@ -41,11 +41,11 @@ export function RouteMap({ label }: { label: string }) {
 
 /** Same numbers, accessible: a real table with only hairlines */
 export function StageTable({ rows, headers }: { rows: StageRow[]; headers: [string, string, string] }) {
-  const cell = "border-b border-[var(--ryh-line)] px-1 py-3 md:px-2 md:py-[15px]";
+  const cell = "border-b border-(--ryh-line) px-1 py-3 md:px-2 md:py-[15px]";
   return (
     <table className="w-full border-collapse text-[14.5px] tabular-nums md:text-base">
       <thead>
-        <tr className="text-left text-[13px] text-[var(--ryh-muted)]">
+        <tr className="text-left text-[13px] text-(--ryh-muted)">
           {headers.map((h) => (
             <th key={h} scope="col" className={`${cell} font-normal`}>
               {h}
@@ -53,10 +53,10 @@ export function StageTable({ rows, headers }: { rows: StageRow[]; headers: [stri
           ))}
         </tr>
       </thead>
-      <tbody className="text-[var(--ryh-muted)]">
+      <tbody className="text-(--ryh-muted)">
         {rows.map((r, i) => (
           <tr key={r.label}>
-            <th scope="row" className={`${cell} whitespace-nowrap text-left font-medium text-[var(--ryh-fg)]`}>
+            <th scope="row" className={`${cell} whitespace-nowrap text-left font-medium text-(--ryh-fg)`}>
               <i aria-hidden className="mr-3 inline-block h-[9px] w-[9px] rounded-full align-[1px]" style={{ backgroundColor: STAGES[i]?.color }} />
               {r.label}
             </th>

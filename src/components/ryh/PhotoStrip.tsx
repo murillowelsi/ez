@@ -27,8 +27,8 @@ export function PhotoStrip({ photos, label, variant = "strip", caption }: { phot
   if (!total) return null;
 
   return (
-    <div className={cn("-mx-[22px] md:mx-0", thumbs ? "mt-4" : "mt-[30px]")}>
-      <ul role="list" aria-label={label} className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-[22px] pb-3 [scrollbar-width:thin] md:px-0">
+    <div className={cn("mx-[-22px] md:mx-0", thumbs ? "mt-4" : "mt-[30px]")}>
+      <ul role="list" aria-label={label} className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-[22px] pb-3 scrollbar-thin md:px-0">
         {photos.map((p, i) => (
           <li key={p.base} className={cn("snap-start", thumbs ? "w-[140px] shrink-0 md:w-[170px]" : total === 1 ? "w-full" : "shrink-0")}>
             <button
@@ -47,7 +47,7 @@ export function PhotoStrip({ photos, label, variant = "strip", caption }: { phot
                 loading="lazy"
                 decoding="async"
                 className={cn(
-                  "bg-[var(--ryh-soft)] object-cover transition-transform duration-300 hover:scale-[1.02]",
+                  "bg-(--ryh-soft) object-cover transition-transform duration-300 hover:scale-[1.02]",
                   // A single photo fills the column (any orientation); several form a scrollable strip
                   thumbs
                     ? "h-[186px] w-full md:h-[226px]"
@@ -58,7 +58,7 @@ export function PhotoStrip({ photos, label, variant = "strip", caption }: { phot
               />
             </button>
             {caption && (
-              <p className="mt-1.5 flex items-start gap-1 text-[12.5px] leading-snug text-[var(--ryh-muted)]">
+              <p className="mt-1.5 flex items-start gap-1 text-[12.5px] leading-snug text-(--ryh-muted)">
                 <Lock className="mt-[2px] h-3 w-3 shrink-0" aria-hidden />
                 {caption}
               </p>
@@ -66,7 +66,7 @@ export function PhotoStrip({ photos, label, variant = "strip", caption }: { phot
           </li>
         ))}
       </ul>
-      {total > 1 && <p className="px-[22px] text-[13px] text-[var(--ryh-muted)] md:px-0">{d.photosHint}</p>}
+      {total > 1 && <p className="px-[22px] text-[13px] text-(--ryh-muted) md:px-0">{d.photosHint}</p>}
 
       {/* Full-screen viewer with zoom (shared with the shop): counter + caption, ← →, swipe at 1×, Esc */}
       <ZoomLightbox

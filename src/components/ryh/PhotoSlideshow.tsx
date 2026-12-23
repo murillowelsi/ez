@@ -58,7 +58,7 @@ export function PhotoSlideshow({
       role="group"
       aria-roledescription="carousel"
       aria-label={labels.label}
-      className={cn("relative overflow-hidden rounded-[28px] bg-[var(--ryh-soft)]", className)}
+      className={cn("relative overflow-hidden rounded-[28px] bg-(--ryh-soft)", className)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
@@ -77,14 +77,14 @@ export function PhotoSlideshow({
           loading={i === 0 ? "eager" : "lazy"}
           decoding="async"
           className={cn(
-            "absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-in-out",
+            "absolute inset-0 h-full w-full object-cover transition-opacity duration-1200 ease-in-out",
             i === index ? "opacity-100" : "opacity-0",
           )}
         />
       ))}
 
       {total > 1 && (
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-black/35 to-transparent px-4 pb-3.5 pt-10">
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-linear-to-t from-black/35 to-transparent px-4 pb-3.5 pt-10">
           <div className="flex items-center gap-1.5">
             {photos.map((p, i) => (
               <button

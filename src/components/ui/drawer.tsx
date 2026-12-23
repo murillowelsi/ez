@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
 import { X } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 import { cn } from "@/lib/utils"
 import { useLanguage } from "@/contexts/LanguageContext"
@@ -64,7 +65,7 @@ const DrawerContent = React.forwardRef<
           contentRef.current?.focus({ preventScroll: true })
         }}
         className={cn(
-          "fixed z-50 flex flex-col outline-none",
+          "fixed z-50 flex flex-col outline-hidden",
           // Bottom sheets float as liquid-glass cards; side/top drawers stay solid
           direction === "bottom"
             ? "glass-sheet inset-x-2 bottom-2 mt-24 h-auto rounded-[28px] mb-[env(safe-area-inset-bottom)] overflow-hidden"
@@ -81,11 +82,10 @@ const DrawerContent = React.forwardRef<
         )}
         {children}
         {showClose && (
-          <DrawerPrimitive.Close
-            aria-label={closeLabel ?? t.common.close}
-            className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-          >
-            <X className="h-5 w-5" />
+          <DrawerPrimitive.Close asChild>
+            <Button type="button" variant="ghost" size="icon" aria-label={closeLabel ?? t.common.close} className="!absolute right-3 top-3 z-10 rounded-full">
+              <X className="h-5 w-5" />
+            </Button>
           </DrawerPrimitive.Close>
         )}
       </DrawerPrimitive.Content>

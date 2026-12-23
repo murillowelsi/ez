@@ -199,13 +199,13 @@ export default function AdminChat() {
             {/* Tabs */}
             <div className="flex rounded-lg bg-muted p-1 gap-1">
                 <button
-                    className={cn("flex-1 py-1.5 text-sm font-medium rounded-md transition-colors", newChatTab === "direct" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                    className={cn("flex-1 py-1.5 text-sm font-medium rounded-md transition-colors", newChatTab === "direct" ? "bg-background shadow-xs" : "text-muted-foreground hover:text-foreground")}
                     onClick={() => { setNewChatTab("direct"); setSearchQuery(""); }}
                 >
                     {t.admin.chat.tabDirect}
                 </button>
                 <button
-                    className={cn("flex-1 py-1.5 text-sm font-medium rounded-md transition-colors", newChatTab === "group" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                    className={cn("flex-1 py-1.5 text-sm font-medium rounded-md transition-colors", newChatTab === "group" ? "bg-background shadow-xs" : "text-muted-foreground hover:text-foreground")}
                     onClick={() => { setNewChatTab("group"); setSearchQuery(""); }}
                 >
                     {t.admin.chat.tabGroup}
@@ -282,7 +282,7 @@ export default function AdminChat() {
 
     return (
         <AdminLayout fullHeight hideBottomNav={!!selectedChat} immersive={!!selectedChat}>
-            <div className="flex flex-col md:flex-row flex-1 min-h-0 md:mx-4 md:mt-4 bg-card md:rounded-lg md:border overflow-hidden md:shadow-sm">
+            <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
 
                 {/* Chat List Sidebar */}
                 <div className={cn(
@@ -375,7 +375,7 @@ export default function AdminChat() {
                             chatId={selectedChat.id}
                             senderInfo={(id) => {
                                 const u = allUsers.find((x) => x.id === id);
-                                return u ? { photoURL: u.photoURL, isCoach: u.role === "admin" || u.role === "editor" } : undefined;
+                                return u ? { photoURL: u.photoURL, isCoach: u.role === "admin" } : undefined;
                             }}
                             messages={messages}
                             currentUserId={user?.uid || ""}

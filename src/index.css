@@ -1,9 +1,546 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap')
+layer(base);
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap');
+@import 'tailwindcss';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@plugin 'tailwindcss-animate';
+
+@custom-variant dark (&:is(.dark *));
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-surface-inverse: hsl(var(--surface-inverse));
+  --color-surface-2: hsl(var(--surface-2));
+  --color-feed-canvas: hsl(var(--feed-canvas));
+  --color-workout-card: hsl(var(--workout-card));
+  --color-primary-ink: hsl(var(--primary-ink));
+  --color-destructive-ink: hsl(var(--destructive-ink));
+
+  --color-success: hsl(var(--success));
+  --color-success-ink: hsl(var(--success-ink));
+
+  --color-warning: hsl(var(--warning));
+  --color-warning-ink: hsl(var(--warning-ink));
+
+  --color-info: hsl(var(--info));
+  --color-info-ink: hsl(var(--info-ink));
+
+  --color-sport-run: hsl(var(--sport-run));
+  --color-sport-bike: hsl(var(--sport-bike));
+  --color-sport-swim: hsl(var(--sport-swim));
+  --color-sport-strength: hsl(var(--sport-strength));
+  --color-sport-other: hsl(var(--sport-other));
+
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.6s ease-out forwards;
+  --animate-slide-up: slide-up 0.6s ease-out forwards;
+  --animate-slide-in-left: slide-in-left 0.6s ease-out forwards;
+  --animate-slide-in-right: slide-in-right 0.6s ease-out forwards;
+  --animate-scale-in: scale-in 0.5s ease-out forwards;
+  --animate-glow: glow 2s ease-in-out infinite;
+  --animate-float: float 3s ease-in-out infinite;
+
+  --font-sans: Inter, sans-serif;
+  --font-display: Montserrat, sans-serif;
+
+  --text-display-xl: 3.5rem;
+  --text-display-xl--line-height: 3.75rem;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-xl--font-weight: 800;
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 2.75rem;
+  --text-display-lg--font-weight: 700;
+  --text-display-md: 2rem;
+  --text-display-md--line-height: 2.375rem;
+  --text-display-md--font-weight: 700;
+  --text-title-lg: 1.5rem;
+  --text-title-lg--line-height: 1.875rem;
+  --text-title-lg--font-weight: 700;
+  --text-title-md: 1.25rem;
+  --text-title-md--line-height: 1.625rem;
+  --text-title-md--font-weight: 600;
+  --text-title-sm: 1.0625rem;
+  --text-title-sm--line-height: 1.375rem;
+  --text-title-sm--font-weight: 600;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--font-weight: 400;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-body-sm--font-weight: 400;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.08em;
+  --text-overline--font-weight: 600;
+  --text-metric-xl: 3rem;
+  --text-metric-xl--line-height: 3.25rem;
+  --text-metric-xl--font-weight: 700;
+  --text-metric-lg: 2rem;
+  --text-metric-lg--line-height: 2.25rem;
+  --text-metric-lg--font-weight: 700;
+  --text-metric-md: 1.25rem;
+  --text-metric-md--line-height: 1.5rem;
+  --text-metric-md--font-weight: 600;
+
+  --z-index-sticky: 10;
+  --z-index-fab: 30;
+  --z-index-chrome: 40;
+  --z-index-overlay: 50;
+  --z-index-toast: 100;
+
+  --transition-duration-instant: 100ms;
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 200ms;
+  --transition-duration-moderate: 280ms;
+  --transition-duration-slow: 400ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes slide-up {
+    0% {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes slide-in-left {
+    0% {
+      transform: translateX(-30px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes slide-in-right {
+    0% {
+      transform: translateX(30px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes scale-in {
+    0% {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility btn-primary {
+  @apply bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-shadow duration-fast;
+  background: var(--gradient-primary);
+}
+
+@utility btn-secondary {
+  @apply bg-secondary text-secondary-foreground px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-shadow duration-fast;
+  background: var(--gradient-secondary);
+}
+
+@utility card-modern {
+  @apply bg-card rounded-2xl border border-border/50 backdrop-blur-xs transition-all duration-300;
+  box-shadow: var(--shadow-md);
+
+  /* Hover without scale: scale blurs text and pushes the grid (design system 5) */
+  &:hover {
+    box-shadow: var(--shadow-xl);
+    @apply border-primary/30;
+  }
+}
+
+@utility gradient-text {
+  @apply bg-clip-text text-transparent;
+  background: var(--gradient-primary);
+}
+
+@utility section-modern {
+  @apply py-20 md:py-32 relative;
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+  }
+}
+
+@utility glass {
+  /* Liquid-glass style surface for floating chrome (nav bars, sheets, FABs).
+     Real refraction isn't possible in Safari, so we layer blur + saturation,
+     a specular top highlight and a light inner rim. Keep it off list cards. */
+  position: relative;
+  isolation: isolate;
+  /* Light mode: a thin, cool tint so the content behind shows through;
+       a hairline outline + soft shadow keep the edge visible on white pages */
+  background: hsl(220 25% 97% / 0.28);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  border: 1px solid hsl(0 0% 100% / 0.55);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.85),
+    inset 0 -1px 1px hsl(220 20% 40% / 0.08),
+    0 0 0 0.5px hsl(220 15% 40% / 0.14),
+    0 10px 30px hsl(220 30% 10% / 0.1),
+    0 2px 6px hsl(220 30% 10% / 0.06);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      hsl(0 0% 100% / 0.35) 0%,
+      hsl(0 0% 100% / 0.04) 40%,
+      hsl(0 0% 100% / 0) 60%,
+      hsl(0 0% 100% / 0.08) 100%
+    );
+  }
+
+  .dark & {
+    background: hsl(220 5% 12% / 0.6);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-color: hsl(0 0% 100% / 0.12);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.14),
+      inset 0 -1px 0 hsl(0 0% 100% / 0.04),
+      0 8px 32px hsl(0 0% 0% / 0.45),
+      0 2px 8px hsl(0 0% 0% / 0.3);
+  }
+
+  .dark &::before {
+    background: linear-gradient(
+      180deg,
+      hsl(0 0% 100% / 0.1) 0%,
+      hsl(0 0% 100% / 0.02) 45%,
+      hsl(0 0% 100% / 0) 60%,
+      hsl(0 0% 100% / 0.04) 100%
+    );
+  }
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background: hsl(var(--background) / 0.96);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: hsl(var(--background) / 0.96);
+  }
+}
+
+@utility dark {
+  & .glass {
+    background: hsl(220 5% 12% / 0.6);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-color: hsl(0 0% 100% / 0.12);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.14),
+      inset 0 -1px 0 hsl(0 0% 100% / 0.04),
+      0 8px 32px hsl(0 0% 0% / 0.45),
+      0 2px 8px hsl(0 0% 0% / 0.3);
+  }
+
+  & .glass::before {
+    background: linear-gradient(
+      180deg,
+      hsl(0 0% 100% / 0.1) 0%,
+      hsl(0 0% 100% / 0.02) 45%,
+      hsl(0 0% 100% / 0) 60%,
+      hsl(0 0% 100% / 0.04) 100%
+    );
+  }
+
+  & .glass-lens {
+    background: hsl(0 0% 100% / 0.12);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.18),
+      0 1px 6px hsl(0 0% 0% / 0.3);
+  }
+
+  & .glass-sheet {
+    background: hsl(220 5% 10% / 0.8);
+    border-color: hsl(0 0% 100% / 0.1);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.12),
+      0 -8px 40px hsl(0 0% 0% / 0.5);
+  }
+
+  & .glass-menu {
+    background: hsl(220 5% 13% / 0.8);
+    border-color: hsl(0 0% 100% / 0.1);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.12),
+      0 12px 40px hsl(0 0% 0% / 0.5),
+      0 2px 8px hsl(0 0% 0% / 0.3);
+  }
+}
+
+@utility glass-lens {
+  /* Thicker glass for the selected-tab lens inside a .glass bar */
+  background: hsl(220 20% 40% / 0.08);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.9),
+    inset 0 0 0 0.5px hsl(0 0% 100% / 0.5),
+    0 1px 6px hsl(220 30% 10% / 0.08);
+
+  .dark & {
+    background: hsl(0 0% 100% / 0.12);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.18),
+      0 1px 6px hsl(0 0% 0% / 0.3);
+  }
+}
+
+@utility glass-sheet {
+  /* Denser glass for sheets/drawers that hold forms and text */
+  background: hsl(0 0% 100% / 0.8);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid hsl(0 0% 100% / 0.7);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.9),
+    0 -8px 40px hsl(220 30% 10% / 0.18);
+
+  .dark & {
+    background: hsl(220 5% 10% / 0.8);
+    border-color: hsl(0 0% 100% / 0.1);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.12),
+      0 -8px 40px hsl(0 0% 0% / 0.5);
+  }
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background: hsl(var(--background) / 0.96);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: hsl(var(--background) / 0.96);
+  }
+}
+
+@utility glass-menu {
+  /* Floating glass surfaces: popovers, menus, selects, dialogs, toasts */
+  background: hsl(0 0% 100% / 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid hsl(0 0% 100% / 0.7);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.9),
+    0 12px 40px hsl(220 30% 10% / 0.16),
+    0 2px 8px hsl(220 30% 10% / 0.08);
+
+  .dark & {
+    background: hsl(220 5% 13% / 0.8);
+    border-color: hsl(0 0% 100% / 0.1);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.12),
+      0 12px 40px hsl(0 0% 0% / 0.5),
+      0 2px 8px hsl(0 0% 0% / 0.3);
+  }
+}
+
+@utility glass-fade {
+  /* Blurred top bar that fades out at its bottom edge instead of a hard border */
+  background: hsl(var(--background) / 0.7);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent);
+  mask-image: linear-gradient(to bottom, black 65%, transparent);
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background: hsl(var(--background) / 0.96);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: hsl(var(--background) / 0.96);
+  }
+}
+
+@utility safe-area-bottom {
+  /* Opaque fallback for browsers without backdrop-filter or when the user asks for less transparency */
+
+  /* Safe area insets for iOS devices with notches */
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+@utility safe-area-top {
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+/* Type scale extras that fontSize can't carry (design system 2.1) */
+
+@utility text-display-xl {
+  font-family: Montserrat, sans-serif;
+}
+
+@utility text-display-lg {
+  font-family: Montserrat, sans-serif;
+}
+
+@utility text-display-md {
+  font-family: Montserrat, sans-serif;
+}
+
+@utility text-title-lg {
+  font-family: Montserrat, sans-serif;
+}
+
+@utility text-metric-xl {
+  font-family: Montserrat, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-metric-lg {
+  font-family: Montserrat, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-overline {
+  text-transform: uppercase;
+}
+
+@utility text-metric-md {
+  font-variant-numeric: tabular-nums;
+}
 
 @layer base {
   :root {
@@ -167,7 +704,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans break-words;
+    @apply bg-background text-foreground font-sans wrap-break-word;
   }
 
   /* Montserrat only for page/section titles; card and group titles use Inter (design system 2) */
@@ -195,210 +732,6 @@
 
   .container {
     @apply px-4 md:px-6;
-  }
-}
-
-@layer components {
-  .btn-primary {
-    @apply bg-primary text-primary-foreground px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-shadow duration-fast;
-    background: var(--gradient-primary);
-  }
-  
-  .btn-secondary {
-    @apply bg-secondary text-secondary-foreground px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-shadow duration-fast;
-    background: var(--gradient-secondary);
-  }
-
-  .card-modern {
-    @apply bg-card rounded-2xl border border-border/50 backdrop-blur-sm transition-all duration-300;
-    box-shadow: var(--shadow-md);
-  }
-
-  /* Hover without scale: scale blurs text and pushes the grid (design system 5) */
-  .card-modern:hover {
-    box-shadow: var(--shadow-xl);
-    @apply border-primary/30;
-  }
-
-  .gradient-text {
-    @apply bg-clip-text text-transparent;
-    background: var(--gradient-primary);
-  }
-
-  .section-modern {
-    @apply py-20 md:py-32 relative;
-  }
-
-  .scrollbar-hide {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
-  }
-
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari and Opera */
-  }
-
-  /* Liquid-glass style surface for floating chrome (nav bars, sheets, FABs).
-     Real refraction isn't possible in Safari, so we layer blur + saturation,
-     a specular top highlight and a light inner rim. Keep it off list cards. */
-  .glass {
-    position: relative;
-    isolation: isolate;
-    /* Light mode: a thin, cool tint so the content behind shows through;
-       a hairline outline + soft shadow keep the edge visible on white pages */
-    background: hsl(220 25% 97% / 0.28);
-    -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
-    backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
-    border: 1px solid hsl(0 0% 100% / 0.55);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.85),
-      inset 0 -1px 1px hsl(220 20% 40% / 0.08),
-      0 0 0 0.5px hsl(220 15% 40% / 0.14),
-      0 10px 30px hsl(220 30% 10% / 0.1),
-      0 2px 6px hsl(220 30% 10% / 0.06);
-  }
-
-  .glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      hsl(0 0% 100% / 0.35) 0%,
-      hsl(0 0% 100% / 0.04) 40%,
-      hsl(0 0% 100% / 0) 60%,
-      hsl(0 0% 100% / 0.08) 100%
-    );
-  }
-
-  .dark .glass {
-    background: hsl(220 5% 12% / 0.6);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
-    border-color: hsl(0 0% 100% / 0.12);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.14),
-      inset 0 -1px 0 hsl(0 0% 100% / 0.04),
-      0 8px 32px hsl(0 0% 0% / 0.45),
-      0 2px 8px hsl(0 0% 0% / 0.3);
-  }
-
-  .dark .glass::before {
-    background: linear-gradient(
-      180deg,
-      hsl(0 0% 100% / 0.1) 0%,
-      hsl(0 0% 100% / 0.02) 45%,
-      hsl(0 0% 100% / 0) 60%,
-      hsl(0 0% 100% / 0.04) 100%
-    );
-  }
-
-  /* Thicker glass for the selected-tab lens inside a .glass bar */
-  .glass-lens {
-    background: hsl(220 20% 40% / 0.08);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.9),
-      inset 0 0 0 0.5px hsl(0 0% 100% / 0.5),
-      0 1px 6px hsl(220 30% 10% / 0.08);
-  }
-
-  .dark .glass-lens {
-    background: hsl(0 0% 100% / 0.12);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.18),
-      0 1px 6px hsl(0 0% 0% / 0.3);
-  }
-
-  /* Denser glass for sheets/drawers that hold forms and text */
-  .glass-sheet {
-    background: hsl(0 0% 100% / 0.8);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
-    backdrop-filter: blur(30px) saturate(180%);
-    border: 1px solid hsl(0 0% 100% / 0.7);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.9),
-      0 -8px 40px hsl(220 30% 10% / 0.18);
-  }
-
-  .dark .glass-sheet {
-    background: hsl(220 5% 10% / 0.8);
-    border-color: hsl(0 0% 100% / 0.1);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.12),
-      0 -8px 40px hsl(0 0% 0% / 0.5);
-  }
-
-  /* Floating glass surfaces: popovers, menus, selects, dialogs, toasts */
-  .glass-menu {
-    background: hsl(0 0% 100% / 0.78);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid hsl(0 0% 100% / 0.7);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.9),
-      0 12px 40px hsl(220 30% 10% / 0.16),
-      0 2px 8px hsl(220 30% 10% / 0.08);
-  }
-
-  .dark .glass-menu {
-    background: hsl(220 5% 13% / 0.8);
-    border-color: hsl(0 0% 100% / 0.1);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.12),
-      0 12px 40px hsl(0 0% 0% / 0.5),
-      0 2px 8px hsl(0 0% 0% / 0.3);
-  }
-
-  /* Blurred top bar that fades out at its bottom edge instead of a hard border */
-  .glass-fade {
-    background: hsl(var(--background) / 0.7);
-    -webkit-backdrop-filter: blur(16px) saturate(170%);
-    backdrop-filter: blur(16px) saturate(170%);
-    -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent);
-    mask-image: linear-gradient(to bottom, black 65%, transparent);
-  }
-
-  /* Opaque fallback for browsers without backdrop-filter or when the user asks for less transparency */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass, .glass-sheet, .glass-fade { background: hsl(var(--background) / 0.96); }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .glass, .glass-sheet, .glass-fade { background: hsl(var(--background) / 0.96); }
-  }
-
-  /* Safe area insets for iOS devices with notches */
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0);
-  }
-
-  .safe-area-top {
-    padding-top: env(safe-area-inset-top, 0);
-  }
-}
-
-/* Type scale extras that fontSize can't carry (design system 2.1) */
-@layer utilities {
-  .text-display-xl,
-  .text-display-lg,
-  .text-display-md,
-  .text-title-lg,
-  .text-metric-xl,
-  .text-metric-lg {
-    font-family: Montserrat, sans-serif;
-  }
-
-  .text-overline {
-    text-transform: uppercase;
-  }
-
-  .text-metric-xl,
-  .text-metric-lg,
-  .text-metric-md {
-    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -453,3 +786,55 @@ html.ryh-instant-scroll { scroll-behavior: auto; scroll-padding-top: 88px; }
 @media (min-width: 768px) { .ryh .ryh-outline-map { stroke-width: 1.6px; } }
 /* "Porto" / "Faro" readable over the route: halo in the background colour */
 .ryh .ryh-halo { paint-order: stroke; stroke: var(--ryh-bg); stroke-width: 6px; stroke-linejoin: round; }
+
+/* Secondary glass is one grey across the app, a light one and a dark one */
+html[data-glass-app] button[data-glass-host],
+html[data-glass-app] a[data-glass-host],
+html[data-glass-app] [data-glass-host][role="toolbar"],
+html[data-glass-app] .glass-grey {
+  --glass-tint: #ececf0;
+}
+.dark button[data-glass-host],
+.dark [data-glass-host][role="toolbar"],
+.dark .glass-grey,
+html.dark[data-glass-app] button[data-glass-host],
+html.dark[data-glass-app] a[data-glass-host],
+html.dark[data-glass-app] [data-glass-host][role="toolbar"],
+html.dark[data-glass-app] .glass-grey {
+  --glass-tint: #4a4a4c;
+}
+
+/*
+ * Phones, inside the app: surfaces that are not one of the kit's components take the same glass
+ * finish (translucent, a light rim on top). `data-glass-app` is set from the route.
+ * No backdrop-filter: it would trap and clip the fixed panels inside these surfaces.
+ */
+@media (max-width: 767px) {
+  html[data-glass-app] :is(.ui-glass, .bg-card:not([data-glass-host])) {
+    background-color: hsl(var(--card) / 0.66);
+    border-color: hsl(var(--foreground) / 0.1);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.14), 0 6px 18px hsl(0 0% 0% / 0.08);
+  }
+  html[data-glass-app] textarea.ui-glass,
+  html[data-glass-app] button.ui-glass {
+    border-radius: 1.25rem;
+  }
+  /* Text areas take the same grey as the other fields, or they vanish into the page */
+  html[data-glass-app] textarea:not([class*="border-0"]):not([class*="border-none"]) {
+    background-color: hsl(var(--foreground) / 0.06);
+    border: 1px solid hsl(var(--foreground) / 0.12);
+  }
+  /* The top bar lets the page through, for its glass to have something to bend */
+  html[data-glass-app] .glass-fade {
+    background: hsl(var(--background) / 0.45);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  /* An icon laid over a field stays above the glass */
+  html[data-glass-app] .relative > svg.absolute {
+    z-index: 10;
+  }
+  html[data-glass-app] .ui-glass-knob {
+    box-shadow: inset 0 1px 1px hsl(0 0% 100% / 0.35), 0 1px 4px hsl(0 0% 0% / 0.25);
+  }
+}

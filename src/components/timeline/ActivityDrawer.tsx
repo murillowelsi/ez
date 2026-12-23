@@ -1,3 +1,4 @@
+import { GlassRow } from "@/components/glass/GlassRow";
 import { useEffect, useRef, useState } from "react";
 import { Flame, MessageCircle, AtSign } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
@@ -181,16 +182,12 @@ export function ActivityDrawer({ open, onOpenChange }: ActivityDrawerProps) {
             groups.map((group) => (
               <div key={group.label} className="mb-4">
                 <h3 className="text-sm font-bold mb-3">{group.label}</h3>
-                <div className="space-y-1">
+                <div className="space-y-2">
                   {group.items.map((n) => (
-                    <button
+                    <GlassRow
                       key={n.id}
                       onClick={() => handleClick(n)}
-                      className={cn(
-                        "w-full flex items-center gap-3 py-2.5 px-2 rounded-lg text-left transition-colors",
-                        "hover:bg-accent/50 active:bg-accent",
-                        newIds.has(n.id) && "bg-primary/10"
-                      )}
+                      className="!font-normal"
                     >
                       {/* Actor avatar with type icon */}
                       <div className="relative shrink-0">
@@ -224,7 +221,7 @@ export function ActivityDrawer({ open, onOpenChange }: ActivityDrawerProps) {
                           <CachedImage src={n.postImageUrl} className="h-full w-full object-cover" />
                         </div>
                       )}
-                    </button>
+                    </GlassRow>
                   ))}
                 </div>
               </div>

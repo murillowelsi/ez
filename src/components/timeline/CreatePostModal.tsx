@@ -1,8 +1,13 @@
+import { GlassTabs } from "@/components/liquid-glass";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AtSign, Camera, ImagePlus, Images, Loader2, X } from "lucide-react";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
+import { SOFT_BUTTON } from "@/components/admin/dashboard/styles";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { getPublicProfiles } from "@/services/usersService";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +65,7 @@ export function CreatePostModal({
   const { toast } = useToast();
   const { t, language } = useLanguage();
   const tc = t.timeline.create;
+  const isMobile = useIsMobile();
   // Editing or a prefilled workout post — those never use the saved draft
   const isEditing = !!initialImageUrls || initialCaption !== undefined;
 
@@ -278,26 +284,23 @@ export function CreatePostModal({
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[100] bg-background flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between px-3 h-14 shrink-0">
-        <button
-          onClick={() => onOpenChange(false)}
-          className="h-10 w-10 flex items-center justify-center rounded-full hover:bg-accent transition-colors"
-          disabled={submitting}
-          aria-label={t.common.close}
-        >
-          <X className="h-6 w-6" />
-        </button>
-        <span className="font-bold text-base">{title ?? (workoutSummary ? tc.workoutPost : tc.title)}</span>
-        <span className="w-10" />
-      </div>
-
-      {/* Scrollable body */}
-      <div className="flex-1 overflow-y-auto pb-4">
+  const heading = title ?? (workoutSummary ? tc.workoutPost : tc.title);
+  const full = photos.length >= MAX_PHOTOS || submitting;
+  const submitContent = (
+    <>
+      {uploadProgress !== null && (
+        <span className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-200" style={{ width: `${uploadProgress}%` }} />
+      )}
+      <span className="relative flex items-center justify-center gap-2">
+        {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+        {uploadProgress !== null ? tc.uploading.replace("{{p}}", String(uploadProgress)) : (submitLabel ?? tc.post)}
+      </span>
+    </>
+  );
+  const content = (
+    <>
         {/* Author + text */}
-        <div className="flex gap-3 px-4 pt-2">
+        <div className={cn("flex gap-3 px-4 pt-2", !isMobile && "flex-wrap items-center pb-3 pt-1")}>
           <CachedAvatar
             src={photoURL}
             alt={t.common.profilePhoto}
@@ -305,8 +308,8 @@ export function CreatePostModal({
             className="h-11 w-11 shrink-0 ring-2 ring-primary"
             fallbackClassName="bg-primary text-primary-foreground font-bold text-lg"
           />
-          <div className="flex-1 min-w-0">
-            <p className="font-bold text-sm">{authorName}</p>
+          <div className={cn("flex-1 min-w-0", !isMobile && "contents")}>
+            <p className={cn("font-bold text-sm", !isMobile && "flex-1")}>{authorName}</p>
             <textarea
               ref={textareaRef}
               value={caption}
@@ -317,8 +320,11 @@ export function CreatePostModal({
               }}
               placeholder={t.timeline.create.placeholder}
               aria-label={tc.captionLabel}
-              rows={4}
-              className="w-full mt-1 bg-transparent text-[16px] leading-relaxed placeholder:text-muted-foreground resize-none outline-none border-none focus:ring-0"
+              rows={isMobile ? 4 : 5}
+              className={cn(
+                "w-full resize-none bg-transparent text-[16px] leading-relaxed outline-hidden placeholder:text-muted-foreground focus:ring-0",
+                isMobile ? "mt-1 border-none" : "rounded-2xl border border-foreground/10 bg-foreground/[0.04] px-4 py-3 focus:border-primary/60"
+              )}
             />
           </div>
         </div>
@@ -383,8 +389,8 @@ export function CreatePostModal({
                   key={photo.id}
                   className={cn(
                     "relative shrink-0 snap-start overflow-hidden rounded-2xl bg-muted",
-                    photos.length === 1 ? "w-full" : "w-[72%]",
-                    aspect === "1:1" ? "aspect-square" : aspect === "4:5" ? "aspect-[4/5]" : "aspect-[4/5]"
+                    !isMobile ? "w-44" : photos.length === 1 ? "w-full" : "w-[72%]",
+                    aspect === "1:1" ? "aspect-square" : aspect === "4:5" ? "aspect-4/5" : "aspect-4/5"
                   )}
                 >
                   <img
@@ -398,13 +404,16 @@ export function CreatePostModal({
                     </span>
                   )}
                   {!submitting && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
                       onClick={() => removePhoto(photo.id)}
                       aria-label={tc.removePhoto}
-                      className="absolute top-2 right-2 h-8 w-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80"
+                      className="!absolute top-2 right-2 h-8 w-8 rounded-full"
                     >
                       <X className="h-4 w-4" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))}
@@ -413,7 +422,7 @@ export function CreatePostModal({
                   onClick={() => galleryInputRef.current?.click()}
                   className={cn(
                     "shrink-0 rounded-2xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-foreground",
-                    "w-28 aspect-[4/5]"
+                    "w-28 aspect-4/5"
                   )}
                 >
                   <ImagePlus className="h-6 w-6" />
@@ -427,29 +436,22 @@ export function CreatePostModal({
               <div className="mt-3 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium">{tc.format}</span>
-                  <div className="flex rounded-full bg-muted p-1">
-                    {(["4:5", "1:1", "original"] as PostAspect[]).map((value) => (
-                      <button
-                        key={value}
-                        onClick={() => setAspect(value)}
-                        className={cn(
-                          "px-3 h-8 rounded-full text-xs font-semibold transition-colors",
-                          aspect === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-                        )}
-                      >
-                        {value === "original" ? tc.formatOriginal : value}
-                      </button>
-                    ))}
-                  </div>
+                  <GlassTabs
+                    aria-label={tc.format}
+                    size="sm"
+                    value={aspect}
+                    onValueChange={(v) => setAspect(v as PostAspect)}
+                    options={(["4:5", "1:1", "original"] as PostAspect[]).map((value) => ({
+                      value,
+                      label: value === "original" ? tc.formatOriginal : value,
+                    }))}
+                  />
                 </div>
                 {overlayContent && (
-                  <label className="flex items-center justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium">{tc.overlay}</span>
-                      <span className="block text-xs text-muted-foreground">{tc.overlayHint}</span>
-                    </span>
-                    <Switch checked={statsOnPhoto} onCheckedChange={setStatsOnPhoto} />
-                  </label>
+                  <div className="space-y-1">
+                    <Switch label={tc.overlay} labelSide="left" checked={statsOnPhoto} onChange={setStatsOnPhoto} />
+                    <p className="text-xs text-muted-foreground">{tc.overlayHint}</p>
+                  </div>
                 )}
               </div>
             )}
@@ -458,57 +460,10 @@ export function CreatePostModal({
 
         {/* Workout card */}
         {workoutSummary && <WorkoutSummaryCard summary={workoutSummary} />}
-      </div>
-
-      {/* Bottom bar: photo actions + big publish button near the thumb */}
-      <div className="shrink-0 border-t border-border/60 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 bg-background">
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => cameraInputRef.current?.click()}
-            disabled={photos.length >= MAX_PHOTOS || submitting}
-            className="flex items-center gap-2 h-10 px-3 rounded-full text-sm font-medium hover:bg-accent disabled:opacity-40"
-          >
-            <Camera className="h-5 w-5 text-primary" />
-            {tc.camera}
-          </button>
-          <button
-            onClick={() => galleryInputRef.current?.click()}
-            disabled={photos.length >= MAX_PHOTOS || submitting}
-            className="flex items-center gap-2 h-10 px-3 rounded-full text-sm font-medium hover:bg-accent disabled:opacity-40"
-          >
-            <Images className="h-5 w-5 text-primary" />
-            {tc.gallery}
-          </button>
-          <button
-            onClick={startMention}
-            disabled={submitting}
-            className="flex items-center gap-2 h-10 px-3 rounded-full text-sm font-medium hover:bg-accent disabled:opacity-40"
-            aria-label={tc.peopleLabel}
-          >
-            <AtSign className="h-5 w-5 text-primary" />
-            {tc.people}
-          </button>
-        </div>
-        <button
-          onClick={handleSubmit}
-          disabled={!canPost}
-          className="relative w-full h-12 rounded-full bg-primary text-primary-foreground font-semibold overflow-hidden disabled:opacity-50 transition-opacity"
-        >
-          {uploadProgress !== null && (
-            <span
-              className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-200"
-              style={{ width: `${uploadProgress}%` }}
-            />
-          )}
-          <span className="relative flex items-center justify-center gap-2">
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {uploadProgress !== null
-              ? tc.uploading.replace("{{p}}", String(uploadProgress))
-              : (submitLabel ?? tc.post)}
-          </span>
-        </button>
-      </div>
-
+    </>
+  );
+  const fileInputs = (
+    <>
       <input
         ref={galleryInputRef}
         type="file"
@@ -531,6 +486,119 @@ export function CreatePostModal({
           e.target.value = "";
         }}
       />
+    </>
+  );
+
+  // Desktop: a centred dialog like the other forms, with the photo actions beside "Post"
+  if (!isMobile) {
+    return (
+      <>
+        <ResponsiveModal
+          open={open}
+          onOpenChange={(next) => !submitting && onOpenChange(next)}
+          title={heading}
+          className="h-fit w-[min(36rem,calc(100%-2rem))] min-w-0"
+          bodyClassName="max-h-[calc(100dvh-14rem)] overflow-y-auto pb-2"
+          footer={
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" className={SOFT_BUTTON} disabled={full} onClick={() => galleryInputRef.current?.click()}>
+                <Images className="text-primary" />
+                {tc.addPhoto}
+              </Button>
+              <Button variant="ghost" className={SOFT_BUTTON} disabled={submitting} onClick={startMention}>
+                <AtSign className="text-primary" />
+                {tc.people}
+              </Button>
+              <Button className="relative ml-auto h-11 overflow-hidden rounded-full px-8" disabled={!canPost} onClick={handleSubmit}>
+                {submitContent}
+              </Button>
+            </div>
+          }
+        >
+          {/* Photos can also be dropped onto the dialog */}
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (!full) addFiles(e.dataTransfer.files);
+            }}
+          >
+            {content}
+          </div>
+        </ResponsiveModal>
+        {fileInputs}
+      </>
+    );
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={heading} data-state="open" className="fixed inset-0 z-toast bg-background flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between px-3 h-14 shrink-0">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => onOpenChange(false)}
+          className="rounded-full"
+          disabled={submitting}
+          aria-label={t.common.close}
+        >
+          <X className="h-6 w-6" />
+        </Button>
+        <span className="font-bold text-base">{heading}</span>
+        <span className="w-10" />
+      </div>
+
+      {/* Scrollable body */}
+      <div className="flex-1 overflow-y-auto pb-4">{content}</div>
+
+      {/* Bottom bar: photo actions + big publish button near the thumb */}
+      <div className="shrink-0 border-t border-border/60 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 bg-background">
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => cameraInputRef.current?.click()}
+            disabled={photos.length >= MAX_PHOTOS || submitting}
+            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
+          >
+            <Camera className="h-5 w-5 text-primary" />
+            {tc.camera}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => galleryInputRef.current?.click()}
+            disabled={photos.length >= MAX_PHOTOS || submitting}
+            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
+          >
+            <Images className="h-5 w-5 text-primary" />
+            {tc.gallery}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={startMention}
+            disabled={submitting}
+            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
+            aria-label={tc.peopleLabel}
+          >
+            <AtSign className="h-5 w-5 text-primary" />
+            {tc.people}
+          </Button>
+        </div>
+        <Button
+          type="button"
+          onClick={handleSubmit}
+          disabled={!canPost}
+          className="relative h-12 w-full overflow-hidden rounded-full font-semibold"
+        >
+          {submitContent}
+        </Button>
+      </div>
+
+      {fileInputs}
     </div>
   );
 }

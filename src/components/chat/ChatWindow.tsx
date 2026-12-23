@@ -1,5 +1,7 @@
+import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/BackButton";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check, CheckCheck, ChevronLeft, MoreVertical, Trash2, Users2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CheckCheck, MoreVertical, Trash2, Users2 } from "lucide-react";
 import { Message } from "@/types/chat";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
@@ -225,7 +227,7 @@ export default function ChatWindow({
             className={cn(
                 "flex flex-col bg-background overflow-hidden",
                 // Phone: full-screen layer over the app chrome, sized to the visible area
-                "max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-50 max-md:h-[var(--app-vh,100dvh)] max-md:translate-y-[var(--app-vv-top,0px)]",
+                "max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-50 max-md:h-(--app-vh,100dvh) max-md:translate-y-(--app-vv-top,0px)",
                 "md:flex-1 md:min-h-0"
             )}
         >
@@ -233,14 +235,7 @@ export default function ChatWindow({
             <div className="shrink-0 border-b bg-background max-md:pt-[env(safe-area-inset-top)]">
                 <div className="flex h-[52px] items-center gap-1 px-1 md:px-2">
                     {onBack && (
-                        <button
-                            type="button"
-                            onClick={onBack}
-                            className="md:hidden h-11 w-11 flex items-center justify-center rounded-full hover:bg-accent transition-colors shrink-0"
-                            aria-label={t.athlete.chat.back}
-                        >
-                            <ChevronLeft className="h-6 w-6" />
-                        </button>
+                        <BackButton className="md:hidden" onClick={onBack} label={t.athlete.chat.back} />
                     )}
 
                     <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-1">
@@ -259,13 +254,15 @@ export default function ChatWindow({
 
                     {menuItems.length > 0 && (
                         <ActionMenu title={participantName} items={menuItems}>
-                            <button
+                            <Button
                                 type="button"
-                                className="h-11 w-11 flex items-center justify-center rounded-full hover:bg-accent transition-colors shrink-0"
+                                variant="ghost"
+                                size="icon"
+                                className="shrink-0 rounded-full"
                                 aria-label={tc.moreActions}
                             >
                                 <MoreVertical className="h-5 w-5" />
-                            </button>
+                            </Button>
                         </ActionMenu>
                     )}
                 </div>
@@ -346,7 +343,7 @@ export default function ChatWindow({
                         aria-label={tc.messageTo.replace("{{name}}", participantName)}
                         enterKeyHint={isMobile ? "enter" : "send"}
                         autoComplete="off"
-                        className="min-h-11 flex-1 resize-none rounded-[22px] border border-input bg-card px-4 py-[10px] text-[16px] leading-[1.35] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+                        className="min-h-11 flex-1 resize-none rounded-[22px] border border-input bg-card px-4 py-[10px] text-[16px] leading-[1.35] text-foreground outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
                     />
                     <button
                         type="submit"
@@ -411,7 +408,7 @@ function MessageBlock({ mine, items, senderName, sender, showAvatar, lastMineId,
                         <div key={item.id} className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
                             <div
                                 className={cn(
-                                    "rounded-[18px] px-3.5 py-2 text-[15px] leading-[1.4] whitespace-pre-wrap break-words",
+                                    "rounded-[18px] px-3.5 py-2 text-[15px] leading-[1.4] whitespace-pre-wrap wrap-break-word",
                                     mine
                                         ? cn("bg-primary text-primary-foreground rounded-r-md", first && "rounded-tr-[18px]", isLast && "rounded-br-[4px]")
                                         : cn("bg-card border text-foreground rounded-l-md", first && "rounded-tl-[18px]", isLast && "rounded-bl-[4px]"),

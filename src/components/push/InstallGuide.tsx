@@ -1,5 +1,5 @@
 import { PlusSquare, Share } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useLanguage } from "@/contexts/LanguageContext";
 

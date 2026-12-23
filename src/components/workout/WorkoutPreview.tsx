@@ -29,7 +29,15 @@ export function WorkoutPreview({ form, highlightId, className }: { form: Workout
         <Play className="h-[18px] w-[18px]" fill="currentColor" aria-hidden />
         {t.athlete.workoutView.startWorkout}
       </div>
-      {form.type === "strength" ? (
+      <WorkoutSteps workout={form} highlightId={highlightId} />
+    </div>
+  );
+}
+
+/** What is in the workout: its exercises, or its steps */
+export function WorkoutSteps({ workout: form, highlightId }: { workout: WorkoutFormData; highlightId?: string | null }) {
+  return (
+    form.type === "strength" ? (
         <ol className="space-y-1.5">
           {(form.exercises ?? []).map((we, i) => (
             <li key={we.id} className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-2", highlightId === we.id && "border-primary/60 ring-1 ring-primary/60")}>
@@ -47,8 +55,7 @@ export function WorkoutPreview({ form, highlightId, className }: { form: Workout
         </ol>
       ) : (
         <PreviewSteps stages={form.stages ?? []} sport={sportKey(form.type)} highlightId={highlightId} />
-      )}
-    </div>
+      )
   );
 }
 

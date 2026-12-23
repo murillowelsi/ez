@@ -26,7 +26,7 @@ export function ProductCard({ product, imageSizes }: { product: ShopProduct; ima
 
   return (
     <article className="group relative">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-[var(--ryh-studio)]">
+      <div className="relative aspect-4/5 overflow-hidden rounded-[16px] bg-(--ryh-studio)">
         <img
           src={`${front}-1000.webp`}
           srcSet={srcSet(front)}
@@ -35,7 +35,7 @@ export function ProductCard({ product, imageSizes }: { product: ShopProduct; ima
           height={IMAGE_SIZE.h}
           alt={productAlt(s, product, colour, "frente", lang)}
           // Literal class names (Tailwind only sees complete strings): hover swap only with a fine pointer
-          className="absolute inset-0 h-full w-full object-contain transition-opacity duration-[250ms] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0"
+          className="absolute inset-0 h-full w-full object-contain transition-opacity duration-250 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0"
         />
         {/* Back view: only shown on hover with a mouse/trackpad, so it is decorative here */}
         <img
@@ -47,17 +47,17 @@ export function ProductCard({ product, imageSizes }: { product: ShopProduct; ima
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-[250ms] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
+          className="absolute inset-0 h-full w-full object-contain opacity-0 transition-opacity duration-250 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
         />
         <SoonPill className="absolute left-2.5 top-2.5 md:left-3 md:top-3">{s.badge}</SoonPill>
         {/* Touch: two dots say there is more than the front (the photo opens the product) */}
         <span aria-hidden className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1.5 [@media(hover:hover)_and_(pointer:fine)]:hidden">
-          <i className="h-1.5 w-1.5 rounded-full bg-[var(--ryh-fg)] opacity-70" />
-          <i className="h-1.5 w-1.5 rounded-full bg-[var(--ryh-fg)] opacity-25" />
+          <i className="h-1.5 w-1.5 rounded-full bg-(--ryh-fg) opacity-70" />
+          <i className="h-1.5 w-1.5 rounded-full bg-(--ryh-fg) opacity-25" />
         </span>
       </div>
 
-      <p className="mt-3 text-[13px] text-[var(--ryh-sage)]">{text(product.tipo, lang)}</p>
+      <p className="mt-3 text-[13px] text-(--ryh-sage)">{text(product.tipo, lang)}</p>
       <h3 className="ryh-serif mt-0.5 line-clamp-2 text-[15px] font-medium leading-snug md:text-[20px]">
         <Link
           to={`${ryhPaths.shop}/${product.slug}?cor=${colour.id}`}
@@ -72,14 +72,14 @@ export function ProductCard({ product, imageSizes }: { product: ShopProduct; ima
           selected={colour.id}
           onSelect={setColourId}
           labelOf={(c) => s.colorLabel.replace("{{cor}}", text(c.nome, lang))}
-          className="-ml-[5px]"
+          className="ml-[-5px]"
         />
-        <span className="text-[13px] text-[var(--ryh-muted)]">{s.colorsN.replace("{{n}}", String(product.cores.length))}</span>
+        <span className="text-[13px] text-(--ryh-muted)">{s.colorsN.replace("{{n}}", String(product.cores.length))}</span>
       </div>
       {/* Never a value: "Em breve · preço a anunciar" until launch */}
       <p className="mt-1 text-[13px] md:text-sm">
-        <span className="font-semibold text-[var(--ryh-fg)]">{s.priceSoon}</span>
-        <span className="text-[var(--ryh-muted)]"> · {s.priceNote}</span>
+        <span className="font-semibold text-(--ryh-fg)">{s.priceSoon}</span>
+        <span className="text-(--ryh-muted)"> · {s.priceNote}</span>
       </p>
     </article>
   );

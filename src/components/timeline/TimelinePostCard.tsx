@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ActionMenu } from "@/components/ui/action-menu";
+import { GlassButton } from "@/components/liquid-glass";
 import {
   Carousel,
   CarouselContent,
@@ -150,12 +151,12 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
       {/* Each post is its own card on the feed canvas (design: docs/design/feed) */}
       <article
         className={cn(
-          "overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm dark:shadow-none",
+          "overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs dark:shadow-none",
           isCoachPost && "border-primary/45"
         )}
       >
         {/* Header: avatar, name (+ Coach), "sport · time ago", menu */}
-        <div className="flex items-center gap-2.5 py-3 pl-3.5 pr-1">
+        <div className="flex items-center gap-2.5 py-3 pl-3.5 pr-3">
           <CachedAvatar
             src={post.authorPhotoURL}
             alt=""
@@ -193,12 +194,13 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
                 { icon: Trash2, label: t.timeline.post.delete, destructive: true, onClick: () => setConfirmDelete(true) },
               ]}
             >
-              <button
-                className="h-11 w-11 shrink-0 flex items-center justify-center rounded-full hover:bg-accent transition-colors"
+              <GlassButton
+                tint={1}
+                className="!h-10 w-10 !px-0 [&_svg]:!size-5"
                 aria-label={t.timeline.post.actionsTitle}
               >
-                <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
-              </button>
+                <MoreHorizontal />
+              </GlassButton>
             </ActionMenu>
           )}
         </div>
@@ -214,17 +216,13 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
         />
 
         {/* Actions */}
-        {/* 44px hit areas */}
-        <div className="flex items-center px-1.5 pt-1.5 pb-1">
-          <button
+        <div className="flex items-center gap-2 px-3 pt-2.5 pb-2">
+          <GlassButton
             onClick={handleLike}
             disabled={pendingLike !== null}
             aria-pressed={liked}
             aria-label={(liked ? t.timeline.post.unlike : t.timeline.post.like).replace("{{n}}", String(likesCount))}
-            className={cn(
-              "min-h-11 min-w-11 px-2 flex items-center gap-1.5 transition-transform active:scale-110",
-              "text-foreground hover:text-muted-foreground"
-            )}
+            className="min-w-11 !px-3.5 [&_svg]:!size-5"
           >
             {/* The flame is EZ's "like": a short spring pop when it lights up */}
             <motion.span
@@ -234,26 +232,26 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
               transition={{ type: "spring", stiffness: 500, damping: 32, duration: 0.28 }}
               className="inline-flex"
             >
-              <Flame className={cn("h-6 w-6", liked && "fill-sport-strength text-sport-strength")} aria-hidden />
+              <Flame className={cn(liked && "fill-sport-strength text-sport-strength")} aria-hidden />
             </motion.span>
             {likesCount > 0 && <span className="text-sm font-semibold text-foreground" aria-hidden>{likesCount}</span>}
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             onClick={() => setShowComments(true)}
             aria-label={t.timeline.post.comments.replace("{{n}}", String(commentsCount))}
-            className="min-h-11 min-w-11 px-2 flex items-center gap-1.5 text-foreground hover:text-muted-foreground transition-colors"
+            className="min-w-11 !px-3.5 [&_svg]:!size-5"
           >
-            <MessageCircle className="h-6 w-6" aria-hidden />
+            <MessageCircle aria-hidden />
             {commentsCount > 0 && <span className="text-sm font-semibold" aria-hidden>{commentsCount}</span>}
-          </button>
+          </GlassButton>
           {canShare && (
-            <button
+            <GlassButton
               onClick={handleShare}
               aria-label={t.timeline.post.share}
-              className="ml-auto min-h-11 min-w-11 px-2 flex items-center justify-center text-foreground hover:text-muted-foreground transition-colors"
+              className="ml-auto w-11 !px-0 [&_svg]:!size-5"
             >
-              <Share2 className="h-6 w-6" aria-hidden />
-            </button>
+              <Share2 aria-hidden />
+            </GlassButton>
           )}
         </div>
 
@@ -273,7 +271,7 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
           comments={(post as TimelinePost & FeedPreview).lastComments}
           count={commentsCount}
           onOpen={() => setShowComments(true)}
-          coachReply={isAdmin && !isOwn}
+          reply={!isAdmin ? "athlete" : isOwn ? undefined : "coach"}
         />
         <div className="h-3" aria-hidden />
       </article>
@@ -392,7 +390,7 @@ function PostMedia({ post, onDoubleTap, showHeartBurst }: PostMediaProps) {
 
   const wrap = (children: React.ReactNode, className?: string) => (
     <div
-      className={cn("relative select-none [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]", className)}
+      className={cn("relative select-none touch-manipulation [-webkit-tap-highlight-color:transparent]", className)}
       onPointerUp={handlePointerUp}
     >
       {children}
@@ -527,7 +525,7 @@ function PostCaption({
       <p
         ref={ref}
         className={cn(
-          "whitespace-pre-line break-words",
+          "whitespace-pre-line wrap-break-word",
           textOnly ? "text-body" : "text-body-sm",
           !expanded && "line-clamp-3"
         )}
@@ -610,13 +608,13 @@ function CommentsPreview({
   comments,
   count,
   onOpen,
-  coachReply,
+  reply,
 }: {
   comments?: { id: string; authorName: string; text: string }[];
   count: number;
   onOpen: () => void;
-  /** Coach on someone else's post: a quick "reply as coach" entry */
-  coachReply: boolean;
+  /** The quick entry under the comments: as the coach (on someone else's post) or as an athlete */
+  reply?: "coach" | "athlete";
 }) {
   const { t } = useLanguage();
   // The backend keeps the newest first; read them in order of time
@@ -634,18 +632,15 @@ function CommentsPreview({
           {count === 1 ? t.timeline.post.seeOneComment : t.timeline.post.seeAllComments.replace("{{n}}", String(count))}
         </button>
       )}
-      {count === 0 && !coachReply && (
+      {count === 0 && !reply && (
         <button onClick={onOpen} className="min-h-8 text-left text-muted-foreground hover:text-foreground">
           {t.timeline.post.firstComment}
         </button>
       )}
-      {coachReply && (
-        <button
-          onClick={onOpen}
-          className="mt-1 min-h-10 rounded-full border bg-muted/50 px-3.5 text-left text-muted-foreground hover:text-foreground"
-        >
-          {t.timeline.post.replyAsCoach}
-        </button>
+      {reply && (
+        <GlassButton onClick={onOpen} className="mt-1 -mx-1 !justify-start !font-normal">
+          {reply === "coach" ? t.timeline.post.replyAsCoach : count === 0 ? t.timeline.post.firstComment : t.timeline.comments.placeholder}
+        </GlassButton>
       )}
     </div>
   );

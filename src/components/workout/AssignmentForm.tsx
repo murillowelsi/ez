@@ -143,8 +143,10 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    // Desktop: who on the left, when on the right, so nothing needs scrolling
+    <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start md:gap-x-6">
       {/* Who */}
+      <div className="flex min-w-0 flex-col gap-4">
       <div className="flex rounded-full bg-muted p-1 self-start">
         {(["athletes", "team"] as const).map((value) => (
           <button
@@ -152,7 +154,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
             onClick={() => setTab(value)}
             className={cn(
               "px-4 h-8 rounded-full text-sm font-medium transition-colors",
-              tab === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+              tab === value ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
             )}
           >
             {value === "athletes" ? ta.tabAthletes : ta.tabTeam}
@@ -178,7 +180,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
               {allVisibleSelected ? ta.clearAll : ta.selectAll}
             </Button>
           </div>
-          <div className="max-h-56 overflow-y-auto rounded-xl border divide-y divide-border/60">
+          <div className="max-h-56 overflow-y-auto rounded-xl border divide-y divide-border/60 md:max-h-[min(22rem,calc(100dvh-26rem))] md:min-h-32">
             {visibleAthletes.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-6">{ta.noAthletes}</p>
             ) : (
@@ -237,6 +239,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
           ))}
         </div>
       )}
+      </div>
 
       {/* When */}
       <div className="space-y-2">
@@ -244,7 +247,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
           <p className="text-sm font-semibold">{ta.dates}</p>
           <p className="text-xs text-muted-foreground">{ta.datesHint}</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-3 md:flex-col">
           <Calendar
             mode="multiple"
             selected={dates}
@@ -252,7 +255,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
             locale={locale}
             weekStartsOn={1}
             defaultMonth={dates[0]}
-            className="rounded-xl border self-start"
+            className="rounded-xl border self-start md:flex md:w-full md:justify-center"
           />
           <div className="flex-1 min-w-0 space-y-3">
             <label className="flex items-center justify-between gap-3 rounded-xl border p-3">
@@ -274,7 +277,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
                 <span>{ta.weeks}</span>
               </div>
             )}
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex max-h-[3.75rem] flex-wrap gap-1.5 overflow-y-auto">
               {allDays.length === 0 ? (
                 <span className="text-xs text-muted-foreground">{ta.noDates}</span>
               ) : (
@@ -303,7 +306,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
       </div>
 
       {/* Summary + actions */}
-      <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 border-t pt-4">
+      <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 border-t pt-4 md:col-span-2">
         <p className="text-xs text-muted-foreground sm:mr-auto">
           {athleteIds.length > 0 && allDays.length > 0
             ? ta.summary

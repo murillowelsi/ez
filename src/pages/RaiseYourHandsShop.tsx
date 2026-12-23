@@ -41,12 +41,12 @@ const RaiseYourHandsShop = () => {
 
       <div className={cn(ryh.wrap, "pb-[72px] md:pb-[120px]")}>
         {/* 2 · Trust strip */}
-        <ul aria-label={s.trust.label} className="flex flex-col gap-3 border-b border-[var(--ryh-line)] py-5 text-sm text-[var(--ryh-muted)] md:flex-row md:gap-10 md:py-6">
+        <ul aria-label={s.trust.label} className="flex flex-col gap-3 border-b border-(--ryh-line) py-5 text-sm text-(--ryh-muted) md:flex-row md:gap-10 md:py-6">
           {trust.map(({ key, icon: Icon, label, href, pending }) => (
             <li key={key} className="flex items-center gap-2.5">
               <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
               {href ? (
-                <a href={href} className={cn(ryh.focus, "hover:text-[var(--ryh-fg)]")}>
+                <a href={href} className={cn(ryh.focus, "hover:text-(--ryh-fg)")}>
                   {label}
                 </a>
               ) : (
@@ -60,7 +60,7 @@ const RaiseYourHandsShop = () => {
         {/* 3 + 4 · Count and grid (no filters with 2 pieces) */}
         {products.length > 0 && (
           <section aria-label={s.productsLabel} className="pt-7 md:pt-9">
-            <p className="text-sm text-[var(--ryh-muted)]">{s.count.replace("{{n}}", String(products.length))}</p>
+            <p className="text-sm text-(--ryh-muted)">{s.count.replace("{{n}}", String(products.length))}</p>
             <ul className="mt-4 grid max-w-[920px] grid-cols-2 gap-3 md:mt-5 md:gap-7">
               {products.map((p) => (
                 <li key={p.slug}>
@@ -73,7 +73,7 @@ const RaiseYourHandsShop = () => {
 
         {/* 5 · Where the profit goes: hidden until the user sends the text */}
         {(profit || showPlaceholders) && (
-          <div id="lucro" className="mt-12 max-w-[720px] scroll-mt-24 rounded-[20px] border border-[var(--ryh-line)] bg-[var(--ryh-paper)] px-5 py-5 md:mt-16 md:px-6">
+          <div id="lucro" className="mt-12 max-w-[720px] scroll-mt-24 rounded-[20px] border border-(--ryh-line) bg-(--ryh-paper) px-5 py-5 md:mt-16 md:px-6">
             <h2 className="ryh-serif text-[19px] font-medium">{s.profitTitle}</h2>
             <p className={cn(ryh.p, "mt-1.5 md:text-base", !profit && "text-[13px] font-semibold md:text-[13px]")}>{profit || s.profitPending}</p>
           </div>

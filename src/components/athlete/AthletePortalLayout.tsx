@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { GlassActionBar } from "@/components/glass/GlassActionBar";
+import { GlassLogo } from "@/components/glass/GlassLogo";
 import { cn } from "@/lib/utils";
 import { Bell, Calendar, Camera, Dumbbell, Home, LayoutGrid, LogOut, Moon, Shield, SquarePen, Sun, MessageSquare, User, X } from "lucide-react";
 import LanguageChoice from "@/components/LanguageChoice";
@@ -19,7 +22,6 @@ import LogExtraWorkoutSheet from "@/components/athlete/LogExtraWorkoutSheet";
 import { getAssignmentsWithWorkoutsByAthlete } from "@/services/workoutAssignmentsService";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { GlassTabBar } from "@/components/glass/GlassTabBar";
-import { GlassCircleButton, GlassCircleLink } from "@/components/glass/GlassToolbar";
 import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
 import { useTimelineActions } from "@/contexts/TimelineActionsContext";
 import { CreatePostModal } from "@/components/timeline/CreatePostModal";
@@ -36,6 +38,8 @@ interface AthletePortalLayoutProps {
   title?: string;
   showHeader?: boolean;
   fullHeight?: boolean;
+  /** With fullHeight: the page scrolls on under the floating bottom bar */
+  underNav?: boolean;
   hideBottomNav?: boolean;
   /** Phones: a full-screen view (an open chat) covers the page, so drop the top bar */
   immersive?: boolean;
@@ -46,6 +50,7 @@ const AthletePortalLayout = ({
   title,
   showHeader = true,
   fullHeight = false,
+  underNav = false,
   hideBottomNav = false,
   immersive = false,
 }: AthletePortalLayoutProps) => {
@@ -185,55 +190,29 @@ const AthletePortalLayout = ({
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="ez-portal min-h-screen bg-background flex flex-col">
       {/* Top Header */}
       {showHeader && (
         // Standalone PWA with viewport-fit=cover: keep the bar below the iPhone status bar
         <header className={cn("sticky top-0 z-50 pt-[env(safe-area-inset-top)]", immersive && "max-md:hidden")}>
           <div aria-hidden className="glass-fade absolute inset-x-0 top-0 -bottom-4 pointer-events-none" />
-          {/* Strava-style bar: create on the left, title (the "EZ" logo on Home) centered, inbox + alerts on the right */}
-          <div className="relative px-4 h-16 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <GlassCircleButton active={createOpen} aria-expanded={createOpen} onClick={() => setCreateOpen(true)} aria-label={t.timeline.newPost} title={t.timeline.newPost}>
-                <SquarePen />
-              </GlassCircleButton>
-              <GlassCircleButton active={logExtraOpen} aria-expanded={logExtraOpen} onClick={openLogExtra} aria-label={t.athlete.home.logExtra} title={t.athlete.home.logExtra}>
-                <Dumbbell />
-              </GlassCircleButton>
-            </div>
+          {/* The mark and the title on the left, the actions together in one capsule on the right */}
+          <div className="relative flex h-16 items-center gap-3 px-4">
+            <GlassLogo to="/athlete" label={t.athlete.nav.home} />
+            <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">
+              {location.pathname === "/athlete" || !title ? t.athlete.nav.home : title}
+            </h1>
 
-            <div className="absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-14rem)] flex justify-center">
-              {location.pathname === "/athlete" || !title ? (
-                <Link
-                  to="/athlete"
-                  aria-label={t.athlete.nav.home}
-                  // Padding grows the hit area to 40px+ without changing the logo size
-                  className="-m-1.5 p-1.5 min-h-10 flex items-center rounded-lg text-primary font-display font-extrabold text-[28px] leading-none tracking-tighter hover:opacity-80 transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                >
-                  EZ
-                </Link>
-              ) : (
-                <h1 className="truncate text-center text-[17px] font-semibold">{title}</h1>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <GlassCircleLink to="/athlete/chat" active={location.pathname.startsWith("/athlete/chat") && !createOpen && !activityOpen && !logExtraOpen} aria-label={t.athlete.chat.title}>
-                <MessageSquare />
-                {chatUnreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
-                    {chatUnreadCount > 9 ? "9+" : chatUnreadCount}
-                  </span>
-                )}
-              </GlassCircleLink>
-
-              <GlassCircleButton active={activityOpen} aria-expanded={activityOpen} onClick={() => setActivityOpen(true)} aria-label={t.timeline.activity.title} title={t.timeline.activity.title}>
-                <Bell />
-                {activityUnreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-background" />
-                )}
-              </GlassCircleButton>
-            </div>
+            <GlassActionBar
+              label={t.common.actions}
+              value={createOpen ? "post" : logExtraOpen ? "extra" : activityOpen ? "activity" : location.pathname.startsWith("/athlete/chat") ? "chat" : null}
+              items={[
+                { id: "post", label: t.timeline.newPost, icon: SquarePen, onSelect: () => setCreateOpen(true) },
+                { id: "extra", label: t.athlete.home.logExtra, icon: Dumbbell, onSelect: openLogExtra },
+                { id: "chat", label: t.athlete.chat.title, icon: MessageSquare, badge: chatUnreadCount, onSelect: () => navigate("/athlete/chat") },
+                { id: "activity", label: t.timeline.activity.title, icon: Bell, badge: activityUnreadCount > 0, onSelect: () => setActivityOpen(true) },
+              ]}
+            />
           </div>
         </header>
       )}
@@ -250,7 +229,7 @@ const AthletePortalLayout = ({
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploadingPhoto}
                   aria-label={t.settings.changePhoto}
-                  className="relative group rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="relative group rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <CachedAvatar
                     src={photoURL}
@@ -274,7 +253,7 @@ const AthletePortalLayout = ({
                   <button
                     onClick={() => setConfirmRemovePhoto(true)}
                     aria-label={t.settings.removePhoto}
-                    className="absolute -top-3 -right-3 h-8 w-8 rounded-full bg-destructive ring-2 ring-background flex items-center justify-center after:absolute after:-inset-1 after:content-[''] outline-none focus-visible:ring-primary"
+                    className="absolute -top-3 -right-3 h-8 w-8 rounded-full bg-destructive ring-2 ring-background flex items-center justify-center after:absolute after:-inset-1 after:content-[''] outline-hidden focus-visible:ring-primary"
                   >
                     <X className="h-4 w-4 text-white" />
                   </button>
@@ -301,22 +280,22 @@ const AthletePortalLayout = ({
               <PushToggle />
 
               {/* Theme */}
-              <button
+              <Button type="button" variant="outline"
                 onClick={toggleTheme}
-                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-border hover:bg-accent/50 transition-colors text-sm"
+                className="h-12 w-full justify-start gap-3 rounded-full px-4 text-sm"
               >
                 {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
                 <span>{theme === "light" ? t.settings.darkMode : t.settings.lightMode}</span>
-              </button>
+              </Button>
 
               {/* Logout */}
-              <button
+              <Button type="button" variant="outline"
                 onClick={handleLogout}
-                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 dark:border-red-400/40 dark:text-red-400 dark:hover:bg-red-400/10 transition-colors text-sm font-medium"
+                className="h-12 w-full justify-start gap-3 rounded-full px-4 text-sm font-medium text-destructive dark:text-red-400"
               >
                 <LogOut size={18} />
                 {t.athlete.logout}
-              </button>
+              </Button>
             </div>
           </div>
         </DrawerContent>
@@ -332,12 +311,11 @@ const AthletePortalLayout = ({
       />
 
       {/* Main content area */}
-      <main className={fullHeight ? (hideBottomNav ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-hidden flex flex-col" : "h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] overflow-hidden flex flex-col") : cn("flex-1 overflow-auto", hideBottomNav ? "pb-6" : "pb-28")}>{children}</main>
+      <main className={fullHeight ? (hideBottomNav || underNav ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-hidden flex flex-col" : "h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] overflow-hidden flex flex-col") : cn("flex-1 overflow-auto", hideBottomNav ? "pb-6" : "pb-28")}>{children}</main>
 
       {/* Bottom navigation — floating liquid-glass pill */}
       {!hideBottomNav && (
         <GlassTabBar
-          id="athlete"
           items={navItems.map((item) => ({
             ...item,
             badge: item.href === "/athlete/timeline" ? feedUnreadCount : undefined,

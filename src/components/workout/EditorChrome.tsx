@@ -1,4 +1,5 @@
-import { AlertTriangle, ArrowLeft, CalendarPlus, Loader2 } from "lucide-react";
+import { BackButton } from "@/components/BackButton";
+import { AlertTriangle, CalendarPlus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -33,10 +34,7 @@ export function EditorBar({
   const state = dirty ? (isNew ? te.newDraft : te.unsaved) : te.saved;
   return (
     <div className="sticky top-0 z-30 -mx-4 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur-md md:-mx-6 md:px-5">
-      <Button variant="ghost" size="sm" className="-ml-1 rounded-full text-muted-foreground" onClick={onBack}>
-        <ArrowLeft className="mr-1 h-4 w-4" />
-        {t.admin.nav.workouts}
-      </Button>
+      <BackButton onClick={onBack} label={t.admin.nav.workouts} />
       <span
         role="status"
         className={cn("ml-auto hidden truncate text-xs sm:block", dirty ? "font-semibold text-warning-ink" : "text-muted-foreground")}
@@ -125,7 +123,7 @@ export function EditorTabs({ tab, onTab }: { tab: "edit" | "preview"; onTab: (t:
           role="tab"
           aria-selected={tab === k}
           onClick={() => onTab(k)}
-          className={cn("h-9 rounded-full transition-colors", tab === k ? "bg-background shadow-sm" : "text-muted-foreground")}
+          className={cn("h-9 rounded-full transition-colors", tab === k ? "bg-background shadow-xs" : "text-muted-foreground")}
         >
           {k === "edit" ? te.tabEdit : te.tabPreview}
         </button>

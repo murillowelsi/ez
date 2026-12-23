@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { ListItemCard } from "@/components/shared/ListItemCard";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -127,7 +127,7 @@ export default function AthleteTeams() {
                   icon={team.photoURL
                     ? <img src={team.photoURL} alt={team.name} className="h-10 w-10 object-cover rounded-full" />
                     : <Shield className="h-5 w-5" style={{ color: color.color }} />}
-                  iconClassName={team.photoURL ? "shrink-0 !p-0" : "shrink-0"}
+                  iconClassName={team.photoURL ? "shrink-0 p-0!" : "shrink-0"}
                   iconStyle={team.photoURL ? undefined : { backgroundColor: `${color.color}1a` }}
                   title={team.name}
                   subtitle={`${team.memberIds.length} ${team.memberIds.length !== 1 ? t.admin.teams.members : t.admin.teams.member}`}

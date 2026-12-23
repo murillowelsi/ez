@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, Image, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
@@ -13,10 +13,18 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "react-router-dom";
 import { FeedSkeleton } from "@/components/feedback/skeletons";
 import { cn } from "@/lib/utils";
+import "@/styles/feed.css";
 
 const PULL_THRESHOLD = 72;
 
-export function TimelineFeed() {
+export type FeedFilter = "all" | "notices" | "workouts";
+
+export function TimelineFeed({ filter = "all", toolbar, className }: {
+  filter?: FeedFilter;
+  /** Scrolls away with the posts, above the first one (the filter, on phones) */
+  toolbar?: ReactNode;
+  className?: string;
+}) {
   const { user, photoURL, isAdmin } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -183,18 +191,22 @@ export function TimelineFeed() {
   };
 
   if (loading) {
-    return <FeedSkeleton className="h-full bg-feed-canvas py-4" />;
+    return <FeedSkeleton className="ez-feed h-full py-4" />;
   }
 
   const authorName = user?.email || "User";
   const realtimeIds = new Set(realtimePosts.map((p) => p.id));
-  const posts = [...realtimePosts, ...extraPosts.filter((p) => !realtimeIds.has(p.id))];
+  const loaded = [...realtimePosts, ...extraPosts.filter((p) => !realtimeIds.has(p.id))];
+  // Notices are what the coach writes; workouts are sessions athletes shared
+  const posts = loaded.filter(
+    (p) => filter === "all" || (filter === "workouts" ? !!p.workoutSummary : p.authorRole === "admin" && !p.workoutSummary)
+  );
 
   return (
-    <div className="flex flex-col h-full bg-feed-canvas">
+    <div className={cn("ez-feed flex flex-col h-full", className)}>
       {/* Create post prompt — pinned, never scrolls; a card in the same column as the posts */}
       <div className="shrink-0 px-2 pt-2 pb-1 md:px-4 md:pt-4">
-      <div className="mx-auto max-w-[600px] rounded-2xl border bg-card px-3 py-2.5 flex items-center gap-3 shadow-sm dark:shadow-none">
+      <div className="mx-auto max-w-[600px] rounded-2xl border bg-card px-3 py-2.5 flex items-center gap-3 shadow-xs dark:shadow-none">
         <CachedAvatar
           src={photoURL}
           alt={t.common.profilePhoto}
@@ -260,7 +272,8 @@ export function TimelineFeed() {
         </div>
 
         {/* 600px column; 8px gutters on phones so each card keeps its rounded edge */}
-        <div className="max-w-[600px] mx-auto px-2 md:px-0 pt-2 pb-8">
+        <div className={cn("max-w-[600px] mx-auto px-2 md:px-0 pt-2 pb-32", isAdmin && "md:pb-8")}>
+          {toolbar && <div className="mb-3">{toolbar}</div>}
           {loadError && posts.length === 0 ? (
             <div role="alert" className="mt-2 flex flex-col items-center rounded-2xl border bg-card px-6 py-10 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-destructive/15 text-destructive-ink">

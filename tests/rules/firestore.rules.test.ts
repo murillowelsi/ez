@@ -346,23 +346,54 @@ describe("security holes (FAIL today on purpose; green once firestore.rules is f
   });
 });
 
-describe("athlete records (coach only)", () => {
+describe("athlete records (private notes, shared pain history)", () => {
   const record = (uid: string) => doc(env.authenticatedContext(uid).firestore(), "athleteRecords", ANA);
-  const pain = (uid: string) => doc(env.authenticatedContext(uid).firestore(), "athleteRecords", ANA, "painEntries", "p1");
+  const note = (uid: string) => doc(record(uid), "notes", "n1");
+  const pain = (uid: string, id = "p1") => doc(record(uid), "painEntries", id);
+  const entry = (createdBy: string) => ({
+    date: new Date(), location: "knee", intensity: 3, details: "", createdBy, createdAt: serverTimestamp(),
+  });
 
   it("lets the coach write and read notes and pain entries", async () => {
     await assertSucceeds(setDoc(record(COACH), { notes: "x" }));
     await assertSucceeds(getDoc(record(COACH)));
-    await assertSucceeds(setDoc(pain(COACH), { location: "knee", intensity: 3 }));
+    await assertSucceeds(setDoc(note(COACH), { text: "x" }));
+    await assertSucceeds(getDoc(note(COACH)));
+    await assertSucceeds(setDoc(pain(COACH), entry(COACH)));
     await assertSucceeds(getDoc(pain(COACH)));
+    await assertSucceeds(deleteDoc(pain(COACH)));
   });
 
-  it("hides them from the athlete and other users", async () => {
+  it("hides the notes from the athlete and other users", async () => {
     for (const uid of [ANA, BRUNO]) {
       await assertFails(getDoc(record(uid)));
       await assertFails(setDoc(record(uid), { notes: "x" }));
-      await assertFails(getDoc(pain(uid)));
-      await assertFails(setDoc(pain(uid), { location: "knee" }));
+      await assertFails(getDoc(note(uid)));
+      await assertFails(setDoc(note(uid), { text: "x" }));
+      await assertFails(getDocs(collection(record(uid), "notes")));
     }
+  });
+
+  it("lets the athlete read the pain history, add to it and delete only their own entries", async () => {
+    await assertSucceeds(setDoc(pain(COACH, "byCoach"), entry(COACH)));
+    await assertSucceeds(setDoc(pain(ANA, "byAna"), entry(ANA)));
+    await assertSucceeds(getDocs(collection(record(ANA), "painEntries")));
+    await assertFails(updateDoc(pain(ANA, "byCoach"), { intensity: 0 }));
+    await assertFails(deleteDoc(pain(ANA, "byCoach")));
+    await assertSucceeds(deleteDoc(pain(ANA, "byAna")));
+  });
+
+  it("rejects entries posing as the coach or out of bounds", async () => {
+    await assertFails(setDoc(pain(ANA), entry(COACH)));
+    await assertFails(setDoc(pain(ANA), { ...entry(ANA), intensity: 11 }));
+    await assertFails(setDoc(pain(ANA), { ...entry(ANA), location: "" }));
+    await assertFails(setDoc(pain(ANA), { ...entry(ANA), extra: true }));
+  });
+
+  it("hides the pain history from other athletes", async () => {
+    await assertSucceeds(setDoc(pain(COACH), entry(COACH)));
+    await assertFails(getDoc(pain(BRUNO)));
+    await assertFails(setDoc(pain(BRUNO, "p2"), entry(BRUNO)));
+    await assertFails(deleteDoc(pain(BRUNO)));
   });
 });

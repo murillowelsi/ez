@@ -102,19 +102,16 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {[undefined, ...catalogMuscleFilters].map((m) => (
-            <button
+            <Button
               key={m ?? "all"}
               type="button"
+              size="sm"
+              variant={muscle === m ? "default" : "outline"}
               onClick={() => setMuscle(m)}
-              className={cn(
-                "shrink-0 h-8 px-3 rounded-full text-xs font-medium border transition-colors",
-                muscle === m
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"
-              )}
+              className="shrink-0 rounded-full text-xs"
             >
               {m ? muscleLabel(m) : t.admin.assign.allTypes}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -144,7 +141,7 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
                 <div
                   key={item.id}
                   onClick={() => setPreview(item)}
-                  className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-sm transition-all cursor-pointer"
+                  className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer"
                 >
                   <img
                     src={item.images[0]}
@@ -206,7 +203,7 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
       >
         {preview && (
           <div className="space-y-4">
-            <ExerciseFrames images={preview.images} alt={preview.name} className="aspect-[4/3] rounded-2xl" />
+            <ExerciseFrames images={preview.images} alt={preview.name} className="aspect-4/3 rounded-2xl" />
             <div className="flex flex-wrap gap-1.5">
               <Badge variant="outline">{equipmentLabel(preview.equipment)}</Badge>
               {preview.secondaryMuscles.map((m) => (

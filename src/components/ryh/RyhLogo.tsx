@@ -43,19 +43,19 @@ export function RyhLogo({
   );
 
   if (variant === "trace") {
-    return <div className={cn("flex text-[var(--ryh-fg)]", className)}>{map("h-[150px] w-auto md:h-[470px]")}</div>;
+    return <div className={cn("flex text-(--ryh-fg)", className)}>{map("h-[150px] w-auto md:h-[470px]")}</div>;
   }
 
   return (
-    <div className={cn("flex items-center text-[var(--ryh-fg)]", xl ? "gap-7 xl:gap-9" : lg ? "gap-6" : "gap-5", className)}>
+    <div className={cn("flex items-center text-(--ryh-fg)", xl ? "gap-7 xl:gap-9" : lg ? "gap-6" : "gap-5", className)}>
       {map(xl ? "h-[340px] w-auto shrink-0 xl:h-[400px]" : lg ? "h-[150px] w-auto shrink-0" : "h-16 w-auto shrink-0")}
       <div aria-hidden>
         {/* Wordmark framed, like the bar (user request): the frame grows with the logo size */}
         <b
           className={cn(
-            "block border-[var(--ryh-fg)] font-['Montserrat',sans-serif] font-black tracking-[0.02em]",
+            "block border-(--ryh-fg) font-['Montserrat',sans-serif] font-black tracking-[0.02em]",
             xl
-              ? "border-[4px] px-5 py-4 text-[52px] xl:border-[5px] xl:px-6 xl:py-5 xl:text-[64px]"
+              ? "border-4 px-5 py-4 text-[52px] xl:border-[5px] xl:px-6 xl:py-5 xl:text-[64px]"
               : lg
                 ? "border-[3px] px-3.5 py-3 text-[44px]"
                 : "border-[2.5px] px-2.5 py-2 text-[30px]",
@@ -66,9 +66,9 @@ export function RyhLogo({
           <br />
           YOUR
           <br />
-          <span className="text-[var(--ryh-y)]">HANDS</span>
+          <span className="text-(--ryh-y)">HANDS</span>
         </b>
-        <span className={cn("block font-semibold tracking-[0.2em] text-[var(--ryh-muted)]", xl ? "mt-4 text-[12px] xl:mt-5 xl:text-[14px]" : lg ? "mt-3 text-[11px]" : "mt-2 text-[9px]")}>PORTO → FARO</span>
+        <span className={cn("block font-semibold tracking-[0.2em] text-(--ryh-muted)", xl ? "mt-4 text-[12px] xl:mt-5 xl:text-[14px]" : lg ? "mt-3 text-[11px]" : "mt-2 text-[9px]")}>PORTO → FARO</span>
       </div>
     </div>
   );

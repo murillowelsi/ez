@@ -1,3 +1,5 @@
+import { GlassSurface } from "@/components/glass/GlassSurface";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { ChevronRight, MessageSquareQuote, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -68,28 +70,28 @@ export function LeaveTestimonialBanner({ mode }: LeaveTestimonialBannerProps) {
   if (mode === "nudge") {
     if (myTestimonial || snoozed || !user) return null;
     return (
-      <div className="flex items-center gap-2.5 rounded-2xl border border-dashed bg-card py-1 pl-3.5 pr-1 text-sm">
+      <GlassSurface className="flex items-center gap-2.5 rounded-2xl border border-dashed bg-card py-1 pl-3.5 pr-1 text-sm">
         <MessageSquareQuote className="h-[18px] w-[18px] shrink-0 text-primary-ink" aria-hidden />
         <Link
           to="/athlete/testimonial"
-          className="min-w-0 flex-1 truncate py-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-w-0 flex-1 truncate py-2.5 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           {/* The question only where it fits on one line */}
           <span className="hidden min-[420px]:inline">{tt.nudgeText} </span>
           <span className="font-semibold text-primary-ink">{tt.nudgeCta}</span>
         </Link>
-        <button
-          type="button"
+        <Button type="button" variant="ghost" size="icon"
+         
           onClick={() => {
             snoozeNudge(user.uid);
             setSnoozed(true);
           }}
           aria-label={tt.nudgeDismiss}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          className="h-10 w-10 shrink-0 rounded-full"
         >
           <X className="h-4 w-4" />
-        </button>
-      </div>
+        </Button>
+      </GlassSurface>
     );
   }
 
@@ -103,13 +105,13 @@ export function LeaveTestimonialBanner({ mode }: LeaveTestimonialBannerProps) {
   return (
     <Link
       to="/athlete/testimonial"
-      className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="block rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <Card className="relative overflow-hidden bg-gradient-to-br from-primary to-primary/80 border-primary/40 shadow-md hover:shadow-xl transition-all text-primary-foreground">
+      <Card className="relative overflow-hidden bg-linear-to-br from-primary to-primary/80 border-primary/40 shadow-md hover:shadow-xl transition-all text-primary-foreground">
         <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -bottom-8 -left-4 h-20 w-20 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex items-center gap-3 p-4">
-          <div className="p-2 rounded-xl bg-white/20 backdrop-blur-sm shrink-0 ring-1 ring-white/30">
+          <div className="p-2 rounded-xl bg-white/20 backdrop-blur-xs shrink-0 ring-1 ring-white/30">
             <MessageSquareQuote className="h-5 w-5 text-primary-foreground" />
           </div>
           <div className="min-w-0 flex-1">

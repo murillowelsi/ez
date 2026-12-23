@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Badge } from "@/components/ui/badge";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { cn } from "@/lib/utils";
@@ -78,13 +79,8 @@ const DefaultActivityCard = ({ assignment, athleteName, athletePhotoURL, href, h
   }
 
   return (
-    <Link
-      to={href ?? `/athlete/activity/${assignment.id}`}
-      className={cn(
-        "block group bg-card rounded-2xl border border-border/50 overflow-hidden",
-        "transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
-      )}
-    >
+    <GlassSurface className="group bg-card rounded-2xl border border-border/50 overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+    <Link to={href ?? `/athlete/activity/${assignment.id}`} className="block">
       <div className="flex">
         <div className="w-1.5 shrink-0" style={{ background: accentColor }} aria-hidden />
         <div className="flex-1 p-4 space-y-3">
@@ -130,6 +126,7 @@ const DefaultActivityCard = ({ assignment, athleteName, athletePhotoURL, href, h
         </div>
       </div>
     </Link>
+    </GlassSurface>
   );
 };
 
@@ -156,10 +153,13 @@ const CompactActivityCard = ({ assignment, allAssignments, href }: Props) => {
   };
 
   return (
+    <GlassSurface
+      style={style}
+      className="relative overflow-hidden rounded-[18px] border bg-workout-card text-card-foreground transition-colors [--wc-glow:0.14] dark:[--wc-glow:0.30] hover:bg-accent/40"
+    >
     <Link
       to={href ?? `/athlete/activity/${assignment.id}`}
-      style={style}
-      className="relative block overflow-hidden rounded-[18px] border bg-workout-card px-3.5 py-3 text-card-foreground transition-colors [--wc-glow:0.14] dark:[--wc-glow:0.30] hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="block rounded-[inherit] px-3.5 py-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.07em] text-foreground/80">
         <span
@@ -208,6 +208,7 @@ const CompactActivityCard = ({ assignment, allAssignments, href }: Props) => {
         </span>
       ) : null}
     </Link>
+    </GlassSurface>
   );
 };
 

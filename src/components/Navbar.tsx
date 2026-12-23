@@ -60,13 +60,6 @@ const Navbar = () => {
             <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"></span>
           </Link>
           <Link
-            to="/blog"
-            className="font-semibold text-muted-foreground hover:text-primary transition-colors relative group"
-          >
-            Blog
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"></span>
-          </Link>
-          <Link
             to="/contact"
             className="font-semibold text-muted-foreground hover:text-primary transition-colors relative group"
           >
@@ -96,7 +89,7 @@ const Navbar = () => {
 
           <Link
             to="/app"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <AppIcon size={16} aria-hidden="true" />
             {appLabel}
@@ -107,7 +100,7 @@ const Navbar = () => {
         <div className="md:hidden flex items-center gap-1">
           <Link
             to="/app"
-            className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <AppIcon size={16} aria-hidden="true" />
             {appLabel}
@@ -143,13 +136,6 @@ const Navbar = () => {
                     className="font-semibold text-muted-foreground hover:text-primary transition-colors py-3 border-b border-border/50"
                   >
                     {t.nav.about}
-                  </Link>
-                  <Link
-                    to="/blog"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="font-semibold text-muted-foreground hover:text-primary transition-colors py-3 border-b border-border/50"
-                  >
-                    Blog
                   </Link>
                   <Link
                     to="/contact"

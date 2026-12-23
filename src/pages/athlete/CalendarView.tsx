@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import LogExtraWorkoutSheet from "@/components/athlete/LogExtraWorkoutSheet";
 import { WeekStrip } from "@/components/athlete/WeekStrip";
@@ -142,64 +145,62 @@ const AthleteCalendarView = () => {
       <div className="mx-auto max-w-2xl space-y-4 p-4">
         {/* View switch + back to today */}
         <div className="flex items-center gap-2">
-          <div role="tablist" aria-label={tc.title} className="grid grid-cols-2 rounded-full bg-muted p-1 text-sm font-semibold">
-            {(["week", "month"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setState({ v })}
-                className={cn(
-                  "h-9 rounded-full px-4 transition-colors",
-                  view === v ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {v === "week" ? tc.viewWeek : tc.viewMonth}
-              </button>
-            ))}
-          </div>
+          <GlassTabs
+            aria-label={tc.title}
+            value={view}
+            onValueChange={(v) => setState({ v })}
+            options={[
+              { value: "week", label: tc.viewWeek },
+              { value: "month", label: tc.viewMonth },
+            ]}
+          />
           {showToday && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setState({ d: startOfDay(new Date()) })}
-              className="ml-auto h-9 rounded-full px-3 text-sm font-semibold text-primary-ink hover:bg-accent"
+              className="ml-auto rounded-full font-semibold text-primary-ink"
             >
               {tc.backToToday}
-            </button>
+            </Button>
           )}
         </div>
 
         {/* ‹ period › with its one-line summary */}
         <div className="flex items-center justify-between">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => step(-1)}
             aria-label={view === "week" ? tc.prevWeek : tc.prevMonth}
-            className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="h-11 w-11 rounded-full"
           >
             <ChevronLeft className="h-5 w-5" />
-          </button>
+          </Button>
           <div className="min-w-0 text-center">
             <h1 className="text-base font-bold first-letter:uppercase">{title}</h1>
             <p className="text-xs text-muted-foreground tabular-nums">{summaryLine}</p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => step(1)}
             aria-label={view === "week" ? tc.nextWeek : tc.nextMonth}
-            className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="h-11 w-11 rounded-full"
           >
             <ChevronRight className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {view === "week" ? (
           <WeekStrip week={week} selected={selected} onSelectDay={(d) => setState({ d })} showHeader={false} summary={null} />
         ) : (
-          <div className="rounded-[18px] border bg-card p-2">
+          <GlassSurface className="rounded-[18px] border bg-card p-2">
             <MonthGrid days={month} selected={selected} onSelect={(d) => setState({ d })} raceDays={events.map((e) => e.eventDate)} />
-          </div>
+          </GlassSurface>
         )}
 
         {/* The chosen day */}
@@ -276,12 +277,12 @@ function DaySection({
       {races.map((race) => {
         const n = differenceInCalendarDays(race.eventDate, new Date());
         return (
-          <Link
+          <GlassSurface
             key={race.id}
-            to={`/athlete/events/${race.id}`}
-            className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition-colors hover:bg-accent/40"
+            className="rounded-2xl border bg-card transition-colors hover:bg-accent/40"
             style={{ backgroundImage: "radial-gradient(120% 100% at 100% 0%, hsl(var(--sport-strength) / 0.16), transparent 60%)" }}
           >
+            <Link to={`/athlete/events/${race.id}`} className="flex items-center gap-3 p-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sport-strength/15 text-sport-strength">
               <Flag className="h-5 w-5" aria-hidden />
             </span>
@@ -293,7 +294,8 @@ function DaySection({
               </span>
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-          </Link>
+            </Link>
+          </GlassSurface>
         );
       })}
 
@@ -322,10 +324,10 @@ function DaySection({
 
       {/* A past day with workouts can still get an extra session (today has the top-bar button) */}
       {items.length > 0 && onLogExtra && !isToday(date) && (
-        <button type="button" onClick={onLogExtra} className="flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-primary-ink">
+        <Button type="button" variant="outline" onClick={onLogExtra} className="gap-1 rounded-full font-semibold">
           <Plus className="h-4 w-4" aria-hidden />
           {t.athlete.home.logExtra}
-        </button>
+        </Button>
       )}
     </section>
   );
@@ -342,7 +344,7 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
   const startTo = w.type === "strength" ? `/athlete/workout/${assignment.id}/session` : `/athlete/workout/${assignment.id}`;
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border bg-card p-3">
+    <GlassSurface className="flex items-center gap-3 rounded-2xl border bg-card p-3">
       <Link to={`/athlete/workout/${assignment.id}`} className="flex min-w-0 flex-1 items-center gap-3">
         <span
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
@@ -365,14 +367,16 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
         </span>
       </Link>
       {canStart ? (
-        <Link to={startTo} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-bold text-primary-foreground">
-          <Play className="h-4 w-4" fill="currentColor" aria-hidden />
-          {tc.start}
-        </Link>
+        <GlassButton asChild material="tinted" tint={1} className="!h-10 shrink-0 gap-1.5 bg-primary !px-3.5 text-sm font-bold text-primary-foreground">
+          <Link to={startTo}>
+            <Play className="h-4 w-4" fill="currentColor" aria-hidden />
+            {tc.start}
+          </Link>
+        </GlassButton>
       ) : (
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
       )}
-    </div>
+    </GlassSurface>
   );
 }
 

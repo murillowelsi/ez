@@ -42,8 +42,7 @@ Report each item as ✓, ✗ (with steps, expected, actual, severity) or "not te
 - [ ] Notifications bell: Ana sees "like" and "comment" from the coach.
 
 ## 7. Public site (logged out)
-- [ ] `/`, `/about`, `/contact`, `/blog` load without console errors in EN and PT.
-- [ ] Blog lists the 2 published posts, not the draft; an article opens by slug.
+- [ ] `/`, `/about`, `/contact` load without console errors in EN and PT.
 - [ ] Testimonials show the 2 approved ones, not Ana's pending one.
 - [ ] `/join/demo-invite-token` shows the team join page.
 - [ ] Mobile: menu opens and closes, no horizontal scroll.

@@ -10,7 +10,6 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   isAdmin: boolean;
-  isEditor: boolean;
   isAthlete: boolean;
   userRole: UserRole | null;
   displayName: string | null;
@@ -22,7 +21,6 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   isAdmin: false,
-  isEditor: false,
   isAthlete: false,
   userRole: null,
   displayName: null,
@@ -113,11 +111,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const isAdmin = userRole === "admin";
-  const isEditor = userRole === "editor" || userRole === "admin";
   const isAthlete = userRole === "athlete";
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAdmin, isEditor, isAthlete, userRole, displayName, photoURL, setPhotoURL }}>
+    <AuthContext.Provider value={{ user, loading, isAdmin, isAthlete, userRole, displayName, photoURL, setPhotoURL }}>
       {children}
     </AuthContext.Provider>
   );

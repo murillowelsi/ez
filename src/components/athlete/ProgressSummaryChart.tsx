@@ -1,3 +1,4 @@
+import { GlassTabs } from "@/components/liquid-glass";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -77,8 +78,11 @@ const buildBuckets = (range: RangeKey, language: DateLanguage): Bucket[] => {
 
 export const ProgressSummaryChart = ({
   assignments,
+  fill,
 }: {
   assignments: AssignmentWithWorkout[];
+  /** Take the height of the parent, with both switches on the title's line (coach, desktop) */
+  fill?: boolean;
 }) => {
   const { t, language } = useLanguage();
   const tp = t.athlete.profile;
@@ -144,11 +148,24 @@ export const ProgressSummaryChart = ({
   const sportsForMetric: WorkoutType[] =
     metric === "distance" ? ["running", "cycling", "swimming"] : SPORTS;
 
+  const metricSwitch = (
+    <SegmentedControl
+      value={metric}
+      onChange={setMetric}
+      fullWidth={!fill}
+      options={[
+        { value: "time" as MetricKey, label: tp.metrics.time },
+        { value: "distance" as MetricKey, label: tp.metrics.distance },
+      ]}
+    />
+  );
+
   return (
-    <Card className="border-border/50">
-      <CardContent className="p-4 space-y-4">
+    <Card className={cn("border-border/50", fill && "h-full min-h-0")}>
+      <CardContent className={cn("p-4", fill ? "flex h-full min-h-0 flex-col gap-3" : "space-y-4")}>
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="font-display font-bold">{tp.progressSummary}</h3>
+          <h3 className={cn("font-display font-bold", fill && "mr-auto")}>{tp.progressSummary}</h3>
+          {fill && metricSwitch}
           <SegmentedControl
             value={range}
             onChange={setRange}
@@ -160,19 +177,11 @@ export const ProgressSummaryChart = ({
           />
         </div>
 
-        <SegmentedControl
-          value={metric}
-          onChange={setMetric}
-          fullWidth
-          options={[
-            { value: "time" as MetricKey, label: tp.metrics.time },
-            { value: "distance" as MetricKey, label: tp.metrics.distance },
-          ]}
-        />
+        {!fill && metricSwitch}
 
         {hasAnyData ? (
           <>
-            <div className="h-56 -mx-2">
+            <div className={cn("-mx-2", fill ? "min-h-0 flex-1" : "h-56")}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-border" />
@@ -316,27 +325,13 @@ function SegmentedControl({
   fullWidth?: boolean;
 }) {
   return (
-  <div
-    className={cn(
-      "inline-flex bg-muted/50 rounded-lg p-0.5 text-xs",
-      fullWidth && "w-full",
-    )}
-  >
-    {options.map((opt) => (
-      <button
-        key={opt.value}
-        onClick={() => onChange(opt.value as never)}
-        className={cn(
-          "px-3 py-1.5 rounded-md font-medium transition-colors",
-          fullWidth && "flex-1",
-          value === opt.value
-            ? "bg-background text-foreground shadow-sm"
-            : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-          {opt.label}
-        </button>
-      ))}
-    </div>
+    <GlassTabs
+      aria-label={options.map((o) => o.label).join(" / ")}
+      size="sm"
+      value={value}
+      onValueChange={(v) => onChange(v as never)}
+      options={options}
+      className={cn(fullWidth && "!flex w-full [&>:not(canvas):not(svg)]:flex-1")}
+    />
   );
 }

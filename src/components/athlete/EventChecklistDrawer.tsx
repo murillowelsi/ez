@@ -10,8 +10,6 @@ import {
 } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
 import {
   getEventChecklist,
   saveEventChecklist,
@@ -24,7 +22,7 @@ import {
 } from "@/types/eventChecklist";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Drawer as DrawerPrimitive } from "vaul";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 
 interface Props {
@@ -52,7 +50,6 @@ export const EventChecklistDrawer = ({
   const { toast } = useToast();
   const { t } = useLanguage();
   const tec = t.athlete.eventChecklist;
-  const isMobile = useIsMobile();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -191,40 +188,20 @@ export const EventChecklistDrawer = ({
   };
 
   return (
-    <DrawerPrimitive.Root
+    <ResponsiveModal
+      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       open={open}
       onOpenChange={onOpenChange}
-      direction={isMobile ? "bottom" : "right"}
-    >
-      <DrawerPrimitive.Portal>
-        <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80" />
-        <DrawerPrimitive.Content
-          className={cn(
-            "fixed z-50 flex flex-col bg-background",
-            isMobile
-              ? "inset-x-0 bottom-0 rounded-t-[10px] max-h-[90dvh]"
-              : "inset-y-0 right-0 h-full w-[520px] border-l"
-          )}
-        >
-          {isMobile && (
-            <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shrink-0" />
-          )}
-          <div className="px-4 py-4 border-b shrink-0">
-            <DrawerPrimitive.Title className="text-lg font-semibold leading-none tracking-tight">
-              {tec.title}
-            </DrawerPrimitive.Title>
-            <DrawerPrimitive.Description className="text-sm text-muted-foreground mt-1">
-              {loading
-                ? <span aria-hidden="true" className="inline-block h-4 w-28 rounded-md bg-muted align-middle motion-safe:animate-pulse" />
+      title={tec.title}
+      description={loading
+                ? t.common.loading
                 : needsPreset
                 ? tec.startHint
                 : tec.itemsChecked
                     .replace("{{checked}}", String(totals.checked))
                     .replace("{{total}}", String(totals.total))}
-            </DrawerPrimitive.Description>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+    >
+      <div className="space-y-4">
             {loading && sections.length === 0 ? (
               <ListSkeleton rows={4} avatar={false} />
             ) : needsPreset ? (
@@ -359,10 +336,8 @@ export const EventChecklistDrawer = ({
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t.common.close}
             </Button>
-          </div>
-        </DrawerPrimitive.Content>
-      </DrawerPrimitive.Portal>
-    </DrawerPrimitive.Root>
+</div>
+    </ResponsiveModal>
   );
 };
 

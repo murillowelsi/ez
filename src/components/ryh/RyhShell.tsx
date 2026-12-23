@@ -163,15 +163,15 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
   const linkClass = (key: NavKey) =>
     cn(
       ryh.focus,
-      "transition-colors hover:text-[var(--ryh-fg)]",
-      key === active && "text-[var(--ryh-fg)] underline decoration-[var(--ryh-y)] decoration-2 underline-offset-[6px]",
+      "transition-colors hover:text-(--ryh-fg)",
+      key === active && "text-(--ryh-fg) underline decoration-(--ryh-y) decoration-2 underline-offset-[6px]",
     );
   const renderLink = (item: { key: NavKey; href: string }, extra?: string, mobile = false) =>
     PAGE_KEYS.includes(item.key) ? (
       <Link key={item.key} to={item.href} className={cn(linkClass(item.key), extra)} aria-current={active === item.key ? "page" : undefined} onClick={() => setOpen(false)}>
         {r.nav[item.key]}
         {/* RC-37: the shop is not selling yet; only the mobile menu says so */}
-        {mobile && item.key === "shop" && <span className="ml-2 text-[13px] text-[var(--ryh-muted)]">{r.nav.soon}</span>}
+        {mobile && item.key === "shop" && <span className="ml-2 text-[13px] text-(--ryh-muted)">{r.nav.soon}</span>}
       </Link>
     ) : (
       <a
@@ -192,8 +192,8 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
     // Sticky: the bar (and the mobile menu) stay reachable while reading; a hairline appears once scrolled
     <header
       className={cn(
-        "sticky top-0 z-30 border-b bg-[var(--ryh-bg)] transition-colors duration-200",
-        scrolled ? "border-[var(--ryh-line)]" : "border-transparent",
+        "sticky top-0 z-30 border-b bg-(--ryh-bg) transition-colors duration-200",
+        scrolled ? "border-(--ryh-line)" : "border-transparent",
       )}
     >
       {/* Background and hairline stay full-bleed; from md up the content uses the sections' container (ryh.wrap) */}
@@ -209,17 +209,17 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
             }
           }}
           aria-label={BRAND}
-          className={cn(ryh.focus, "flex shrink-0 items-center border-[2.5px] border-[var(--ryh-fg)] px-2 py-[7px] sm:px-2.5 md:px-3 md:py-2")}
+          className={cn(ryh.focus, "flex shrink-0 items-center border-[2.5px] border-(--ryh-fg) px-2 py-[7px] sm:px-2.5 md:px-3 md:py-2")}
         >
           <span
             aria-hidden
-            className="whitespace-nowrap font-['Montserrat',sans-serif] text-[12px] font-black uppercase leading-none tracking-[0.01em] text-[var(--ryh-fg)] sm:text-[13px] sm:tracking-[0.02em] md:text-[15px] md:tracking-[0.03em]"
+            className="whitespace-nowrap font-['Montserrat',sans-serif] text-[12px] font-black uppercase leading-none tracking-[0.01em] text-(--ryh-fg) sm:text-[13px] sm:tracking-[0.02em] md:text-[15px] md:tracking-[0.03em]"
           >
-            {BRAND_START} <span className="text-[var(--ryh-y)]">{BRAND_END}</span>
+            {BRAND_START} <span className="text-(--ryh-y)">{BRAND_END}</span>
           </span>
         </Link>
         {/* Links in the bar only from 1280 px; below that, the menu */}
-        <nav aria-label={r.nav.label} className="ml-auto hidden gap-7 text-[15px] text-[var(--ryh-muted)] xl:flex">
+        <nav aria-label={r.nav.label} className="ml-auto hidden gap-7 text-[15px] text-(--ryh-muted) xl:flex">
           {items.map((item) => renderLink(item))}
         </nav>
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5 xl:ml-5">
@@ -229,7 +229,7 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
             onClick={onToggleTheme}
             aria-label={themeLabel}
             title={themeLabel}
-            className={cn(ryh.focus, "grid h-9 w-9 place-items-center rounded-full text-[var(--ryh-muted)] transition-colors hover:text-[var(--ryh-fg)]")}
+            className={cn(ryh.focus, "grid h-9 w-9 place-items-center rounded-full text-(--ryh-muted) transition-colors hover:text-(--ryh-fg)")}
           >
             <ThemeIcon className="h-[17px] w-[17px]" aria-hidden />
           </button>
@@ -239,7 +239,7 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
             aria-controls={menuId}
             onClick={() => setOpen((o) => !o)}
             aria-label={r.nav.menu}
-            className={cn(ryh.focus, "grid h-9 w-9 place-items-center rounded-full text-[var(--ryh-muted)] hover:text-[var(--ryh-fg)] xl:hidden")}
+            className={cn(ryh.focus, "grid h-9 w-9 place-items-center rounded-full text-(--ryh-muted) hover:text-(--ryh-fg) xl:hidden")}
           >
             {open ? <X className="h-[19px] w-[19px]" aria-hidden /> : <Menu className="h-[19px] w-[19px]" aria-hidden />}
           </button>
@@ -247,7 +247,7 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
           <a
             href={RYH.siteUrl}
             aria-label="Edgar Zanin"
-            className={cn(ryh.focus, "ml-0.5 hidden font-['Montserrat',sans-serif] text-[26px] font-extrabold leading-none tracking-tighter text-[var(--ryh-y)] transition-opacity hover:opacity-80 lg:inline-block")}
+            className={cn(ryh.focus, "ml-0.5 hidden font-['Montserrat',sans-serif] text-[26px] font-extrabold leading-none tracking-tighter text-(--ryh-y) transition-opacity hover:opacity-80 lg:inline-block")}
           >
             EZ
           </a>
@@ -255,12 +255,12 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
       </div>
       {open && (
         // Full-width panel; from md up its rows line up with the bar content
-        <nav id={menuId} aria-label={r.nav.label} className="absolute inset-x-0 top-full z-20 border-y border-[var(--ryh-line)] bg-[var(--ryh-bg)] xl:hidden">
+        <nav id={menuId} aria-label={r.nav.label} className="absolute inset-x-0 top-full z-20 border-y border-(--ryh-line) bg-(--ryh-bg) xl:hidden">
           <div className="mx-auto max-w-[1180px] px-5 pb-3 md:px-[72px]">
-            {items.map((item) => renderLink(item, "block border-b border-[var(--ryh-line)] py-3.5 text-base text-[var(--ryh-fg)] last:border-0", true))}
+            {items.map((item) => renderLink(item, "block border-b border-(--ryh-line) py-3.5 text-base text-(--ryh-fg) last:border-0", true))}
             {/* On mobile the EZ logo lives here, not in the bar (user request); from lg it is in the bar, so not repeated */}
-            <a href={RYH.siteUrl} aria-label="Edgar Zanin" className={cn(ryh.focus, "flex items-center gap-2.5 py-3.5 text-base text-[var(--ryh-muted)] lg:hidden")}>
-              <span aria-hidden className="font-['Montserrat',sans-serif] text-[22px] font-extrabold leading-none tracking-tighter text-[var(--ryh-y)]">EZ</span>
+            <a href={RYH.siteUrl} aria-label="Edgar Zanin" className={cn(ryh.focus, "flex items-center gap-2.5 py-3.5 text-base text-(--ryh-muted) lg:hidden")}>
+              <span aria-hidden className="font-['Montserrat',sans-serif] text-[22px] font-extrabold leading-none tracking-tighter text-(--ryh-y)">EZ</span>
               {/* eslint-disable-next-line i18next/no-literal-string -- site name */}
               <span>edgarzanin.com</span>
             </a>
@@ -275,16 +275,16 @@ function RyhHeader({ page, theme, onToggleTheme }: { page: RyhPage; theme: RyhTh
 function RyhFooter({ page }: { page: RyhPage }) {
   const { t } = useLanguage();
   const r = t.ryh;
-  const navLink = cn(ryh.focus, "text-[var(--ryh-fg)] hover:underline hover:decoration-[var(--ryh-y)] hover:underline-offset-4");
+  const navLink = cn(ryh.focus, "text-(--ryh-fg) hover:underline hover:decoration-(--ryh-y) hover:underline-offset-4");
   const here = (p: RyhPage) => (page === p ? ("page" as const) : undefined);
   return (
-    <footer className="border-t border-[var(--ryh-line)]">
+    <footer className="border-t border-(--ryh-line)">
       <div className={cn(ryh.wrap, "flex flex-col items-start justify-between gap-8 pb-16 pt-14 md:flex-row md:items-end")}>
         <div className="flex flex-col gap-6">
           {page === "landing" && <RyhLogo />}
-          <p className="text-[15px] leading-[1.7] text-[var(--ryh-muted)]">
+          <p className="text-[15px] leading-[1.7] text-(--ryh-muted)">
             {/* eslint-disable-next-line i18next/no-literal-string -- project name */}
-            <b className="font-medium text-[var(--ryh-fg)]">Raise Your Hands</b> {r.footer.byline}
+            <b className="font-medium text-(--ryh-fg)">Raise Your Hands</b> {r.footer.byline}
             <br />
             <em className="ryh-serif text-[17px]">{r.footer.tagline}</em>
           </p>
@@ -325,7 +325,7 @@ export function RyhShell({ page, title, description, children }: { page: RyhPage
   const [theme, setTheme] = useRyhTheme();
 
   return (
-    <div lang={pageLang} className={cn("ryh min-h-screen bg-[var(--ryh-bg)] text-[var(--ryh-fg)]", theme === "dark" && "ryh-dark")}>
+    <div lang={pageLang} className={cn("ryh min-h-screen bg-(--ryh-bg) text-(--ryh-fg)", theme === "dark" && "ryh-dark")}>
       <RyhHeader page={page} theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />
       <main>{children}</main>
       <RyhFooter page={page} />

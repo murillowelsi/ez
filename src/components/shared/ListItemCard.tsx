@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 
@@ -75,50 +76,41 @@ export function ListItemCard({
       </button>
     );
     return (
-      <div
+      <GlassSurface
         className={cn(
-          "flex items-center rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
+          "flex min-w-0 items-center rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
           compact ? "p-3 pr-2" : "p-4 pr-2",
           className
         )}
       >
         {inner}
         {actions}
-      </div>
+      </GlassSurface>
     );
   }
 
   const shellClass = cn(
-    "flex items-center gap-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
-    compact ? "p-3" : "p-4",
+    "rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
     className
   );
-
-  if (to) {
-    return (
-      <Link to={to} className={shellClass}>
-        {iconEl}
-        {textEl}
-        {rightEl}
-      </Link>
-    );
-  }
-
-  if (onClick) {
-    return (
-      <button onClick={onClick} className={cn(shellClass, "w-full text-left")}>
-        {iconEl}
-        {textEl}
-        {rightEl}
-      </button>
-    );
-  }
-
-  return (
-    <div className={shellClass}>
+  const rowClass = cn("flex w-full items-center gap-3 text-left", compact ? "p-3" : "p-4");
+  const content = (
+    <>
       {iconEl}
       {textEl}
       {rightEl}
-    </div>
+    </>
+  );
+
+  return (
+    <GlassSurface className={shellClass}>
+      {to ? (
+        <Link to={to} className={rowClass}>{content}</Link>
+      ) : onClick ? (
+        <button onClick={onClick} className={rowClass}>{content}</button>
+      ) : (
+        <div className={rowClass}>{content}</div>
+      )}
+    </GlassSurface>
   );
 }

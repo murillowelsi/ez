@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -95,18 +96,17 @@ export function StrengthProgressChart({ assignments }: { assignments: Assignment
         {/* Exercise picker */}
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
           {series.map((s) => (
-            <button
+            <Button
               key={s.exerciseId}
+              type="button"
+              size="sm"
+              variant={s.exerciseId === selected.exerciseId ? "default" : "outline"}
+              aria-pressed={s.exerciseId === selected.exerciseId}
               onClick={() => setSelectedId(s.exerciseId)}
-              className={cn(
-                "shrink-0 rounded-full px-3 h-8 text-xs font-medium transition-colors border",
-                s.exerciseId === selected.exerciseId
-                  ? "bg-primary text-primary-foreground border-transparent"
-                  : "text-muted-foreground border-border hover:text-foreground"
-              )}
+              className="shrink-0 rounded-full px-3 text-xs"
             >
               {s.name}
-            </button>
+            </Button>
           ))}
         </div>
 

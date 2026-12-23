@@ -57,7 +57,7 @@ const AboutSection = () => {
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6">
-              <div className="card-modern p-6 text-center bg-gradient-to-br from-primary/5 to-transparent">
+              <div className="card-modern p-6 text-center bg-linear-to-br from-primary/5 to-transparent">
                 <Award
                   className="mx-auto text-primary mb-3 animate-float"
                   size={36}
@@ -67,7 +67,7 @@ const AboutSection = () => {
                   {t.about.stats.certifiedDesc}
                 </p>
               </div>
-              <div className="card-modern p-6 text-center bg-gradient-to-br from-primary/5 to-transparent">
+              <div className="card-modern p-6 text-center bg-linear-to-br from-primary/5 to-transparent">
                 <Users
                   className="mx-auto text-primary mb-3 animate-float"
                   size={36}
@@ -78,7 +78,7 @@ const AboutSection = () => {
                   {t.about.stats.clientsDesc}
                 </p>
               </div>
-              <div className="card-modern p-6 text-center bg-gradient-to-br from-primary/5 to-transparent">
+              <div className="card-modern p-6 text-center bg-linear-to-br from-primary/5 to-transparent">
                 <Clock
                   className="mx-auto text-primary mb-3 animate-float"
                   size={36}

@@ -183,7 +183,7 @@ export const InfiniteDateStrip = forwardRef<
             aria-pressed={isSelected}
             aria-current={isTodayDate ? "date" : undefined}
             className={cn(
-              "flex flex-col items-center justify-center min-w-[48px] h-[64px] rounded-xl transition-all border flex-shrink-0",
+              "flex flex-col items-center justify-center min-w-[48px] h-[64px] rounded-xl transition-all border shrink-0",
               isSelected
                 ? "bg-primary text-primary-foreground border-primary shadow-lg scale-105"
                 : isTodayDate

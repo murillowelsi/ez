@@ -1,3 +1,5 @@
+import { GlassRow } from "@/components/glass/GlassRow";
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import { useEffect, useState, useMemo } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { GlassFab } from "@/components/glass/GlassFab";
@@ -13,7 +15,7 @@ import { toast } from "sonner";
 import { getPublicProfilesByRole } from "@/services/usersService";
 import { getTeamsByMember } from "@/services/teamsService";
 import type { PublicProfile } from "@/types/user";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { Input } from "@/components/ui/input";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
@@ -63,7 +65,7 @@ export default function AthleteChat() {
         const loadAdmins = async () => {
             try {
                 // Admins and editors are the possible chat recipients (public profiles only)
-                setAdmins(await getPublicProfilesByRole(["admin", "editor"]));
+                setAdmins(await getPublicProfilesByRole(["admin"]));
             } catch (error) {
                 console.error("Error loading admins:", error);
             } finally {
@@ -220,7 +222,7 @@ export default function AthleteChat() {
 
     return (
         <AthletePortalLayout title={t.athlete.chat.title} showHeader={true} fullHeight={true} hideBottomNav={!!selectedChat} immersive={!!selectedChat}>
-            <div className="flex flex-col md:flex-row flex-1 min-h-0 bg-card md:rounded-lg md:border overflow-hidden md:shadow-sm">
+            <div className="flex flex-col md:flex-row flex-1 min-h-0 bg-card md:rounded-lg md:border overflow-hidden md:shadow-xs">
 
                 {/* Chat List Sidebar */}
                 <div className={cn(
@@ -258,11 +260,11 @@ export default function AthleteChat() {
                                 const unreadCount = user ? (chat.unreadCount?.[user.uid] || 0) : 0;
 
                                 return (
+                                    <GlassSurface key={chat.id} className="mx-3 mt-2 rounded-2xl md:mx-0 md:mt-0 md:rounded-none">
                                     <button
-                                        key={chat.id}
                                         onClick={() => openChat(chat.id)}
                                         className={cn(
-                                            "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40",
+                                            "w-full flex items-center gap-3 rounded-[inherit] px-4 py-3 text-left transition-colors hover:bg-muted/40",
                                             selectedChat?.id === chat.id && "bg-muted/60"
                                         )}
                                     >
@@ -299,6 +301,7 @@ export default function AthleteChat() {
                                             </div>
                                         </div>
                                     </button>
+                                    </GlassSurface>
                                 );
                             })
                         )}
@@ -352,10 +355,9 @@ export default function AthleteChat() {
                         <p className="text-center text-muted-foreground p-4">{t.athlete.chat.noCoachesFound}</p>
                     ) : (
                         filteredAdmins.map((admin) => (
-                            <button
+                            <GlassRow
                                 key={admin.id}
                                 onClick={() => handleStartChat(admin)}
-                                className="w-full min-h-[64px] flex items-center gap-3 p-3 rounded-xl hover:bg-muted active:bg-muted transition-colors text-left"
                             >
                                 <CachedAvatar
                                     className="h-11 w-11"
@@ -367,7 +369,7 @@ export default function AthleteChat() {
                                     <p className="font-medium">{admin.displayName}</p>
                                     <p className="text-xs text-muted-foreground">{t.athlete.chat.coachFallback}</p>
                                 </div>
-                            </button>
+                            </GlassRow>
                         ))
                     )}
                 </div>

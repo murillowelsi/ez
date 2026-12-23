@@ -6,7 +6,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import {
   createAthleteEvent,
@@ -18,7 +17,7 @@ import { ptBR } from "date-fns/locale";
 import { CalendarIcon, ClipboardList, Loader2, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import EventChecklistDrawer from "./EventChecklistDrawer";
-import { Drawer as DrawerPrimitive } from "vaul";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatDate } from "@/lib/dates";
 
@@ -37,7 +36,6 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
   const { t, language } = useLanguage();
   const te = t.athlete.events;
   const { toast } = useToast();
-  const isMobile = useIsMobile();
   const isEdit = !!event;
 
   const [title, setTitle] = useState("");
@@ -247,33 +245,16 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
   );
 
   return (
-    <DrawerPrimitive.Root
+    <>
+    <ResponsiveModal
+      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       open={open}
       onOpenChange={onOpenChange}
-      direction={isMobile ? "bottom" : "right"}
+      title={isEdit ? te.editEvent : te.addEvent}
+      description={isEdit ? te.descEdit : te.descAdd}
     >
-      <DrawerPrimitive.Portal>
-        <DrawerPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80" />
-        <DrawerPrimitive.Content
-          className={cn(
-            "fixed z-50 flex flex-col bg-background",
-            isMobile
-              ? "inset-x-0 bottom-0 rounded-t-[10px] max-h-[90dvh]"
-              : "inset-y-0 right-0 h-full w-[480px] border-l"
-          )}
-        >
-          {isMobile && <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shrink-0" />}
-          <div className="px-4 py-4 border-b shrink-0">
-            <DrawerPrimitive.Title className="text-lg font-semibold leading-none tracking-tight">
-              {isEdit ? te.editEvent : te.addEvent}
-            </DrawerPrimitive.Title>
-            <DrawerPrimitive.Description className="text-sm text-muted-foreground mt-1">
-              {isEdit ? te.descEdit : te.descAdd}
-            </DrawerPrimitive.Description>
-          </div>
-          <div className="px-4 py-4 overflow-y-auto flex-1">{formContent}</div>
-        </DrawerPrimitive.Content>
-      </DrawerPrimitive.Portal>
+      {formContent}
+    </ResponsiveModal>
       {isEdit && event && (
         <EventChecklistDrawer
           open={checklistOpen}
@@ -282,7 +263,7 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
           athleteId={athleteId}
         />
       )}
-    </DrawerPrimitive.Root>
+    </>
   );
 };
 

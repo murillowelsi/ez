@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import type { CSSProperties } from "react";
 import type { Workout } from "@/types/workout";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -46,7 +47,7 @@ export function WorkoutPlanCard({ workout, date }: { workout: Workout; date?: Da
   const stepCount = workout.stages?.length ?? 0;
 
   return (
-    <section style={style} className="rounded-3xl border bg-workout-card p-4 text-card-foreground [--wc-glow:0.14] dark:[--wc-glow:0.30]">
+    <GlassSurface style={style} className="rounded-3xl border bg-workout-card p-4 text-card-foreground [--wc-glow:0.14] dark:[--wc-glow:0.30]">
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/80">
         <span
           className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px]"
@@ -62,7 +63,7 @@ export function WorkoutPlanCard({ workout, date }: { workout: Workout; date?: Da
         )}
       </div>
 
-      <h1 className="mt-3 font-display text-[22px] font-extrabold leading-tight text-balance break-words">{workout.name}</h1>
+      <h1 className="mt-3 font-display text-[22px] font-extrabold leading-tight text-balance wrap-break-word">{workout.name}</h1>
 
       {totals.length > 0 && (
         <dl className="mt-3 flex gap-5">
@@ -82,11 +83,11 @@ export function WorkoutPlanCard({ workout, date }: { workout: Workout; date?: Da
       />
 
       {workout.notes?.trim() && (
-        <div className="mt-4 rounded-xl bg-foreground/[0.04] px-3 py-2.5">
+        <div className="mt-4 rounded-xl bg-foreground/4 px-3 py-2.5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tw.fromCoach}</p>
           <p className="mt-0.5 text-sm whitespace-pre-wrap">{workout.notes}</p>
         </div>
       )}
-    </section>
+    </GlassSurface>
   );
 }

@@ -102,7 +102,7 @@ export const PullToRefresh = () => {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 z-[100] flex justify-center"
+      className="pointer-events-none fixed inset-x-0 z-toast flex justify-center"
       style={{
         top: "calc(env(safe-area-inset-top, 0px) + 12px)",
         transform: `translateY(${pull * 0.6}px)`,

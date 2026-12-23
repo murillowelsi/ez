@@ -6,7 +6,7 @@ import type { UserRole } from "@/types/user";
  * the role (no personal data). Cleared on sign-out.
  */
 export const ROLE_CACHE_KEY = "ez-role-cache-v1";
-const ROLES: UserRole[] = ["admin", "editor", "athlete"];
+const ROLES: UserRole[] = ["admin", "athlete"];
 
 const storage = (): Storage | null => {
   try {

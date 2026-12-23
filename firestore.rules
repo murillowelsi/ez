@@ -8,13 +8,6 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
     }
 
-    // Helper function to check if user is editor or admin
-    function isEditor() {
-      return request.auth != null &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ["admin", "editor"];
-    }
-
     // Keys changed by the current update
     function changedKeys() {
       return request.resource.data.diff(resource.data).affectedKeys();
@@ -110,10 +103,9 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Posts collection: public can read published, editors can CRUD
+    // Posts collection: the blog was removed; the old documents are kept, admins only
     match /posts/{postId} {
-      allow read: if resource.data.published == true || isEditor();
-      allow create, update, delete: if isEditor();
+      allow read, write: if isAdmin();
     }
 
     // Workouts collection: admins can CRUD, athletes can read assigned workouts
@@ -140,13 +132,36 @@ service cloud.firestore {
                                     "athleteNotes", "updatedAt"]));
     }
 
-    // Coach's private record of an athlete (notes and pain history, health data):
-    // admins only; the athlete and other users cannot read it.
+    // Coach's record of an athlete (health data). The notes are the coach's own: admins only.
+    // The pain history is shared with that athlete, who reads it all, adds entries as
+    // themself and deletes only their own. Nobody else reads any of it.
     match /athleteRecords/{athleteId} {
       allow read, write: if isAdmin();
 
-      match /painEntries/{entryId} {
+      match /notes/{noteId} {
         allow read, write: if isAdmin();
+      }
+
+      match /painEntries/{entryId} {
+        function isOwnRecord() {
+          return request.auth != null && request.auth.uid == athleteId;
+        }
+
+        function isValidEntry() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(["date", "location", "intensity", "details", "createdBy", "createdAt"])
+            && d.date is timestamp
+            && d.location is string && d.location.size() > 0 && d.location.size() <= 100
+            && d.intensity is number && d.intensity >= 0 && d.intensity <= 10
+            && d.details is string && d.details.size() <= 500
+            && d.createdBy == request.auth.uid
+            && d.createdAt == request.time;
+        }
+
+        allow read: if isOwnRecord() || isAdmin();
+        allow create: if (isOwnRecord() && isValidEntry()) || isAdmin();
+        allow update: if isAdmin();
+        allow delete: if (isOwnRecord() && resource.data.createdBy == request.auth.uid) || isAdmin();
       }
     }
 

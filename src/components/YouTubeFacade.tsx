@@ -38,7 +38,7 @@ const YouTubeFacade = ({ videoId, title, thumbnail, list }: YouTubeFacadeProps) 
       type="button"
       onClick={() => setPlaying(true)}
       aria-label={t.youtube.play.replace("{{title}}", title || t.youtube.playerTitle)}
-      className="group relative block h-full w-full overflow-hidden bg-black focus-visible:outline-none"
+      className="group relative block h-full w-full overflow-hidden bg-black focus-visible:outline-hidden"
     >
       <img
         src={thumbnail || `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`}
@@ -48,7 +48,7 @@ const YouTubeFacade = ({ videoId, title, thumbnail, list }: YouTubeFacadeProps) 
         className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity duration-150 group-hover:opacity-100"
       />
       {title && (
-        <span className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent p-4 text-left text-sm font-semibold text-white md:text-base">
+        <span className="absolute inset-x-0 top-0 bg-linear-to-b from-black/70 to-transparent p-4 text-left text-sm font-semibold text-white md:text-base">
           <span className="line-clamp-2">{title}</span>
         </span>
       )}

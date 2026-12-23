@@ -51,7 +51,7 @@ export function WorkoutSummaryCard({ summary, variant, flush, compact = false }:
       style={style}
       className={cn(
         "relative overflow-hidden bg-card text-card-foreground [--wc-glow:0.14] dark:[--wc-glow:0.32]",
-        poster ? "flex h-full w-full flex-col border-0" : "mx-3 rounded-2xl border"
+        poster ? "flex h-full w-full flex-col border-0" : "@container mx-3 rounded-2xl border"
       )}
     >
       <div className={cn("flex flex-1 flex-col", compact ? "px-4 pt-3.5 pb-7" : poster ? "p-5 pb-9" : "px-4 pt-3.5 pb-8")}>
@@ -85,9 +85,10 @@ export function WorkoutSummaryCard({ summary, variant, flush, compact = false }:
 
         <p className="mt-2.5 text-title-sm leading-snug text-balance">{summary.workoutName}</p>
 
+        <div className={cn(!poster && "@md:mt-3 @md:flex @md:items-end @md:gap-4")}>
         {/* Hero number */}
         {hero && (
-          <div className="mt-2.5">
+          <div className={cn("mt-2.5", !poster && "@md:mt-0 @md:shrink-0")}>
             <p className="flex items-baseline gap-1.5">
               <span className={cn("font-display font-extrabold tracking-tight tabular-nums leading-none", poster && !compact ? "text-[56px]" : compact ? "text-[40px]" : "text-[48px]")}>
                 {hero.value}
@@ -100,12 +101,14 @@ export function WorkoutSummaryCard({ summary, variant, flush, compact = false }:
 
         {/* Secondary numbers: only the ones with data */}
         {secondary.length > 0 && (
-          <div className={cn("mt-3.5 grid gap-2", secondary.length === 1 ? "grid-cols-1" : secondary.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+          <div className={cn("mt-3.5 grid gap-2", !poster && "@md:mt-0 @md:min-w-0 @md:flex-1", secondary.length === 1 ? "grid-cols-1" : secondary.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
             {secondary.map((m) => (
               <Metric key={m.key} metric={m} />
             ))}
           </div>
         )}
+
+        </div>
 
         {/* Mini chart from data the summary already has (stages, reps, sets) */}
         <WorkoutViz summary={summary} className={cn("mt-3.5", poster && "mt-auto pt-3.5")} />
@@ -140,7 +143,7 @@ export function WorkoutSummaryCard({ summary, variant, flush, compact = false }:
 
 function Metric({ metric }: { metric: CardMetric }) {
   return (
-    <div className="min-w-0 rounded-xl border border-foreground/[0.07] bg-foreground/[0.04] px-2.5 py-2">
+    <div className="min-w-0 rounded-xl border border-foreground/[0.07] bg-foreground/4 px-2.5 py-2">
       <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{metric.label}</p>
       <p className="mt-0.5 whitespace-nowrap text-metric-md tabular-nums">
         {metric.value}
@@ -158,7 +161,7 @@ function Badge({ children, pr }: { children: ReactNode; pr?: boolean }) {
         pr
           ? // PR in yellow: readable ink on light, navy text on yellow on dark
             "bg-primary/15 font-extrabold text-primary-ink dark:bg-primary dark:text-primary-foreground"
-          : "border border-foreground/10 bg-foreground/[0.06]"
+          : "border border-foreground/10 bg-foreground/6"
       )}
     >
       {children}

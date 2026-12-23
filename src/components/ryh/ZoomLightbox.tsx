@@ -53,7 +53,7 @@ export function ZoomLightbox({ photos, index, onIndexChange, onClose, label, ton
   const dark = tone === "dark";
 
   const btn = cn(
-    "grid h-11 w-11 place-items-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 disabled:opacity-35",
+    "grid h-11 w-11 place-items-center rounded-full transition-colors focus-visible:outline-solid focus-visible:outline-2 disabled:opacity-35",
     dark ? "bg-white/10 text-white hover:bg-white/20 focus-visible:outline-white" : // Solid buttons: they sit on top of the photo, which can be the dark graphite fabric
         "bg-[#FBF8F2]/95 text-[#2B2620] shadow-[0_1px_6px_rgba(0,0,0,0.18)] hover:bg-white focus-visible:outline-[#2B2620]",
   );
@@ -75,7 +75,7 @@ export function ZoomLightbox({ photos, index, onIndexChange, onClose, label, ton
               opener.current.focus();
             }
           }}
-          className="fixed inset-0 z-50 flex flex-col outline-none"
+          className="fixed inset-0 z-50 flex flex-col outline-hidden"
           onKeyDown={(e) => {
             if (e.key === "ArrowRight" && total > 1) go(1);
             else if (e.key === "ArrowLeft" && total > 1) go(-1);

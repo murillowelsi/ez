@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import ConsentBanner from "@/components/ConsentBanner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { isAppPath } from "@/hooks/use-glass-ui";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PullToRefresh } from "./components/PullToRefresh";
 import ScrollToTop from "./components/ScrollToTop";
@@ -15,8 +17,6 @@ import { TimelineActionsProvider } from "./contexts/TimelineActionsContext";
 import About from "./pages/About";
 import Privacy from "./pages/Privacy";
 import AppEntry from "./pages/AppEntry";
-import BlogArticlePage from "./pages/BlogArticlePage";
-import BlogPage from "./pages/BlogPage";
 import Contact from "./pages/Contact";
 import Index from "./pages/Index";
 import RaiseYourHands from "./pages/RaiseYourHands";
@@ -28,8 +28,6 @@ import NotFound from "./pages/NotFound";
 import AdminCalendar from "./pages/admin/Calendar";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminLogin from "./pages/admin/Login";
-import AdminPostForm from "./pages/admin/PostForm";
-import AdminPosts from "./pages/admin/Posts";
 import AdminUsers from "./pages/admin/Users";
 import AdminAthleteHistory from "./pages/admin/AthleteHistory";
 import AdminStrengthWorkoutEditor from "./pages/admin/StrengthWorkoutEditor";
@@ -60,6 +58,17 @@ const isRaiseYourHandsHost = typeof window !== "undefined" && window.location.ho
 
 const queryClient = new QueryClient();
 
+/** Lets the stylesheet know when the signed-in app is on screen */
+function GlassAppFlag() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-glass-app", isAppPath(pathname));
+  }, [pathname]);
+
+  return null;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -71,6 +80,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <GlassAppFlag />
               <ScrollToTop />
               <PullToRefresh />
               <ConsentBanner />
@@ -93,8 +103,6 @@ const App = () => (
                 <Route path="/about" element={<About />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/blog" element={<BlogPage />} />
-                <Route path="/blog/:slug" element={<BlogArticlePage />} />
                 {/* Team invite — public, no ProtectedRoute */}
                 <Route path="/join/:inviteToken" element={<JoinTeam />} />
 
@@ -108,30 +116,6 @@ const App = () => (
                   element={
                     <ProtectedRoute requireAdmin>
                       <AdminDashboard />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/posts"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AdminPosts />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/posts/new"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AdminPostForm />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/posts/:id/edit"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AdminPostForm />
                     </ProtectedRoute>
                   }
                 />

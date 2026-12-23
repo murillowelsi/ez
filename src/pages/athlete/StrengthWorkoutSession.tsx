@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/drawer";
 import { ExerciseFrames } from "@/components/workout/ExerciseFrames";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -324,7 +324,7 @@ const ExerciseSessionCard = ({
           {allComplete ? <Check className="h-4 w-4" /> : index + 1}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-base leading-tight line-clamp-2 break-words">{exerciseName}</h3>
+          <h3 className="font-semibold text-base leading-tight line-clamp-2 wrap-break-word">{exerciseName}</h3>
           <p className="text-xs text-muted-foreground mt-0.5 truncate">
             {!isOpen && summary ? summary : formatPrescription(workoutExercise, t)}
           </p>
@@ -434,7 +434,7 @@ const ExerciseSessionCard = ({
                 </div>
                 {/* The warm-up toggle has no other visual cue, so say it until the exercise is underway */}
                 {!warmupTipSeen && !progress.sets.some((s) => s.completed || s.warmup) && (
-                  <p className="mb-2 inline-flex rounded-lg bg-foreground/[0.06] px-2 py-1 text-[11px] text-muted-foreground">
+                  <p className="mb-2 inline-flex rounded-lg bg-foreground/6 px-2 py-1 text-[11px] text-muted-foreground">
                     {t.athlete.session.warmupHint}
                   </p>
                 )}
@@ -456,7 +456,7 @@ const ExerciseSessionCard = ({
                           className={cn(
                             SET_GRID,
                             "items-start rounded-xl transition-colors",
-                            set.completed && "bg-success/[0.12]"
+                            set.completed && "bg-success/12"
                           )}
                         >
                           {/* Tap the set number to mark it as warm-up */}
@@ -549,7 +549,7 @@ const ExerciseSessionCard = ({
                               onChange={(e) => onUpdateSet(setIndex, "weight", e.target.value)}
                               placeholder={suggestion?.weight || ""}
                               aria-label={t.athlete.session.setWeightLabel.replace("{{n}}", setLabel)}
-                              className="order-first col-span-2 h-12 min-w-0 px-0.5 text-center text-base tabular-nums placeholder:text-muted-foreground min-[375px]:order-none min-[375px]:col-span-1 min-[375px]:h-full min-[375px]:rounded-none min-[375px]:border-0 min-[375px]:focus-visible:ring-0 min-[375px]:focus-visible:ring-offset-0"
+                              className="order-first col-span-2 h-12 min-w-0 px-0.5 text-center text-base tabular-nums placeholder:text-muted-foreground min-[375px]:order-0 min-[375px]:col-span-1 min-[375px]:h-full min-[375px]:rounded-none min-[375px]:border-0 min-[375px]:focus-visible:ring-0 min-[375px]:focus-visible:ring-offset-0"
                             />
                             <button
                               type="button"
@@ -604,27 +604,27 @@ const ExerciseSessionCard = ({
                 {/* Add / Remove Set Buttons */}
                 <div className="flex items-center justify-between mt-3">
                   {progress.sets.length > 1 ? (
-                    <button
-                      type="button"
+                    <Button type="button" variant="outline"
+                     
                       onClick={onRemoveLastSet}
                       aria-label={t.athlete.session.removeSetLabel}
-                      className="-ml-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground font-medium hover:text-foreground"
+                      className="h-10 gap-1.5 rounded-full px-3 text-sm font-medium"
                     >
                       <Minus className="h-4 w-4" />
                       {t.athlete.session.removeSet}
-                    </button>
+                    </Button>
                   ) : (
                     <span />
                   )}
-                  <button
-                    type="button"
+                  <Button type="button" variant="outline"
+                   
                     onClick={onAddSet}
                     aria-label={t.athlete.session.addSetLabel}
-                    className="-mr-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-primary-ink font-semibold hover:underline"
+                    className="h-10 gap-1.5 rounded-full px-3 text-sm font-semibold"
                   >
                     <Plus className="h-4 w-4" />
                     {t.athlete.session.addSet}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </CardContent>
@@ -1475,16 +1475,16 @@ const StrengthWorkoutSession = () => {
 
       {/* Compact top bar: leave · progress ring · name, time and sets · save (one place for all of it) */}
       {isWorkoutStarted && (
-        <header className="sticky top-0 z-50 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <header className="sticky top-0 z-50 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
           <div className="mx-auto flex h-14 max-w-2xl items-center gap-2.5 px-2">
-            <button
-              type="button"
+            <Button type="button" variant="ghost" size="icon"
+             
               onClick={handleCancel}
               aria-label={t.athlete.session.cancel}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="h-11 w-11 shrink-0 rounded-full"
             >
               <X className="h-5 w-5" />
-            </button>
+            </Button>
             <div
               role="img"
               aria-label={t.athlete.session.progressRing.replace("{{percent}}", String(completionPercentage))}
@@ -1516,15 +1516,15 @@ const StrengthWorkoutSession = () => {
                 {t.athlete.session.setsDone.replace("{{done}}", String(completedSetCount)).replace("{{total}}", String(totalSetCount))}
               </p>
             </div>
-            <button
-              type="button"
+            <Button type="button" 
+             
               onClick={() => setShowSaveConfirm(true)}
               disabled={saving}
-              className="flex h-10 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60"
+              className="h-10 shrink-0 rounded-full px-4 text-sm font-bold"
             >
               {saving ? <Spinner size="xs" className="mr-2" /> : null}
               {t.athlete.session.save}
-            </button>
+            </Button>
           </div>
         </header>
       )}
@@ -1571,7 +1571,7 @@ const StrengthWorkoutSession = () => {
       <div className={cn("flex-1 overflow-auto transition-[padding] duration-200", rest ? "pb-36" : "pb-28")}>
         <div className="mx-auto max-w-2xl p-4 space-y-4">
           {/* Before the auto-start the bar isn't there yet: the name stays visible */}
-          {!isWorkoutStarted && <h1 className="text-xl font-bold text-balance break-words">{workout.name}</h1>}
+          {!isWorkoutStarted && <h1 className="text-xl font-bold text-balance wrap-break-word">{workout.name}</h1>}
 
           {/* Exercises */}
           <div className="space-y-4">

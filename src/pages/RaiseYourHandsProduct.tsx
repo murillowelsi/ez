@@ -77,7 +77,7 @@ function Gallery({ product, colour, view, onView, lang }: { product: ShopProduct
   return (
     <section aria-label={s.galleryLabel}>
       <div
-        className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-[var(--ryh-studio)]"
+        className="relative aspect-4/5 overflow-hidden rounded-[16px] bg-(--ryh-studio)"
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touchX.current === null) return;
@@ -101,7 +101,7 @@ function Gallery({ product, colour, view, onView, lang }: { product: ShopProduct
         {/* Swipe hint on touch screens; the thumbnails below are the accessible control */}
         <span aria-hidden className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 md:hidden">
           {SHOP_VIEWS.map((v) => (
-            <i key={v} className={cn("h-1.5 w-1.5 rounded-full bg-[var(--ryh-fg)]", v === view ? "opacity-80" : "opacity-25")} />
+            <i key={v} className={cn("h-1.5 w-1.5 rounded-full bg-(--ryh-fg)", v === view ? "opacity-80" : "opacity-25")} />
           ))}
         </span>
       </div>
@@ -115,8 +115,8 @@ function Gallery({ product, colour, view, onView, lang }: { product: ShopProduct
               aria-label={s.viewOf.replace("{{view}}", s.views[v].toLowerCase())}
               className={cn(
                 ryh.focus,
-                "relative block aspect-[4/5] w-[72px] overflow-hidden rounded-[10px] border-2 bg-[var(--ryh-studio)]",
-                v === view ? "border-[var(--ryh-fg)]" : "border-transparent hover:border-[var(--ryh-line)]",
+                "relative block aspect-4/5 w-[72px] overflow-hidden rounded-[10px] border-2 bg-(--ryh-studio)",
+                v === view ? "border-(--ryh-fg)" : "border-transparent hover:border-(--ryh-line)",
               )}
             >
               <ProductImage product={product} colour={colour} view={v} alt="" sizes="72px" />
@@ -140,15 +140,15 @@ function Gallery({ product, colour, view, onView, lang }: { product: ShopProduct
 function Detail({ title, body, open, pendingLabel }: { title: string; body: string; open?: boolean; pendingLabel: string }) {
   if (!body && !showPlaceholders) return null;
   return (
-    <details open={open} className="group border-b border-[var(--ryh-line)]">
+    <details open={open} className="group border-b border-(--ryh-line)">
       <summary className={cn(ryh.focus, "flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden")}>
         <span>
           {title}
           {!body && <Pending>{pendingLabel}</Pending>}
         </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-[var(--ryh-muted)] transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+        <ChevronDown className="h-4 w-4 shrink-0 text-(--ryh-muted) transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
       </summary>
-      <p className="pb-4 text-[15px] leading-[1.65] text-[var(--ryh-muted)]">{body || "—"}</p>
+      <p className="pb-4 text-[15px] leading-[1.65] text-(--ryh-muted)">{body || "—"}</p>
     </details>
   );
 }
@@ -213,10 +213,10 @@ function ProductPage({ product }: { product: ShopProduct }) {
   return (
     <RyhShell page="shop" title={s.productMeta.replace("{{nome}}", name)} description={text(product.descricao, lang) || s.lead}>
       <div className={cn(ryh.wrap, "pb-[72px] pt-6 md:pb-[120px] md:pt-8")}>
-        <nav aria-label={s.breadcrumb} className="text-[13px] text-[var(--ryh-muted)]">
+        <nav aria-label={s.breadcrumb} className="text-[13px] text-(--ryh-muted)">
           <ol className="flex items-center gap-1.5">
             <li>
-              <Link to={ryhPaths.shop} className={cn(ryh.focus, "underline underline-offset-2 hover:text-[var(--ryh-fg)]")}>
+              <Link to={ryhPaths.shop} className={cn(ryh.focus, "underline underline-offset-2 hover:text-(--ryh-fg)")}>
                 {s.backToShop}
               </Link>
             </li>
@@ -232,7 +232,7 @@ function ProductPage({ product }: { product: ShopProduct }) {
 
           {/* Info: sticky next to the gallery on desktop (below the 73 px sticky bar) */}
           <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
-            <p className="text-[13px] text-[var(--ryh-sage)]">{type}</p>
+            <p className="text-[13px] text-(--ryh-sage)">{type}</p>
             <h1 className="ryh-serif mt-1 text-[32px] font-normal leading-[1.1] tracking-[-0.015em] lg:text-[44px]">{name || pending("nome")}</h1>
 
             {/* Status where the price will go */}
@@ -240,7 +240,7 @@ function ProductPage({ product }: { product: ShopProduct }) {
               <SoonPill dark className="px-3 py-1.5 text-[13px]">
                 {s.priceSoon}
               </SoonPill>
-              <span className="text-[15px] text-[var(--ryh-muted)]">{s.priceNoteLong}</span>
+              <span className="text-[15px] text-(--ryh-muted)">{s.priceNoteLong}</span>
             </p>
 
             {text(product.descricao, lang) ? (
@@ -251,7 +251,7 @@ function ProductPage({ product }: { product: ShopProduct }) {
 
             <div className="mt-6">
               <p className="text-[15px]">
-                {s.color}: <span className="text-[var(--ryh-muted)]">{text(colour.nome, lang)}</span>
+                {s.color}: <span className="text-(--ryh-muted)">{text(colour.nome, lang)}</span>
               </p>
               <Swatches
                 colours={product.cores}
@@ -272,19 +272,19 @@ function ProductPage({ product }: { product: ShopProduct }) {
                 </p>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {sizes.map((size) => (
-                    <li key={size} className="grid h-10 min-w-[48px] place-items-center rounded-[10px] border border-dashed border-[var(--ryh-line)] px-3 text-sm text-[var(--ryh-muted)]">
+                    <li key={size} className="grid h-10 min-w-[48px] place-items-center rounded-[10px] border border-dashed border-(--ryh-line) px-3 text-sm text-(--ryh-muted)">
                       {size}
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[13px] text-[var(--ryh-muted)]">{s.sizesNote}</p>
+                <p className="mt-2 text-[13px] text-(--ryh-muted)">{s.sizesNote}</p>
               </div>
             )}
 
             {/* Main call to action: an existing channel, never a disabled button */}
             <div className="mt-7">
               {notifyLink(s.notify, "w-full", ctaRef)}
-              <p className="mt-2 text-center text-[13px] text-[var(--ryh-muted)]">{s.notifyNote}</p>
+              <p className="mt-2 text-center text-[13px] text-(--ryh-muted)">{s.notifyNote}</p>
               {RYH.instagramUrl && (
                 <a href={RYH.instagramUrl} target="_blank" rel="noopener noreferrer" className={cn(ryh.link, ryh.focus, "mt-3")}>
                   {s.instagramFollow}
@@ -293,7 +293,7 @@ function ProductPage({ product }: { product: ShopProduct }) {
               )}
             </div>
 
-            <div className="mt-7 border-t border-[var(--ryh-line)]">
+            <div className="mt-7 border-t border-(--ryh-line)">
               <Detail title={s.details.print} body={text(product.impressao, lang)} open pendingLabel={pending(s.details.print)} />
               <Detail title={s.details.material} body={text(product.material, lang)} pendingLabel={pending(s.details.material)} />
               <Detail title={s.details.shipping} body={text(product.envio, lang)} pendingLabel={pending(s.details.shipping)} />
@@ -302,12 +302,12 @@ function ProductPage({ product }: { product: ShopProduct }) {
 
             {/* Mission seal: only with the profit text */}
             {(profit || showPlaceholders) && (
-              <div className="mt-6 flex gap-3 rounded-[16px] bg-[var(--ryh-paper)] px-4 py-4">
-                <MapIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ryh-sage)]" aria-hidden />
+              <div className="mt-6 flex gap-3 rounded-[16px] bg-(--ryh-paper) px-4 py-4">
+                <MapIcon className="mt-0.5 h-5 w-5 shrink-0 text-(--ryh-sage)" aria-hidden />
                 <p className="text-[15px] leading-[1.55]">
                   {s.missionSeal}
                   {!profit && <Pending>{pending(s.details.profit)}</Pending>}{" "}
-                  <Link to={ryhPaths.accounts} className={cn(ryh.focus, "font-medium underline decoration-[var(--ryh-y)] underline-offset-4")}>
+                  <Link to={ryhPaths.accounts} className={cn(ryh.focus, "font-medium underline decoration-(--ryh-y) underline-offset-4")}>
                     {s.seeAccounts}
                   </Link>
                 </p>
@@ -337,11 +337,11 @@ function ProductPage({ product }: { product: ShopProduct }) {
       {/* 375: fixed bar while the main CTA is off screen (respects the safe area) */}
       <div aria-hidden className="h-[calc(64px+env(safe-area-inset-bottom))] md:hidden" />
       {showBar && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ryh-line)] bg-[var(--ryh-bg)] pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-(--ryh-line) bg-(--ryh-bg) pb-[env(safe-area-inset-bottom)] md:hidden">
           <div className="flex h-16 items-center gap-3 px-4">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-medium">{name}</p>
-              <p className="text-[12px] text-[var(--ryh-muted)]">{s.priceSoon}</p>
+              <p className="text-[12px] text-(--ryh-muted)">{s.priceSoon}</p>
             </div>
             {notifyLink(s.notifyShort, "h-11 shrink-0 px-5 text-[15px]")}
           </div>

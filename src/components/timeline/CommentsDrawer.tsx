@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Flame, Loader2, Send, Trash2, X } from "lucide-react";
+import { ChevronRight, Flame, Loader2, MoreHorizontal, Send, Smile, Trash2, X } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { addComment, deleteComment, getComments, toggleCommentLike, createActivityNotification } from "@/services/timelineService";
 import { getPublicProfiles } from "@/services/usersService";
@@ -34,11 +38,14 @@ const QUICK_EMOJIS = ["❤️", "🙌", "🔥", "👏", "😢", "😍", "😮", 
 export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCommentsCountChange, postContext }: CommentsDrawerProps) {
   const { user, userRole, isAdmin, displayName, photoURL } = useAuth();
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const { t, language } = useLanguage();
   const [comments, setComments] = useState<TimelineComment[]>([]);
   const [loading, setLoading] = useState(false);
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const [replyingTo, setReplyingTo] = useState<ReplyingTo | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -198,7 +205,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5">
             <span className="text-sm font-semibold">{comment.authorName}</span>
             <time
               dateTime={comment.createdAt.toISOString()}
@@ -207,63 +214,71 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
             >
               {relativeTime(comment.createdAt, language, t.timeline.time.now)}
             </time>
+            {canDelete && (
+              <div className="relative -my-1.5 ml-auto">
+                <GlassButton
+              tint={1}
+                  size="sm"
+                  className="w-8 !px-0"
+                  aria-label={t.common.actions}
+                  aria-expanded={menuFor === comment.id}
+                  onClick={() => setMenuFor((open) => (open === comment.id ? null : comment.id))}
+                  icon={<MoreHorizontal />}
+                />
+                {menuFor === comment.id && (
+                  <div className="absolute right-0 top-full z-10 mt-1">
+                    <GlassButton
+              tint={1}
+                      size="sm"
+                      material="tinted"
+                      className="bg-destructive text-destructive-foreground"
+                      icon={<Trash2 />}
+                      iconPosition="start"
+                      onClick={() => {
+                        setMenuFor(null);
+                        handleDelete(comment.id, comment.authorId);
+                      }}
+                    >
+                      {t.timeline.comments.delete}
+                    </GlassButton>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-          <p className="text-sm text-foreground mt-0.5 break-words">
+          <p className="text-sm text-foreground mt-0.5 wrap-break-word">
             {comment.replyTo && (
               <span className="text-primary font-medium mr-1">@{comment.replyTo.authorName}</span>
             )}
             {comment.text}
           </p>
-          {/* 40px hit areas; negative margins keep the text where it was */}
-          <div className="flex items-center -mt-1 -mb-2 -ml-2">
+          {/* Only like and reply under the text; deleting sits in the corner menu */}
+          <div className="mt-2 flex items-center gap-2">
+            <GlassButton
+              tint={1}
+              size="sm"
+              onClick={() => handleCommentLike(comment.id)}
+              aria-pressed={isLiked}
+              aria-label={(isLiked ? t.timeline.comments.unlike : t.timeline.comments.like).replace("{{n}}", String(likes))}
+              className={cn("min-w-11 !px-3", isLiked && "!text-orange-500")}
+            >
+              <Flame className={cn(isLiked && "fill-current")} aria-hidden />
+              {likes > 0 && <span aria-hidden>{likes}</span>}
+            </GlassButton>
             {!isReply && (
-              <button
-                onClick={() => handleReply(comment)}
-                className="min-h-10 px-2 text-xs text-muted-foreground font-semibold hover:text-foreground transition-colors"
-              >
+              <GlassButton
+              tint={1} size="sm" onClick={() => handleReply(comment)}>
                 {t.timeline.comments.reply}
-              </button>
-            )}
-            {canDelete && (
-              <button
-                onClick={() => handleDelete(comment.id, comment.authorId)}
-                aria-label={t.timeline.comments.delete}
-                className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden />
-              </button>
+              </GlassButton>
             )}
           </div>
-        </div>
-
-        {/* Like button */}
-        <div className="shrink-0 flex flex-col items-center -mt-2 -mr-2">
-          <button
-            onClick={() => handleCommentLike(comment.id)}
-            aria-pressed={isLiked}
-            aria-label={(isLiked ? t.timeline.comments.unlike : t.timeline.comments.like).replace("{{n}}", String(likes))}
-            className={cn(
-              "h-10 w-10 flex items-center justify-center transition-transform active:scale-125",
-              isLiked ? "text-orange-500" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Flame className={cn("h-4 w-4", isLiked && "fill-current")} aria-hidden />
-          </button>
-          {likes > 0 && (
-            <span className="-mt-2 text-[11px] text-muted-foreground" aria-hidden>{likes}</span>
-          )}
         </div>
       </div>
     );
   };
 
-  return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[80dvh] flex flex-col">
-        <DrawerHeader className="shrink-0 pb-3">
-          <DrawerTitle className="text-center text-base font-bold">{t.timeline.comments.title}</DrawerTitle>
-        </DrawerHeader>
-
+  const content = (
+    <>
         {/* Which post these comments belong to, when opened from Activity */}
         {postContext && (
           <div className="shrink-0 mx-4 mb-2 flex items-center gap-3 rounded-xl bg-muted/60 pl-3 pr-1">
@@ -271,13 +286,10 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
               <p className="text-[11px] text-muted-foreground">{t.timeline.comments.onPost}</p>
               <p className="text-sm font-medium truncate">{postContext.title}</p>
             </div>
-            <button
-              onClick={postContext.onViewPost}
-              className="shrink-0 min-h-10 flex items-center gap-0.5 px-2 text-sm font-semibold text-primary"
-            >
+            <GlassButton tint={1} size="sm" className="shrink-0" onClick={postContext.onViewPost}>
               {t.timeline.comments.viewPost}
               <ChevronRight className="h-4 w-4" aria-hidden />
-            </button>
+            </GlassButton>
           </div>
         )}
 
@@ -299,38 +311,30 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
           )}
         </div>
 
+    </>
+  );
+  const composer = (
+    <>
         {/* Reply banner */}
         {replyingTo && (
           <div className="shrink-0 flex items-center justify-between px-4 py-2 bg-muted/50 border-t text-sm">
             <span className="text-muted-foreground">
               {t.timeline.comments.replyingTo} <span className="font-semibold text-foreground">@{replyingTo.authorName}</span>
             </span>
-            <button
+            <GlassButton
+              tint={1}
+              size="sm"
               onClick={cancelReply}
               aria-label={t.timeline.comments.cancelReply}
-              className="-my-2 -mr-3 h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground"
+              className="w-8 !px-0"
             >
               <X className="h-4 w-4" aria-hidden />
-            </button>
+            </GlassButton>
           </div>
         )}
 
-        {/* Quick emojis */}
-        <div className="shrink-0 flex items-center px-2 border-t">
-          {QUICK_EMOJIS.map((emoji) => (
-            <button
-              key={emoji}
-              onClick={() => setText((prev) => prev + emoji)}
-              aria-label={t.timeline.comments.addEmoji.replace("{{emoji}}", emoji)}
-              className="h-11 flex-1 min-w-0 flex items-center justify-center text-xl hover:scale-125 transition-transform active:scale-110"
-            >
-              {emoji}
-            </button>
-          ))}
-        </div>
-
         {/* Input */}
-        <div className="shrink-0 border-t px-4 py-3 flex gap-3 items-center bg-background">
+        <div className="relative shrink-0 border-t px-4 py-3 flex gap-3 items-center bg-background">
           <CachedAvatar
             src={photoURL}
             alt={t.common.profilePhoto}
@@ -338,31 +342,92 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
             className="h-9 w-9 shrink-0 ring-2 ring-primary"
             fallbackClassName="bg-primary text-primary-foreground text-xs font-semibold"
           />
-          <div className="flex-1 min-h-11 flex items-center bg-muted rounded-full pl-4 pr-1 gap-1">
-            <input
-              ref={inputRef}
-              aria-label={t.timeline.comments.placeholder}
-              placeholder={replyingTo ? t.timeline.comments.replyPlaceholder.replace("{{name}}", replyingTo.authorName) : t.timeline.comments.placeholder}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }}
-              autoCorrect="off"
-              autoComplete="off"
-              spellCheck={false}
-              className="flex-1 min-w-0 h-11 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground"
-            />
+          <GlassInput
+            tint={1}
+            ref={inputRef}
+            size="lg"
+            clearable={false}
+            aria-label={t.timeline.comments.placeholder}
+            placeholder={replyingTo ? t.timeline.comments.replyPlaceholder.replace("{{name}}", replyingTo.authorName) : t.timeline.comments.placeholder}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }}
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
+            className="glass-grey !w-auto min-w-0 flex-1"
+          />
+            {/* One button for emojis; they stay out of the way until asked for. The list is drawn inside
+                the dialog or sheet: a popover portalled outside it can't be clicked. */}
+            <div className="shrink-0">
+              <GlassButton
+              tint={1}
+                className="w-11 !h-11 !px-0 [&_svg]:!size-5"
+                onClick={() => setEmojiOpen((v) => !v)}
+                aria-expanded={emojiOpen}
+                aria-label={t.timeline.comments.emojis}
+                icon={<Smile />}
+              />
+              {emojiOpen && (
+                <div className="absolute bottom-full right-4 z-10 mb-1 grid grid-cols-4 gap-1 rounded-2xl border bg-popover p-2 shadow-lg">
+                  {QUICK_EMOJIS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => {
+                        setText((prev) => prev + emoji);
+                        setEmojiOpen(false);
+                        inputRef.current?.focus();
+                      }}
+                      aria-label={t.timeline.comments.addEmoji.replace("{{emoji}}", emoji)}
+                      className="h-11 w-11 flex items-center justify-center rounded-xl text-xl hover:bg-accent"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             {text.trim() && (
-              <button
+              <GlassButton
+              tint={1}
+                material="tinted"
+                className="w-11 !h-11 shrink-0 !px-0 bg-primary text-primary-foreground"
                 onClick={handleSubmit}
                 disabled={submitting}
                 aria-label={t.timeline.comments.send}
-                className="h-10 w-10 flex items-center justify-center text-primary font-semibold text-sm shrink-0"
-              >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </button>
+                icon={submitting ? <Loader2 className="animate-spin" /> : <Send />}
+              />
             )}
-          </div>
         </div>
+    </>
+  );
+
+  // Desktop: the same centred dialog as the other forms
+  if (!isMobile) {
+    return (
+      <ResponsiveModal
+        open={open}
+        onOpenChange={onOpenChange}
+        title={t.timeline.comments.title}
+        className="h-fit w-[min(34rem,calc(100%-2rem))] min-w-0"
+        bodyClassName="flex max-h-[calc(100dvh-18rem)] flex-col"
+        footer={<div className="-mx-4 -mt-3 -mb-2 [&>div]:border-t-0 [&>div]:bg-transparent">{composer}</div>}
+      >
+        {content}
+      </ResponsiveModal>
+    );
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="min-h-[60dvh] max-h-[85dvh] flex flex-col">
+        <DrawerHeader className="shrink-0 pb-3">
+          <DrawerTitle className="text-center text-base font-bold">{t.timeline.comments.title}</DrawerTitle>
+        </DrawerHeader>
+
+        {content}
+        {composer}
       </DrawerContent>
     </Drawer>
   );

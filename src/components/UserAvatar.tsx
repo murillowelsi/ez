@@ -28,7 +28,7 @@ export function UserAvatar({ photoURL, initials, showCrown = false, className, s
       />
       {showCrown && (
         <Crown
-          className="absolute -top-2.5 -right-1 h-4 w-4 fill-primary text-primary drop-shadow-sm"
+          className="absolute -top-2.5 -right-1 h-4 w-4 fill-primary text-primary drop-shadow-xs"
           strokeWidth={1.5}
         />
       )}

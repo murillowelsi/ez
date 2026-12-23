@@ -560,46 +560,11 @@ const events = [
   },
 ];
 
-// ─── Public site: testimonials and blog ──────────────────────────────────────
+// ─── Public site: testimonials ──────────────────────────────────────
 const testimonials = [
   { id: "demo-tm-1", data: { name: "Paula Exemplo", role: "Triatleta amadora", text: "Treinos organizados e acompanhamento de perto. Melhorei 20 min no 70.3.", stars: 5, source: "manual", approved: true } },
   { id: "demo-tm-2", data: { name: "Marcos Fictício", role: "Corredor", text: "Ótimo equilíbrio entre força e corrida, zero lesões na temporada.", stars: 5, source: "manual", approved: true } },
   { id: "demo-tm-ana", data: { name: nameOf[ANA], role: "Atleta", text: "O app facilita muito ver o treino do dia.", stars: 4, source: "athlete", athleteId: ANA, approved: false } },
-];
-const blogPosts = [
-  {
-    id: "demo-post-1", data: {
-      title: "Como dosar o treino de força no triathlon", slug: "forca-no-triathlon",
-      excerpt: "Duas sessões por semana bastam. Veja como encaixar sem atrapalhar a corrida.",
-      content: "<h2>Por que treinar força</h2><p>Texto de exemplo para o ambiente de teste.</p><ul><li>Prevenção de lesões</li><li>Economia de corrida</li></ul>",
-      published: true, authorId: COACH, authorName: nameOf[COACH], createdAt: ts(at(-20, 10)),
-    },
-  },
-  {
-    id: "demo-post-2", data: {
-      title: "Hidratação em dias quentes", slug: "hidratacao-dias-quentes",
-      excerpt: "Um guia simples para não errar na água e nos sais.",
-      content: "<p>Conteúdo fictício de exemplo.</p>",
-      published: true, authorId: COACH, authorName: nameOf[COACH], createdAt: ts(at(-8, 10)),
-    },
-  },
-  {
-    id: "demo-post-draft", data: {
-      title: "Rascunho: periodização para iniciantes", slug: "periodizacao-iniciantes",
-      excerpt: "Rascunho ainda não publicado.", content: "<p>Em construção.</p>",
-      published: false, authorId: COACH, authorName: nameOf[COACH], createdAt: ts(at(-1, 10)),
-    },
-  },
-  {
-    // Older posts stored the author's e-mail as authorName (backlog F0.4);
-    // scripts/migrations/backfill-public-data.mjs --blog-authors fixes these.
-    id: "demo-post-email-author", data: {
-      title: "Recuperação ativa entre treinos", slug: "recuperacao-ativa",
-      excerpt: "Post de exemplo com o e-mail no lugar do nome do autor.",
-      content: "<p>Conteúdo fictício de exemplo.</p>",
-      published: true, authorId: COACH, authorName: "coach@ez.test", createdAt: ts(at(-30, 10)),
-    },
-  },
 ];
 
 // ─── Write ───────────────────────────────────────────────────────────────────
@@ -678,7 +643,6 @@ for (const n of notifications) {
 }
 for (const e of events) put(db.doc(`athleteEvents/${e.id}`), { ...e.data, createdAt: ts(addDays(-30)), updatedAt: NOW });
 for (const t of testimonials) put(db.doc(`testimonials/${t.id}`), { ...t.data, createdAt: ts(addDays(-15)), updatedAt: NOW });
-for (const p of blogPosts) put(db.doc(`posts/${p.id}`), { ...p.data, updatedAt: p.data.createdAt });
 
 await writer.close();
 

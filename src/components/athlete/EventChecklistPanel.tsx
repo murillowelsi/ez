@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { GrBike, GrRun, GrSwim } from "react-icons/gr";
 import { Checkbox } from "@/components/ui/checkbox";
 import {

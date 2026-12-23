@@ -621,7 +621,6 @@
     "collapse": "Recolher",
     "nav": {
       "home": "Início",
-      "posts": "Artigos",
       "users": "Usuários",
       "athletes": "Atletas",
       "workouts": "Treinos",
@@ -644,11 +643,8 @@
       "noTeamMembers": "Nenhum admin ou editor.",
       "record": {
         "tab": "Ficha",
-        "private": "Visível apenas para administradores. O atleta não vê estas informações.",
-        "notesTitle": "Notas e observações",
-        "notesPlaceholder": "Anotações sobre o atleta…",
-        "saveNotes": "Salvar notas",
-        "notesSaved": "Notas salvas",
+        "private": "Só administradores veem estas notas.",
+        "notesTitle": "Notas",
         "painTitle": "Histórico de dores",
         "addPain": "Registrar dor",
         "date": "Data",
@@ -660,7 +656,26 @@
         "deletePain": "Excluir registro",
         "deleteConfirm": "Excluir este registro de dor? Não é possível desfazer.",
         "loadError": "Não foi possível carregar a ficha.",
-        "saveError": "Não foi possível salvar."
+        "saveError": "Não foi possível salvar.",
+        "newNote": "Criar uma nota…",
+        "addNote": "Adicionar",
+        "editNote": "Editar nota",
+        "saveNote": "Salvar",
+        "deleteNote": "Excluir",
+        "noNotes": "As notas que você criar aparecem aqui.",
+        "noteColor": "Cor da nota",
+        "colors": {
+          "plain": "Sem cor",
+          "yellow": "Amarelo",
+          "green": "Verde",
+          "blue": "Azul",
+          "pink": "Rosa"
+        },
+        "painSharedCoach": "O atleta vê esta lista e pode adicionar dores.",
+        "painSharedAthlete": "Seu treinador vê esta lista.",
+        "byYou": "Você",
+        "byAthlete": "Atleta",
+        "byCoach": "Treinador"
       }
     },
     "dashboard": {
@@ -718,6 +733,7 @@
       "total": "no total",
       "more": "a mais",
       "v2": {
+        "weekTotal": "{{n}} previstos na semana",
         "greetMorning": "Bom dia",
         "greetAfternoon": "Boa tarde",
         "greetEvening": "Boa noite",
@@ -757,31 +773,6 @@
         "raceToday": "{{name}} · {{race}} hoje",
         "testimonialNotice": "{{n}} depoimento(s) para revisar",
         "review": "Revisar"
-      }
-    },
-    "posts": {
-      "title": "Artigos",
-      "newPost": "Novo Artigo",
-      "columns": {
-        "title": "Título",
-        "status": "Estado",
-        "created": "Criado"
-      },
-      "published": "Publicado",
-      "draft": "Rascunho",
-      "empty": {
-        "title": "Sem artigos",
-        "description": "Crie seu primeiro artigo para começar."
-      },
-      "delete": {
-        "title": "Excluir Artigo",
-        "description": "Tem certeza que quer excluir \"{{name}}\"?"
-      },
-      "toast": {
-        "loadError": "Erro ao carregar artigos.",
-        "deleted": "Artigo excluído",
-        "deletedDescription": "O artigo foi excluído permanentemente.",
-        "deleteError": "Erro ao excluir artigo."
       }
     },
     "testimonials": {
@@ -844,7 +835,6 @@
       },
       "roles": {
         "admin": "Admin",
-        "editor": "Editor",
         "athlete": "Atleta"
       },
       "empty": {
@@ -905,8 +895,7 @@
       "passwordHint": "Deve ter pelo menos 6 caracteres.",
       "rolePlaceholder": "Selecione uma função",
       "roleDescriptions": {
-        "admin": "Acesso total para gerir usuários e artigos",
-        "editor": "Pode criar e editar artigos do blog",
+        "admin": "Acesso total para gerir usuários e a equipe",
         "athlete": "Acesso ao painel do atleta"
       },
       "editNote": "O email e a senha não podem ser alterados aqui. Contate o administrador do sistema.",
@@ -924,51 +913,6 @@
         "created": "Usuário criado",
         "createdDescription": "O novo usuário foi criado com sucesso."
       }
-    },
-    "postForm": {
-      "createTitle": "Criar Novo Artigo",
-      "editTitle": "Editar Artigo",
-      "createDescription": "Escreva e publique um novo artigo do blog.",
-      "editDescription": "Atualize o conteúdo e as configurações do artigo.",
-      "titleLabel": "Título",
-      "titlePlaceholder": "Digite o título do artigo",
-      "excerptLabel": "Resumo",
-      "excerptPlaceholder": "Breve resumo do artigo (exibido nas listagens do blog)",
-      "featuredImage": "Imagem em Destaque",
-      "publishLabel": "Publicar este artigo",
-      "savePublish": "Salvar e Publicar",
-      "saveDraft": "Salvar como Rascunho",
-      "toast": {
-        "imageUploaded": "Imagem enviada",
-        "imageUploadedDescription": "A sua imagem foi enviada com sucesso.",
-        "uploadFailed": "Falha no envio",
-        "uploadFailedDescription": "Erro ao enviar imagem. Tente novamente.",
-        "notFound": "Artigo não encontrado",
-        "notFoundDescription": "O artigo que está tentando editar não existe.",
-        "loadError": "Erro ao carregar artigo.",
-        "titleRequired": "O título é obrigatório.",
-        "contentRequired": "O conteúdo é obrigatório.",
-        "updated": "Artigo atualizado",
-        "updatedDescription": "Suas alterações foram salvas.",
-        "createdPublished": "Seu artigo foi publicado.",
-        "createdDraft": "Seu artigo foi salvo como rascunho.",
-        "invalidFile": "Por favor, envie um arquivo de imagem.",
-        "validationError": "Erro de validação",
-        "created": "Artigo criado",
-        "invalidFileTitle": "Arquivo inválido"
-      },
-      "slugLabel": "Slug",
-      "slugPlaceholder": "url-do-artigo",
-      "slugHint": "Identificador do artigo na URL",
-      "uploadingImage": "Enviando imagem...",
-      "uploading": "Enviando...",
-      "dropImage": "Solte a imagem aqui ou clique para escolher",
-      "dropOrClick": "Solte ou clique para enviar",
-      "recommendedSize": "Recomendado: 1200×630 px",
-      "imagePreviewAlt": "Prévia da imagem de destaque",
-      "imageHint": "Imagem exibida nos cards do blog",
-      "contentLabel": "Conteúdo",
-      "contentPlaceholder": "Escreva o conteúdo do artigo aqui..."
     },
     "workoutEditor": {
       "stagesTitle": "Etapas",
@@ -1065,7 +1009,16 @@
       "tomorrow": "Amanhã",
       "workout": "treino",
       "workouts": "treinos",
+      "message": "Mensagem",
+      "eventsShort": "provas",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "viewMonth": "Mês",
+      "viewWeek": "Semana",
       "legend": {
+        "planned": "Planejado",
+        "skipped": "Não feito",
+        "late": "Atrasado",
         "workoutTypes": "Tipos de treino:",
         "completed": "= Concluído"
       },
@@ -1196,7 +1149,8 @@
       },
       "notAssigned": "Não atribuído",
       "completed": "Concluído",
-      "notCompleted": "Não concluído"
+      "notCompleted": "Não concluído",
+      "summary": "{{done}} de {{total}} treinos concluídos"
     },
     "stageEditor": {
       "duration": "Duração",
@@ -1646,7 +1600,8 @@
       "tabs": {
         "activities": "Atividades",
         "events": "Eventos",
-        "progress": "Progresso"
+        "progress": "Progresso",
+        "pain": "Dores"
       },
       "stats": {
         "planned": "Planejados",
@@ -2012,21 +1967,6 @@
     "registrationFailed": "Erro no cadastro.",
     "loginFailed": "Erro no login."
   },
-  "blog": {
-    "title": "Blog &",
-    "titleHighlight": "Artigos",
-    "subtitle": "Dicas práticas sobre treino, nutrição e desempenho desportivo",
-    "noPosts": "Ainda não há artigos publicados. Volte em breve!",
-    "readMore": "Ler mais",
-    "loadMore": "Carregar mais artigos",
-    "notFoundTitle": "Artigo não encontrado",
-    "notFoundDescription": "O artigo que você procura não existe ou foi removido.",
-    "backToBlog": "Voltar ao blog",
-    "minRead": "{{n}} min de leitura",
-    "ctaTitle": "Quer levar seu treino para o próximo nível?",
-    "ctaDescription": "Entre em contato para um acompanhamento personalizado, focado nos seus objetivos.",
-    "ctaButton": "Agendar uma consulta"
-  },
   "timeline": {
     "story": {
       "footer": "Treinado com EZ Training"
@@ -2078,6 +2018,7 @@
       "like": "Curtir comentário, {{n}}",
       "unlike": "Descurtir comentário, {{n}}",
       "delete": "Excluir comentário",
+      "emojis": "Emojis",
       "addEmoji": "Adicionar {{emoji}}",
       "send": "Enviar comentário",
       "cancelReply": "Cancelar resposta",
@@ -2180,7 +2121,18 @@
     "coach": {
       "title": "Feed",
       "newNotice": "Novo aviso",
-      "composerPlaceholder": "Escreva um aviso para o time…"
+      "composerPlaceholder": "Escreva um aviso para o time…",
+      "filters": {
+        "all": "Tudo",
+        "notices": "Avisos",
+        "workouts": "Treinos"
+      },
+      "sidebar": {
+        "today": "Hoje",
+        "week": "Esta semana",
+        "upcoming": "Próximos eventos",
+        "nothingToday": "Nenhum treino hoje."
+      }
     }
   },
   "gallery": {

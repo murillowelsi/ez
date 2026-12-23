@@ -1,3 +1,4 @@
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { format, isSameDay } from "date-fns";
@@ -39,7 +40,7 @@ export function WeekStrip({ week, selected, onSelectDay, showHeader = true, summ
           </Link>
         </div>
       )}
-      <div className="rounded-[18px] border bg-card p-3">
+      <GlassSurface className="rounded-[18px] border bg-card p-3">
         <ol className="grid grid-cols-7 gap-1">
           {week.days.map((day) => (
             <li key={day.date.toISOString()}>
@@ -64,7 +65,7 @@ export function WeekStrip({ week, selected, onSelectDay, showHeader = true, summ
           )}
           {week.seconds > 0 && <span className="shrink-0">{tw.minutesDone.replace("{{time}}", formatTotalTime(week.seconds))}</span>}
         </div>}
-      </div>
+      </GlassSurface>
     </section>
   );
 }
@@ -79,8 +80,8 @@ function DayCell({ day, highlighted, onSelect }: { day: WeekDay; highlighted: bo
 
   const cls = cn(
     "flex w-full flex-col items-center rounded-xl pb-2 pt-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent/60",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-    highlighted && "bg-surface-2 outline outline-2 -outline-offset-2 outline-primary",
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+    highlighted && "bg-surface-2 outline-solid outline-2 -outline-offset-2 outline-primary",
     day.isToday && !highlighted && "text-foreground"
   );
   const body = (

@@ -40,7 +40,7 @@ function RouteMapCard({ lang, active, onHover }: { lang: DiaryLang; active: stri
   const a = t.ryh.accounts;
   const label = a.mapLabel.replace("{{list}}", CITIES.map((c) => `${c.cidade} ${c.familias}`).join(", "));
   return (
-    <figure className="rounded-[20px] border border-[var(--ryh-line)] bg-[var(--ryh-paper)] p-4 md:p-6">
+    <figure className="rounded-[20px] border border-(--ryh-line) bg-(--ryh-paper) p-4 md:p-6">
       <svg viewBox="-14 -14 373 733" role="img" aria-label={label} className="mx-auto block h-[380px] w-full lg:h-[600px]">
         <path d={OUTLINE_A} fill="var(--ryh-map-fill)" stroke="var(--ryh-fg)" strokeLinejoin="round" className="ryh-outline-map" />
         <path d={ROUTE_A} fill="none" stroke="var(--ryh-y)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
@@ -78,8 +78,8 @@ function RouteMapCard({ lang, active, onHover }: { lang: DiaryLang; active: stri
           );
         })}
       </svg>
-      <figcaption className="mt-3 flex items-center gap-2 text-[13px] text-[var(--ryh-muted)]">
-        <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-[var(--ryh-y)] font-['Montserrat',sans-serif] text-[11px] font-extrabold text-[var(--ryh-bg)]">
+      <figcaption className="mt-3 flex items-center gap-2 text-[13px] text-(--ryh-muted)">
+        <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-(--ryh-y) font-['Montserrat',sans-serif] text-[11px] font-extrabold text-(--ryh-bg)">
           2
         </span>
         {a.mapLegend}
@@ -98,13 +98,13 @@ function ReceiptRow({ item, city, lang, onOpen }: { item: AccountsItem; city: Ac
   const value = formatMoney(item.valorEUR, "EUR", lang, { cents: direct });
   const index = receiptIndex.get(item);
   return (
-    <li className="flex items-center gap-3.5 border-t border-[var(--ryh-line)] py-3 first:border-t-0 md:gap-4">
+    <li className="flex items-center gap-3.5 border-t border-(--ryh-line) py-3 first:border-t-0 md:gap-4">
       {index !== undefined && item.comprovativo && (
         <button
           type="button"
           onClick={() => onOpen(index)}
           aria-label={a.openReceipt.replace("{{what}}", `${what}, ${city.cidade}`).replace("{{date}}", when).replace("{{value}}", value)}
-          className={cn(ryh.focus, "h-[68px] w-[52px] shrink-0 cursor-zoom-in overflow-hidden rounded-[8px] border border-[var(--ryh-line)] bg-[#F6F6F6]")}
+          className={cn(ryh.focus, "h-[68px] w-[52px] shrink-0 cursor-zoom-in overflow-hidden rounded-[8px] border border-(--ryh-line) bg-[#F6F6F6]")}
         >
           <img
             src={`${item.comprovativo.base}-thumb.webp`}
@@ -119,7 +119,7 @@ function ReceiptRow({ item, city, lang, onOpen }: { item: AccountsItem; city: Ac
       )}
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-medium leading-snug">{what}</p>
-        <p className="mt-0.5 text-[13px] text-[var(--ryh-muted)]">{when}</p>
+        <p className="mt-0.5 text-[13px] text-(--ryh-muted)">{when}</p>
       </div>
       <p className="shrink-0 text-right text-[15px] font-semibold tabular-nums md:text-base">{value}</p>
     </li>
@@ -187,23 +187,23 @@ const RaiseYourHandsAccounts = () => {
         <section aria-label={a.summaryLabel} className="pt-10 md:pt-14">
           <ul className="grid gap-3 md:grid-cols-[1fr_1.25fr_1fr] md:gap-4">
             {hasNumber(accounts.angariadoGBP) && (
-              <li className="rounded-[20px] border border-[var(--ryh-line)] bg-[var(--ryh-paper)] p-5 md:p-6">
+              <li className="rounded-[20px] border border-(--ryh-line) bg-(--ryh-paper) p-5 md:p-6">
                 <b className="ryh-serif block text-[44px] font-normal leading-none tracking-[-0.02em] tabular-nums md:text-[56px]">
                   {formatMoney(accounts.angariadoGBP, "GBP", lang)}
                 </b>
-                <span className="mt-3 block text-[14px] leading-[1.5] text-[var(--ryh-muted)] md:text-[15px]">{a.raised}</span>
+                <span className="mt-3 block text-[14px] leading-normal text-(--ryh-muted) md:text-[15px]">{a.raised}</span>
               </li>
             )}
-            <li className="rounded-[20px] border border-[var(--ryh-line)] bg-[var(--ryh-paper)] p-5 md:p-6">
-              <b className="ryh-serif block text-[44px] font-normal leading-none tracking-[-0.02em] text-[var(--ryh-y)] tabular-nums md:text-[56px]">{money(sum.delivered)}</b>
-              <span className="mt-3 block text-[14px] leading-[1.5] text-[var(--ryh-muted)] md:text-[15px]">
+            <li className="rounded-[20px] border border-(--ryh-line) bg-(--ryh-paper) p-5 md:p-6">
+              <b className="ryh-serif block text-[44px] font-normal leading-none tracking-[-0.02em] text-(--ryh-y) tabular-nums md:text-[56px]">{money(sum.delivered)}</b>
+              <span className="mt-3 block text-[14px] leading-normal text-(--ryh-muted) md:text-[15px]">
                 {a.delivered.split(/(\{\{compras\}\}|\{\{apoio\}\})/).map((part, i) =>
                   part === "{{compras}}" ? (
-                    <strong key={i} className="font-semibold text-[var(--ryh-fg)]">
+                    <strong key={i} className="font-semibold text-(--ryh-fg)">
                       {money(sum.purchases)}
                     </strong>
                   ) : part === "{{apoio}}" ? (
-                    <strong key={i} className="font-semibold text-[var(--ryh-fg)]">
+                    <strong key={i} className="font-semibold text-(--ryh-fg)">
                       {formatMoney(sum.directSupport, "EUR", lang, { cents: true })}
                     </strong>
                   ) : (
@@ -212,22 +212,22 @@ const RaiseYourHandsAccounts = () => {
                 )}
               </span>
             </li>
-            <li className="rounded-[20px] border border-[var(--ryh-line)] bg-[var(--ryh-paper)] p-5 md:p-6">
+            <li className="rounded-[20px] border border-(--ryh-line) bg-(--ryh-paper) p-5 md:p-6">
               <p className="flex items-baseline gap-2">
                 <b className="ryh-serif text-[44px] font-normal leading-none tracking-[-0.02em] tabular-nums md:text-[56px]">{sum.families}</b>
-                <span className="ryh-serif text-[20px] text-[var(--ryh-muted)]">{a.families}</span>
+                <span className="ryh-serif text-[20px] text-(--ryh-muted)">{a.families}</span>
               </p>
               {goal !== null && (
                 <div className="mt-4">
                   <div
                     role="img"
                     aria-label={a.goalAria.replace("{{n}}", String(sum.families)).replace("{{goal}}", String(goal))}
-                    className="relative h-1.5 rounded-full bg-[var(--ryh-y)]"
+                    className="relative h-1.5 rounded-full bg-(--ryh-y)"
                   >
                     {/* Tick at the goal (7 of 13) */}
-                    <i aria-hidden className="absolute -top-1 h-3.5 w-0.5 rounded bg-[var(--ryh-fg)]" style={{ left: `${Math.min(100, (goal / sum.families) * 100)}%` }} />
+                    <i aria-hidden className="absolute -top-1 h-3.5 w-0.5 rounded bg-(--ryh-fg)" style={{ left: `${Math.min(100, (goal / sum.families) * 100)}%` }} />
                   </div>
-                  <p aria-hidden className="mt-2 flex justify-between text-[12px] text-[var(--ryh-muted)]">
+                  <p aria-hidden className="mt-2 flex justify-between text-[12px] text-(--ryh-muted)">
                     <span>{a.goal.replace("{{n}}", String(goal))}</span>
                     <span>{a.goalNote.replace("{{n}}", String(sum.families))}</span>
                   </p>
@@ -235,10 +235,10 @@ const RaiseYourHandsAccounts = () => {
               )}
             </li>
           </ul>
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[var(--ryh-muted)] md:text-sm">
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-(--ryh-muted) md:text-sm">
             {[a.towns.replace("{{n}}", String(CITIES.length)), a.purchasesN.replace("{{n}}", String(sum.purchaseCount)), a.receiptsN.replace("{{n}}", String(receiptsCount)), period].map((x) => (
               <li key={x} className="flex items-center gap-2">
-                <i aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--ryh-y)]" />
+                <i aria-hidden className="h-1.5 w-1.5 rounded-full bg-(--ryh-y)" />
                 {x}
               </li>
             ))}
@@ -246,11 +246,11 @@ const RaiseYourHandsAccounts = () => {
         </section>
 
         {/* 3 · Transparency seal */}
-        <div className="mt-7 flex gap-4 rounded-[20px] border border-[var(--ryh-line)] bg-[var(--ryh-band)] px-5 py-[18px]">
-          <ShieldCheck className="mt-0.5 h-7 w-7 shrink-0 text-[var(--ryh-y)]" strokeWidth={1.8} aria-hidden />
+        <div className="mt-7 flex gap-4 rounded-[20px] border border-(--ryh-line) bg-(--ryh-band) px-5 py-[18px]">
+          <ShieldCheck className="mt-0.5 h-7 w-7 shrink-0 text-(--ryh-y)" strokeWidth={1.8} aria-hidden />
           <div>
             <b className="ryh-serif block text-[19px] font-medium leading-[1.3]">{a.sealTitle}</b>
-            <p className="mt-1 text-[15px] text-[var(--ryh-muted)]">{a.sealText}</p>
+            <p className="mt-1 text-[15px] text-(--ryh-muted)">{a.sealText}</p>
           </div>
         </div>
 
@@ -269,42 +269,42 @@ const RaiseYourHandsAccounts = () => {
                 {CITIES.map((c) => {
                   const subtotal = cityTotal(c);
                   return (
-                    <li key={c.id} className="border-t border-[var(--ryh-line)]">
+                    <li key={c.id} className="border-t border-(--ryh-line)">
                       <a
                         href={`#cidade-${c.id}`}
                         onMouseEnter={() => setActive(c.id)}
                         onMouseLeave={() => setActive(null)}
                         onFocus={() => setActive(c.id)}
                         onBlur={() => setActive(null)}
-                        className={cn(ryh.focus, "grid grid-cols-[28px_1fr_auto] items-center gap-x-3 gap-y-2.5 py-4 transition-colors hover:bg-[var(--ryh-soft)]/40")}
+                        className={cn(ryh.focus, "grid grid-cols-[28px_1fr_auto] items-center gap-x-3 gap-y-2.5 py-4 transition-colors hover:bg-(--ryh-soft)/40")}
                       >
                         <span
                           aria-hidden
                           className={cn(
-                            "grid h-6 w-6 place-items-center rounded-full bg-[var(--ryh-y)] font-['Montserrat',sans-serif] text-[12px] font-extrabold text-[var(--ryh-bg)]",
-                            active === c.id && "ring-2 ring-[var(--ryh-fg)] ring-offset-2 ring-offset-[var(--ryh-bg)]",
+                            "grid h-6 w-6 place-items-center rounded-full bg-(--ryh-y) font-['Montserrat',sans-serif] text-[12px] font-extrabold text-(--ryh-bg)",
+                            active === c.id && "ring-2 ring-(--ryh-fg) ring-offset-2 ring-offset-(--ryh-bg)",
                           )}
                         >
                           {c.familias}
                         </span>
                         <span className="min-w-0">
                           <span className="block text-[15px] font-medium leading-snug">{c.cidade}</span>
-                          <span className="block text-[13px] text-[var(--ryh-muted)]">
+                          <span className="block text-[13px] text-(--ryh-muted)">
                             {a.cityMeta.replace("{{date}}", shortDate(firstDate(c), lang)).replace("{{n}}", receiptsOf(c.itens.length))}
                             <span className="sr-only"> · {families(c.familias)}</span>
                           </span>
                         </span>
                         <span className="text-right text-[15px] font-semibold tabular-nums">{money(subtotal)}</span>
-                        <span aria-hidden className="col-start-2 col-end-4 h-1 rounded-full bg-[var(--ryh-soft)]">
-                          <i className="block h-full rounded-full bg-[var(--ryh-y)]" style={{ width: `${(subtotal / maxSubtotal) * 100}%` }} />
+                        <span aria-hidden className="col-start-2 col-end-4 h-1 rounded-full bg-(--ryh-soft)">
+                          <i className="block h-full rounded-full bg-(--ryh-y)" style={{ width: `${(subtotal / maxSubtotal) * 100}%` }} />
                         </span>
                       </a>
                     </li>
                   );
                 })}
               </ol>
-              <p className="flex justify-between border-t border-[var(--ryh-line)] pt-4 text-[15px]">
-                <span className="text-[var(--ryh-muted)]">{a.total}</span>
+              <p className="flex justify-between border-t border-(--ryh-line) pt-4 text-[15px]">
+                <span className="text-(--ryh-muted)">{a.total}</span>
                 <span className="font-semibold tabular-nums">{money(sum.delivered)}</span>
               </p>
             </div>
@@ -320,25 +320,25 @@ const RaiseYourHandsAccounts = () => {
           <h2 id="ryh-taloes" className={cn(ryh.h2, "mb-4")}>
             {a.receiptsTitle}
           </h2>
-          <p className="max-w-[44em] text-[15px] leading-[1.6] text-[var(--ryh-muted)]">
-            <strong className="font-semibold text-[var(--ryh-fg)]">{a.privacyLabel}</strong> {a.privacy}
+          <p className="max-w-[44em] text-[15px] leading-[1.6] text-(--ryh-muted)">
+            <strong className="font-semibold text-(--ryh-fg)">{a.privacyLabel}</strong> {a.privacy}
           </p>
 
-          <ol className="relative mt-8 max-w-[860px] pl-[26px] before:absolute before:bottom-2.5 before:left-[7px] before:top-2.5 before:w-0.5 before:bg-[var(--ryh-line)] md:pl-[34px]">
+          <ol className="relative mt-8 max-w-[860px] pl-[26px] before:absolute before:bottom-2.5 before:left-[7px] before:top-2.5 before:w-0.5 before:bg-(--ryh-line) md:pl-[34px]">
             {CITIES.map((c) => {
               const entry = entries.get(dayOfCity.get(c.id) ?? "");
               return (
                 <li key={c.id} id={`cidade-${c.id}`} className="relative mb-4">
-                  <i aria-hidden className="absolute -left-[26px] top-[22px] h-4 w-4 rounded-full bg-[var(--ryh-y)] shadow-[0_0_0_4px_var(--ryh-bg)] md:-left-[34px]" />
-                  <article className="rounded-[20px] border border-[var(--ryh-line)] bg-[var(--ryh-paper)] px-[18px] pb-1.5 pt-[18px] md:px-[26px] md:pb-2 md:pt-[22px]">
+                  <i aria-hidden className="absolute left-[-26px] top-[22px] h-4 w-4 rounded-full bg-(--ryh-y) shadow-[0_0_0_4px_var(--ryh-bg)] md:left-[-34px]" />
+                  <article className="rounded-[20px] border border-(--ryh-line) bg-(--ryh-paper) px-[18px] pb-1.5 pt-[18px] md:px-[26px] md:pb-2 md:pt-[22px]">
                     <header className="mb-2 flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-[13px] text-[var(--ryh-muted)]">
+                        <p className="text-[13px] text-(--ryh-muted)">
                           {shortDate(firstDate(c), lang)}
                           {entry && (
                             <>
                               {" · "}
-                              <Link to={`${ryhPaths.diary}#${entry.id}`} className={cn(ryh.focus, "underline decoration-[var(--ryh-line)] underline-offset-2 hover:text-[var(--ryh-fg)]")}>
+                              <Link to={`${ryhPaths.diary}#${entry.id}`} className={cn(ryh.focus, "underline decoration-(--ryh-line) underline-offset-2 hover:text-(--ryh-fg)")}>
                                 {a.diaryLink.replace("{{day}}", entry.label)}
                               </Link>
                             </>
@@ -346,7 +346,7 @@ const RaiseYourHandsAccounts = () => {
                         </p>
                         <h3 className="ryh-serif mt-0.5 text-[22px] font-medium leading-[1.2]">{c.cidade}</h3>
                       </div>
-                      <span className="shrink-0 rounded-full border border-[var(--ryh-line)] px-2.5 py-1 text-[12px] font-medium">{families(c.familias)}</span>
+                      <span className="shrink-0 rounded-full border border-(--ryh-line) px-2.5 py-1 text-[12px] font-medium">{families(c.familias)}</span>
                     </header>
                     <ul>
                       {c.itens.map((item, i) => (
@@ -354,8 +354,8 @@ const RaiseYourHandsAccounts = () => {
                       ))}
                     </ul>
                     {c.itens.length > 1 && (
-                      <footer className="flex justify-between border-t border-[var(--ryh-line)] py-3">
-                        <span className="text-sm text-[var(--ryh-muted)]">{a.subtotal}</span>
+                      <footer className="flex justify-between border-t border-(--ryh-line) py-3">
+                        <span className="text-sm text-(--ryh-muted)">{a.subtotal}</span>
                         <span className="text-[15px] font-semibold tabular-nums">{money(cityTotal(c))}</span>
                       </footer>
                     )}
@@ -366,7 +366,7 @@ const RaiseYourHandsAccounts = () => {
           </ol>
 
           {/* Total box (inverted) */}
-          <div className="mt-6 flex max-w-[860px] flex-wrap items-center justify-between gap-3 rounded-[20px] bg-[var(--ryh-fg)] px-5 py-5 text-[var(--ryh-bg)] md:ml-[34px] md:px-7">
+          <div className="mt-6 flex max-w-[860px] flex-wrap items-center justify-between gap-3 rounded-[20px] bg-(--ryh-fg) px-5 py-5 text-(--ryh-bg) md:ml-[34px] md:px-7">
             <div>
               <p className="text-base font-semibold">{a.totalDelivered}</p>
               <p className="mt-0.5 text-[13px] opacity-75">
@@ -377,7 +377,7 @@ const RaiseYourHandsAccounts = () => {
           </div>
 
           {/* 7 · Page footer */}
-          <p className="mt-10 text-sm text-[var(--ryh-muted)]">
+          <p className="mt-10 text-sm text-(--ryh-muted)">
             {a.footerNote}{" "}
             <Link to={ryhPaths.diary} className={cn(ryh.link, ryh.focus, "text-sm")}>
               {a.readDiary}

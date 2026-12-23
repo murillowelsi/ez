@@ -1,0 +1,137 @@
+/*
+ * Coach portal theme that matches the Liquid Glass components: capsule controls,
+ * large radii, hairline highlights and colour behind the glass.
+ * Scoped to body.ez-glass (set by AdminLayout), so dialogs and menus in portals get it too.
+ * Panels stay plain (no refraction), as the library's layout guide asks.
+ */
+body.ez-glass {
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+  --ez-edge: rgb(0 0 0 / 0.08);
+  --ez-shine: rgb(255 255 255 / 0.9);
+  font-family: var(--font-sans);
+}
+.dark body.ez-glass,
+body.dark.ez-glass {
+  --ez-edge: rgb(255 255 255 / 0.1);
+  --ez-shine: rgb(255 255 255 / 0.07);
+}
+body.ez-glass :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* Colour for the glass to sit on */
+body.ez-glass .ez-shell {
+  background:
+    radial-gradient(60rem 40rem at 85% -5%, hsl(var(--primary) / 0.16), transparent 70%),
+    radial-gradient(50rem 40rem at 0% 45%, hsl(var(--sport-swim) / 0.1), transparent 70%),
+    radial-gradient(55rem 40rem at 75% 100%, hsl(var(--sport-strength) / 0.1), transparent 70%),
+    hsl(var(--background));
+  background-attachment: fixed;
+}
+
+/* Panels and list rows */
+body.ez-glass :is(.bg-card, [class*="bg-card/"]):not([data-glass-host], [data-glass-popup]) {
+  background-color: hsl(var(--card) / 0.66);
+  border-color: var(--ez-edge);
+  box-shadow: inset 0 1px 0 var(--ez-shine), 0 10px 30px -18px rgb(0 0 0 / 0.45);
+}
+
+/* Floating sidebar */
+body.ez-glass .ez-sidebar {
+  left: 12px;
+  top: 81px;
+  height: calc(100vh - 93px);
+  border: 1px solid var(--ez-edge);
+  border-radius: 28px;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+
+/* Plain (non-library) controls take the same capsule shape */
+body.ez-glass :is(button, a).rounded-md,
+body.ez-glass .ez-sidebar :is(a button, button) {
+  border-radius: 9999px;
+}
+body.ez-glass :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), button[role="combobox"]):not([data-glass-host] *).border {
+  border-radius: 9999px;
+  border-color: var(--ez-edge);
+  background-color: hsl(var(--card) / 0.6);
+}
+body.ez-glass textarea.border {
+  border-radius: 22px;
+  border-color: var(--ez-edge);
+  background-color: hsl(var(--card) / 0.6);
+  padding: 0.75rem 1rem;
+}
+body.ez-glass [role="tablist"].bg-muted {
+  height: auto;
+  padding: 4px;
+  border-radius: 9999px;
+}
+body.ez-glass [role="tablist"].bg-muted [role="tab"] {
+  border-radius: 9999px;
+  padding-block: 0.5rem;
+}
+
+/* Menus, popovers, sheets and dialogs built without the library */
+body.ez-glass :is([data-radix-popper-content-wrapper] > *, [role="dialog"].bg-background, [vaul-drawer]):not([data-glass-popup]) {
+  background-color: hsl(var(--popover) / 0.82);
+  border-color: var(--ez-edge);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  backdrop-filter: blur(28px) saturate(1.7);
+}
+
+/* Room for the floating sidebar, so full-width pages don't run under it */
+@media (min-width: 768px) {
+  body.ez-glass main.md\:ml-64 { margin-left: 17.5rem; }
+  body.ez-glass main.md\:ml-20 { margin-left: 6.5rem; }
+}
+
+/* Let the background colour through solid page blocks; sticky bars blur instead */
+body.ez-glass main .bg-background:not(.sticky, .fixed, button, a, input, span) {
+  background-color: transparent;
+}
+body.ez-glass main :is(.sticky, .fixed):is(.bg-background, [class*="bg-background/"]) {
+  background-color: hsl(var(--background) / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* Month grid: soft separate tiles instead of a ruled table */
+body.ez-glass .ez-month .grid-cols-7 { gap: 4px; margin-bottom: 4px; }
+body.ez-glass .ez-month .border { border-radius: 14px; border-color: var(--ez-edge); }
+
+/*
+ * Desktop: the content is one panel with the sidebar's top, bottom and corners.
+ * The page itself never scrolls; a panel scrolls inside when its content is longer.
+ */
+@media (min-width: 768px) {
+  body.ez-glass .ez-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.ez-glass .ez-shell main {
+    min-height: 0;
+    margin-top: 8px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 0;
+    border: 1px solid var(--ez-edge);
+    border-radius: 28px;
+    background-color: hsl(var(--card) / 0.35);
+    box-shadow: inset 0 1px 0 var(--ez-shine);
+  }
+  body.ez-glass .ez-shell > .flex {
+    height: 100%;
+    min-height: 0;
+  }
+}
+body.ez-glass .ez-month .grid-cols-7 > div.border { border-radius: 12px; }

@@ -67,12 +67,12 @@ const AdminLogin = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Hero / Brand section */}
-      <div className="relative flex flex-col items-center justify-end bg-gradient-to-b from-primary/10 via-primary/5 to-background pt-16 pb-10 px-6 overflow-hidden">
+      <div className="relative flex flex-col items-center justify-end bg-linear-to-b from-primary/10 via-primary/5 to-background pt-16 pb-10 px-6 overflow-hidden">
         {/* Decorative circle behind logo */}
         <div className="absolute top-6 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-primary/8 blur-2xl pointer-events-none" />
 
         {/* Logo */}
-        <div className="relative mb-4 w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 border border-primary/30 flex items-center justify-center shadow-lg">
+        <div className="relative mb-4 w-20 h-20 rounded-2xl bg-linear-to-br from-primary/20 to-primary/10 border border-primary/30 flex items-center justify-center shadow-lg">
           <span className="font-display font-black text-4xl tracking-tighter text-primary leading-none">
             EZ
           </span>

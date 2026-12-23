@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/BackButton";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import AddEventSheet from "@/components/athlete/AddEventSheet";
 import EventChecklistPanel from "@/components/athlete/EventChecklistPanel";
@@ -10,7 +12,6 @@ import { getAthleteEventById } from "@/services/athleteEventsService";
 import type { AthleteEvent } from "@/types/athleteEvent";
 import { differenceInCalendarDays } from "date-fns";
 import {
-  ArrowLeft,
   Calendar,
   Flag,
   Pencil,
@@ -96,23 +97,18 @@ const EventDetail = () => {
     <AthletePortalLayout title={event.title} hideBottomNav>
       <div className="flex-1 overflow-auto pb-6">
         <div className="relative flex items-center px-4 py-3">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+          <BackButton onClick={() => navigate(-1)} />
           <h1 className="absolute left-1/2 -translate-x-1/2 text-lg font-bold truncate max-w-[60%] text-center">
             {event.title}
           </h1>
-          <button
+          <Button type="button" variant="ghost" size="icon"
             onClick={() => setEditOpen(true)}
-            className="ml-auto p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            className="ml-auto h-11 w-11 rounded-full"
             aria-label={t.athlete.events.editAriaLabel}
             title={t.common.edit}
           >
             <Pencil className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         <div className="p-4 space-y-4">
@@ -123,7 +119,7 @@ const EventDetail = () => {
                   <Icon className="h-6 w-6" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-xl font-bold text-balance break-words">
+                  <h2 className="text-xl font-bold text-balance wrap-break-word">
                     {event.title}
                   </h2>
                   <div className="flex flex-wrap gap-2 mt-2">

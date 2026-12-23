@@ -1,3 +1,5 @@
+import { GlassSurface } from "@/components/glass/GlassSurface";
+import { Button } from "@/components/ui/button";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { LeaveTestimonialBanner } from "@/components/athlete/LeaveTestimonialBanner";
 import { PushInvite } from "@/components/push/PushInvite";
@@ -104,7 +106,7 @@ const AthleteHome = () => {
           <button
             onClick={() => setIsMenuOpen(true)}
             aria-label={th.openMenu}
-            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <CachedAvatar
               src={photoURL}
@@ -139,10 +141,8 @@ const AthleteHome = () => {
         {nextAfterToday && (
           <section aria-labelledby="home-next-title">
             <h2 id="home-next-title" className="mb-2 px-1 text-base font-bold">{th.nextTitle}</h2>
-            <Link
-              to={`/athlete/workout/${nextAfterToday.id}`}
-              className="flex items-center gap-3 rounded-[18px] border bg-card p-3 transition-colors hover:bg-accent/40"
-            >
+            <GlassSurface className="rounded-[18px] border bg-card">
+            <Link to={`/athlete/workout/${nextAfterToday.id}`} className="flex items-center gap-3 p-3">
               <span
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
                 style={{
@@ -160,6 +160,7 @@ const AthleteHome = () => {
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
+            </GlassSurface>
           </section>
         )}
 
@@ -168,13 +169,13 @@ const AthleteHome = () => {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base">{t.athlete.events.title}</CardTitle>
-              <button
+              <Button type="button" variant="ghost" size="icon"
                 onClick={() => setEventSheetOpen(true)}
-                className="-my-2 -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-primary hover:bg-muted transition"
+                className="h-10 w-10 rounded-full"
                 aria-label={t.athlete.events.addAriaLabel}
               >
                 <Plus className="h-5 w-5" />
-              </button>
+              </Button>
             </div>
           </CardHeader>
           <CardContent className="space-y-2">

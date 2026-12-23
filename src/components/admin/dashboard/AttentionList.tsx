@@ -135,7 +135,7 @@ function AttentionCard({ item, onAssign }: { item: AttentionItem; onAssign: () =
             }}
             placeholder={tv.replyPlaceholder.replace("{{name}}", athlete.displayName.split(" ")[0])}
             aria-label={tv.replyPlaceholder.replace("{{name}}", athlete.displayName)}
-            className="h-10 min-w-0 flex-1 rounded-full border border-input bg-card px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 min-w-0 flex-1 rounded-full border border-input bg-card px-4 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
             type="submit"

@@ -3,7 +3,7 @@
  *
  * Opened when the user taps the app icon on their home screen.
  * Redirects immediately based on auth state:
- *   - Admin/Editor  → /admin/posts
+ *   - Admin        → /admin
  *   - Athlete       → /athlete
  *   - Not logged in → /login
  *
@@ -15,7 +15,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { AppShellSkeleton } from "@/components/feedback/AppShellSkeleton";
 
 export default function AppEntry() {
-  const { user, loading, isAdmin, isEditor, isAthlete } = useAuth();
+  const { user, loading, isAdmin, isAthlete } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -23,14 +23,14 @@ export default function AppEntry() {
 
     if (!user) {
       navigate("/login", { replace: true });
-    } else if (isAdmin || isEditor) {
+    } else if (isAdmin) {
       navigate("/admin", { replace: true });
     } else if (isAthlete) {
       navigate("/athlete", { replace: true });
     } else {
       navigate("/login", { replace: true });
     }
-  }, [user, loading, isAdmin, isEditor, isAthlete, navigate]);
+  }, [user, loading, isAdmin, isAthlete, navigate]);
 
   return <AppShellSkeleton />;
 }

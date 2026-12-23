@@ -1,11 +1,11 @@
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  GlassDropdownMenu,
+  GlassDropdownMenuContent,
+  GlassDropdownMenuItem,
+  GlassDropdownMenuSeparator,
+  GlassDropdownMenuTrigger,
+} from "@/components/liquid-glass/glass-dropdown-menu";
+import { GlassRow } from "@/components/glass/GlassRow";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -45,37 +45,34 @@ export function ActionMenu({ title, items, children, align = "end" }: ActionMenu
   const destructive = visible.filter((i) => i.destructive);
 
   if (!isMobile) {
+    // The kit's trigger is its own glass button: it takes the icon and name of the one passed in
+    const own = children.props as { children?: React.ReactNode; "aria-label"?: string };
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-          {children}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align={align} className="w-56" onClick={(e) => e.stopPropagation()}>
-          {title && (
-            <>
-              <DropdownMenuLabel className="truncate text-xs font-medium text-muted-foreground">{title}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-            </>
-          )}
+      <GlassDropdownMenu>
+        <GlassDropdownMenuTrigger
+          data-glass-fill=""
+          className="!h-9 w-9 !px-0 dark:!bg-[#343436]"
+          aria-label={own["aria-label"]}
+          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+        >
+          {own.children}
+        </GlassDropdownMenuTrigger>
+        <GlassDropdownMenuContent align={align} className="min-w-56" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
           {regular.map((item) => (
-            <DropdownMenuItem key={item.label} onClick={item.onClick} disabled={item.loading}>
-              {item.loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <item.icon className="h-4 w-4 mr-2" />}
+            <GlassDropdownMenuItem key={item.label} onSelect={item.onClick} disabled={item.loading}>
+              {item.loading ? <Loader2 className="animate-spin" /> : <item.icon />}
               {item.label}
-            </DropdownMenuItem>
+            </GlassDropdownMenuItem>
           ))}
-          {regular.length > 0 && destructive.length > 0 && <DropdownMenuSeparator />}
+          {regular.length > 0 && destructive.length > 0 && <GlassDropdownMenuSeparator />}
           {destructive.map((item) => (
-            <DropdownMenuItem
-              key={item.label}
-              onClick={item.onClick}
-              className="text-destructive focus:text-destructive"
-            >
-              <item.icon className="h-4 w-4 mr-2" />
+            <GlassDropdownMenuItem key={item.label} onSelect={item.onClick} data-destructive="">
+              <item.icon />
               {item.label}
-            </DropdownMenuItem>
+            </GlassDropdownMenuItem>
           ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </GlassDropdownMenuContent>
+      </GlassDropdownMenu>
     );
   }
 
@@ -101,13 +98,10 @@ export function ActionMenu({ title, items, children, align = "end" }: ActionMenu
           )}
           <div className={cn("px-4 pb-6 space-y-2", !title && "pt-4")}>
             {[...regular, ...destructive].map((item) => (
-              <button
+              <GlassRow
                 key={item.label}
                 disabled={item.loading}
-                className={cn(
-                  "flex items-center gap-3 w-full p-4 rounded-xl border bg-card hover:bg-muted transition-colors text-left text-sm font-medium",
-                  item.destructive && "text-destructive"
-                )}
+                className={cn(item.destructive && "!text-destructive dark:!text-red-400")}
                 onClick={() => {
                   setOpen(false);
                   item.onClick();
@@ -118,7 +112,7 @@ export function ActionMenu({ title, items, children, align = "end" }: ActionMenu
                   <span className="block">{item.label}</span>
                   {item.hint && <span className="block text-xs font-normal text-muted-foreground">{item.hint}</span>}
                 </span>
-              </button>
+              </GlassRow>
             ))}
           </div>
         </DrawerContent>

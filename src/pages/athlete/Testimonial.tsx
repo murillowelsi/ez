@@ -1,5 +1,6 @@
+import { BackButton } from "@/components/BackButton";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,7 +13,7 @@ import {
   updateAthleteTestimonial,
 } from "@/services/testimonialsService";
 import type { Testimonial } from "@/types/testimonial";
-import { ArrowLeft, Loader2, Star } from "lucide-react";
+import { Loader2, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FormSkeleton } from "@/components/feedback/skeletons";
@@ -88,13 +89,7 @@ const AthleteTestimonial = () => {
       ) : (
         <div className="flex-1 overflow-auto pb-6">
           <div className="relative flex items-center px-4 py-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-              aria-label={t.common.back}
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
+            <BackButton onClick={() => navigate(-1)} />
             <h1 className="absolute left-1/2 -translate-x-1/2 text-lg font-bold truncate max-w-[70%] text-center">
               {heading}
             </h1>
@@ -110,21 +105,15 @@ const AthleteTestimonial = () => {
                   ([key, label]) => {
                     const selected = form.role === label;
                     return (
-                      <button
+                      <Button
                         key={key}
                         type="button"
-                        onClick={() =>
-                          setForm((f) => ({ ...f, role: label }))
-                        }
-                        className={cn(
-                          "px-3 py-2 rounded-md border text-sm font-medium transition",
-                          selected
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-background text-foreground border-input hover:bg-accent",
-                        )}
+                        variant={selected ? "default" : "outline"}
+                        aria-pressed={selected}
+                        onClick={() => setForm((f) => ({ ...f, role: label }))}
                       >
                         {label}
-                      </button>
+                      </Button>
                     );
                   },
                 )}

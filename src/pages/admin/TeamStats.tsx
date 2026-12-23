@@ -1,9 +1,13 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import AdminLayout from "@/components/AdminLayout";
-import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { BackButton } from "@/components/BackButton";
+import { CachedAvatar } from "@/components/ui/cached-avatar";
+import { SOFT_BUTTON } from "@/components/admin/dashboard/styles";
+import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getTeamById } from "@/services/teamsService";
@@ -15,7 +19,7 @@ import type { Workout } from "@/types/workout";
 import { resolveScheduledDate } from "@/utils/scheduledDay";
 import type { WorkoutAssignment, WorkoutAssignmentDocument } from "@/types/workoutAssignment";
 import { format, startOfDay } from "date-fns";
-import { ChevronLeft, CheckCircle2, XCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -26,6 +30,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
 import { TableSkeleton } from "@/components/feedback/skeletons";
+
+const STATUS_PILL = {
+  done: "bg-success-ink/15 text-success-ink",
+  skipped: "bg-destructive/15 text-destructive-ink",
+  late: "bg-warning-ink/15 text-warning-ink",
+  planned: "bg-foreground/10 text-muted-foreground",
+};
 
 // Format seconds as mm:ss
 function formatTime(totalSeconds: number): string {
@@ -88,6 +99,8 @@ export default function AdminTeamStats() {
             assignedBy: data.assignedBy,
             completedAt: data.completedAt?.toDate() || null,
             completionPercentage: data.completionPercentage,
+            skipped: data.skipped,
+            selfLogged: data.selfLogged,
             totalTime: data.totalTime,
             progressData: data.progressData,
             createdAt: data.createdAt?.toDate() || new Date(),
@@ -112,7 +125,10 @@ export default function AdminTeamStats() {
         });
         const sortedDays = [...daySet].sort((a, b) => b.localeCompare(a));
         setDateDays(sortedDays);
-        if (sortedDays.length > 0) setSelectedDay(sortedDays[0]);
+        // Open on the latest day that has already happened, not on a future one
+        const today = format(new Date(), "yyyy-MM-dd");
+        const initial = sortedDays.find((day) => day <= today) ?? sortedDays[sortedDays.length - 1];
+        if (initial) setSelectedDay(initial);
       } catch {
         if (cancelled) return;
         toast({ title: t.common.error, description: t.admin.teamStats.noAssignments, variant: "destructive" });
@@ -149,42 +165,34 @@ export default function AdminTeamStats() {
 
   if (!team) return null;
 
+  // dateDays runs from the newest to the oldest
+  const dayIndex = dateDays.indexOf(selectedDay);
+  const total = assignmentsForDay.length;
+  const done = assignmentsForDay.filter((a) => a.completedAt).length;
+
   return (
     <AdminLayout>
-      <div className="p-4 md:p-8 space-y-6">
-        <div className="flex items-center gap-2 -mb-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-1 text-muted-foreground px-2"
-            onClick={() => navigate(`/admin/teams/${team.id}`)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            {t.common.back}
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-3">
+      <div className="p-4 md:p-6 space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <BackButton onClick={() => navigate(`/admin/teams/${team.id}`)} />
           {team.photoURL && (
-            <img src={team.photoURL} alt={team.name} className="h-10 w-10 object-cover rounded-full shrink-0" />
+            <img src={team.photoURL} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
           )}
-          <AdminPageHeader
-            title={`${team.name} — Stats`}
-            description={t.admin.teamStats.description}
-          />
-        </div>
-
-        {members.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t.admin.teamStats.noMembers}</p>
-        ) : dateDays.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t.admin.teamStats.noAssignments}</p>
-        ) : (
-          <>
-            {/* Day selector */}
-            <div className="max-w-xs">
-              <label className="text-sm font-medium mb-1 block">{t.admin.teamStats.selectDate}</label>
+          <div className="mr-auto min-w-0">
+            <h1 className="truncate text-xl font-bold md:text-2xl">{team.name}</h1>
+            <p className="truncate text-sm text-muted-foreground">{t.admin.teamStats.description}</p>
+          </div>
+          {members.length > 0 && dayIndex >= 0 && (
+            <div className="flex w-full items-center gap-2 md:w-auto">
+              <GlassButton
+                className="!h-11 w-11 !px-0"
+                aria-label={t.admin.calendar.previous}
+                disabled={dayIndex === dateDays.length - 1}
+                onClick={() => setSelectedDay(dateDays[dayIndex + 1])}
+                icon={<ChevronLeft />}
+              />
               <Select value={selectedDay} onValueChange={setSelectedDay}>
-                <SelectTrigger>
+                <SelectTrigger className={cn(SOFT_BUTTON, "min-w-0 flex-1 px-4 md:w-60 md:flex-none")} aria-label={t.admin.teamStats.selectDate}>
                   <SelectValue placeholder={t.admin.teamStats.chooseDate} />
                 </SelectTrigger>
                 <SelectContent>
@@ -195,100 +203,92 @@ export default function AdminTeamStats() {
                   ))}
                 </SelectContent>
               </Select>
+              <GlassButton
+                className="!h-11 w-11 !px-0"
+                aria-label={t.admin.calendar.next}
+                disabled={dayIndex === 0}
+                onClick={() => setSelectedDay(dateDays[dayIndex - 1])}
+                icon={<ChevronRight />}
+              />
+            </div>
+          )}
+        </div>
+
+        {members.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t.admin.teamStats.noMembers}</p>
+        ) : dateDays.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t.admin.teamStats.noAssignments}</p>
+        ) : (
+          <>
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
+              <p className="text-sm font-medium tabular-nums">
+                {t.admin.teamStats.summary.replace("{{done}}", String(done)).replace("{{total}}", String(total))}
+              </p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-foreground/10">
+                <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+              </div>
             </div>
 
-            {/* Stats table */}
-            {selectedDay && (
-              <div className="overflow-x-auto rounded-lg border">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/50">
-                      <th className="text-left px-4 py-3 font-semibold">{t.admin.teamStats.columns.athlete}</th>
-                      <th className="text-left px-4 py-3 font-semibold">{t.admin.teamStats.columns.workout}</th>
-                      <th className="text-left px-4 py-3 font-semibold">{t.admin.teamStats.columns.status}</th>
-                      <th className="text-left px-4 py-3 font-semibold">{t.admin.teamStats.columns.detail}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {members.map((member) => {
-                      const memberAssignments = memberDayMap.get(member.id) ?? [];
+            <ul className="divide-y divide-foreground/10 overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/[0.04]">
+              {members.map((member) => {
+                const rows = memberDayMap.get(member.id) ?? [];
+                return (
+                  <li key={member.id} className="flex items-start gap-3 p-3 md:px-4">
+                    <CachedAvatar
+                      src={member.photoURL}
+                      alt=""
+                      fallback={member.displayName.charAt(0).toUpperCase()}
+                      className="h-10 w-10"
+                    />
+                    <div className="min-w-0 flex-1">
+                      {rows.length === 0 ? (
+                        <div className="flex min-h-10 flex-wrap items-center justify-between gap-2">
+                          <p className="truncate font-medium">{member.displayName}</p>
+                          <span className="text-sm text-muted-foreground">{t.admin.teamStats.notAssigned}</span>
+                        </div>
+                      ) : (
+                        rows.map((assignment) => {
+                          const workout = workoutMap.get(assignment.workoutId);
+                          const status = assignment.completedAt
+                            ? "done"
+                            : assignment.skipped
+                              ? "skipped"
+                              : !assignment.selfLogged && assignment.scheduledDate < startOfDay(new Date())
+                                ? "late"
+                                : "planned";
+                          const label = status === "done" ? t.admin.teamStats.completed : t.admin.calendar.legend[status];
 
-                      if (memberAssignments.length === 0) {
-                        // Member has no assignment on this day
-                        return (
-                          <tr key={member.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
-                            <td className="px-4 py-3">
-                              <p className="font-medium">{member.displayName}</p>
-                              <p className="text-xs text-muted-foreground">{member.email}</p>
-                            </td>
-                            <td className="px-4 py-3 text-muted-foreground">—</td>
-                            <td className="px-4 py-3">
-                              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                <XCircle className="h-4 w-4" />
-                                {t.admin.teamStats.notAssigned}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-muted-foreground">—</td>
-                          </tr>
-                        );
-                      }
-
-                      return memberAssignments.map((assignment, idx) => {
-                        const workout = workoutMap.get(assignment.workoutId);
-                        const completed = !!assignment.completedAt;
-                        const cardio = isCardioWorkout(workout);
-
-                        let detail = "—";
-                        if (completed) {
-                          if (cardio) {
-                            detail = formatDate(assignment.completedAt!, "dateTime", language);
-                          } else {
-                            const pct = assignment.completionPercentage !== undefined
-                              ? `${Math.round(assignment.completionPercentage)}%`
-                              : "—";
-                            const time = assignment.totalTime !== undefined
-                              ? formatTime(assignment.totalTime)
-                              : "—";
-                            detail = `${pct} · ${time}`;
+                          let detail = "";
+                          if (assignment.completedAt) {
+                            detail = isCardioWorkout(workout)
+                              ? formatDate(assignment.completedAt, "dateTime", language)
+                              : [
+                                  assignment.completionPercentage !== undefined && `${Math.round(assignment.completionPercentage)}%`,
+                                  assignment.totalTime !== undefined && formatTime(assignment.totalTime),
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ");
                           }
-                        }
 
-                        return (
-                          <tr
-                            key={`${member.id}-${assignment.id}`}
-                            className="border-b last:border-0 hover:bg-muted/30 transition-colors"
-                          >
-                            {idx === 0 ? (
-                              <td className="px-4 py-3" rowSpan={memberAssignments.length}>
-                                <p className="font-medium">{member.displayName}</p>
-                                <p className="text-xs text-muted-foreground">{member.email}</p>
-                              </td>
-                            ) : null}
-                            <td className="px-4 py-3 text-muted-foreground">
-                              {workout?.name ?? assignment.workoutId}
-                            </td>
-                            <td className="px-4 py-3">
-                              {completed ? (
-                                <span className="inline-flex items-center gap-1.5 text-green-600">
-                                  <CheckCircle2 className="h-4 w-4" />
-                                  {t.admin.teamStats.completed}
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                  <XCircle className="h-4 w-4" />
-                                  {t.admin.teamStats.notCompleted}
-                                </span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3 text-muted-foreground">{detail}</td>
-                          </tr>
-                        );
-                      });
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                          return (
+                            <div key={assignment.id} className="flex min-h-10 flex-wrap items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="truncate font-medium">{member.displayName}</p>
+                                <p className="truncate text-sm text-muted-foreground">{workout?.name ?? "—"}</p>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                {detail && <span className="text-sm tabular-nums text-muted-foreground">{detail}</span>}
+                                <span className={cn("rounded-full px-3 py-1 text-sm font-medium", STATUS_PILL[status])}>{label}</span>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </>
         )}
       </div>

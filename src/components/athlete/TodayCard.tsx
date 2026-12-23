@@ -1,3 +1,5 @@
+import { GlassSurface } from "@/components/glass/GlassSurface";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight, Moon, Play, Plus } from "lucide-react";
@@ -48,7 +50,8 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
       : undefined;
 
   return (
-    <section
+    <GlassSurface
+      role="region"
       style={style}
       aria-label={tt.label}
       className="relative overflow-hidden rounded-3xl border bg-workout-card p-4 text-card-foreground [--wc-glow:0.14] dark:[--wc-glow:0.30]"
@@ -61,7 +64,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
           <Title>{state.assignment.workout.name}</Title>
           <Meta>{tt.setsProgress.replace("{{done}}", String(state.done)).replace("{{total}}", String(state.total))}</Meta>
           <div
-            className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/10"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={state.total}
@@ -73,18 +76,20 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
             {tt.resume}
           </MainAction>
           <SubActions>
-            <button type="button" onClick={() => onDiscard(state.assignment)} className="min-h-11 px-1 hover:text-foreground">
+            <GlassButton material="clear" onClick={() => onDiscard(state.assignment)} className="!h-10 !px-3 !text-[13px] font-semibold">
               {tt.discard}
-            </button>
+            </GlassButton>
             {state.moreToday > 0 ? (
-              <Link to="/athlete/calendar" className="flex min-h-11 items-center gap-0.5 px-1 font-semibold text-foreground">
-                {(state.moreToday === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.moreToday))}
-                <ChevronRight className="h-4 w-4" aria-hidden />
-              </Link>
+              <GlassButton asChild material="clear" className="!h-10 min-w-0 gap-0.5 !px-3 !text-[13px] font-semibold">
+                <Link to="/athlete/calendar">
+                  {(state.moreToday === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.moreToday))}
+                  <ChevronRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </GlassButton>
             ) : (
-              <Link to={`/athlete/workout/${state.assignment.id}`} className="flex min-h-11 items-center px-1 hover:text-foreground">
-                {tt.view}
-              </Link>
+              <GlassButton asChild material="clear" className="!h-10 !px-3 !text-[13px] font-semibold">
+                <Link to={`/athlete/workout/${state.assignment.id}`}>{tt.view}</Link>
+              </GlassButton>
             )}
           </SubActions>
         </>
@@ -107,17 +112,18 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
             {tt.restNone}
             {state.next && <> {nextLine(state.next)}</>}
           </Meta>
-          <button
-            type="button"
+          <GlassButton
+            material="clear"
+            size="lg"
             onClick={onLogExtra}
-            className="mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border bg-surface-2 text-base font-bold transition-colors hover:bg-accent"
+            className="mt-4 !h-[52px] w-full gap-2 text-base font-bold"
           >
             <Plus className="h-[18px] w-[18px]" aria-hidden />
             {t.athlete.home.logExtra}
-          </button>
+          </GlassButton>
         </>
       )}
-    </section>
+    </GlassSurface>
   );
 }
 
@@ -169,17 +175,19 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
       </MainAction>
       <SubActions>
         {isStrength ? (
-          <Link to={`/athlete/workout/${assignment.id}`} className="flex min-h-11 items-center px-1 hover:text-foreground">
-            {tt.view}
-          </Link>
+          <GlassButton asChild material="clear" className="!h-10 !px-3 !text-[13px] font-semibold">
+            <Link to={`/athlete/workout/${assignment.id}`}>{tt.view}</Link>
+          </GlassButton>
         ) : (
           <span />
         )}
         {state.more > 0 && (
-          <Link to="/athlete/calendar" className="flex min-h-11 items-center gap-0.5 px-1 font-semibold text-foreground">
+          <GlassButton asChild material="clear" className="!h-10 min-w-0 gap-0.5 !px-3 !text-[13px] font-semibold">
+          <Link to="/athlete/calendar">
             {(state.more === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.more))}
             <ChevronRight className="h-4 w-4" aria-hidden />
           </Link>
+          </GlassButton>
         )}
       </SubActions>
     </>
@@ -265,19 +273,15 @@ const Meta = ({ children }: { children: ReactNode }) => <p className="mt-1 text-
 
 function MainAction({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <Link
-      to={to}
-      className={cn(
-        "mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-primary text-base font-bold text-primary-foreground",
-        "transition-transform hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      )}
-    >
-      {icon}
-      {children}
-    </Link>
+    <GlassButton asChild material="tinted" tint={1} size="lg" className="mt-4 !h-[52px] w-full gap-2 bg-primary text-base font-bold text-primary-foreground">
+      <Link to={to}>
+        {icon}
+        {children}
+      </Link>
+    </GlassButton>
   );
 }
 
 const SubActions = ({ children }: { children: ReactNode }) => (
-  <div className="mt-1 flex items-center justify-between text-[13px] text-muted-foreground">{children}</div>
+  <div className="mt-3 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">{children}</div>
 );

@@ -47,7 +47,7 @@ const compressImage = (file: File): Promise<Blob> => {
   });
 };
 
-export const uploadImageToCloudinary = async (file: File, folder = "blog-posts"): Promise<string> => {
+export const uploadImageToCloudinary = async (file: File, folder = "uploads"): Promise<string> => {
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 

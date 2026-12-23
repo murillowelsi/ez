@@ -1,17 +1,18 @@
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
+import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+  GlassDropdownMenu,
+  GlassDropdownMenuContent,
+  GlassDropdownMenuItem,
+  GlassDropdownMenuTrigger,
+} from "@/components/liquid-glass/glass-dropdown-menu";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { GlassTabs } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { useToast } from "@/hooks/use-toast";
 import { createUser, deleteUser, getAllUsers, updateUser } from "@/services/usersService";
@@ -22,7 +23,7 @@ import type { WorkoutType } from "@/types/workout";
 import { actualDurationSec, estimateWorkoutDurationSec } from "@/utils/workoutDuration";
 import AthleteOverviewCard, { type AthleteAggregate } from "@/components/admin/AthleteOverviewCard";
 import { isThisWeek } from "date-fns";
-import { EllipsisVertical, Loader2, Plus, Save, Search, Trash2, Users } from "lucide-react";
+import { EllipsisVertical, Loader2, Pencil, Plus, Save, Search, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminLayout from "../../components/AdminLayout";
 import { AdminEmptyState } from "../../components/admin/AdminEmptyState";
@@ -34,6 +35,36 @@ import { ListSkeleton } from "@/components/feedback/skeletons";
 
 function getInitials(name: string) {
   return name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+}
+
+/** Edit / delete for one person */
+function UserMenu({ label, busy, editLabel, deleteLabel, onEdit, onDelete }: {
+  label: string;
+  busy?: boolean;
+  editLabel: string;
+  deleteLabel: string;
+  onEdit: () => void;
+  onDelete?: () => void;
+}) {
+  return (
+    <GlassDropdownMenu>
+      <GlassDropdownMenuTrigger data-glass-fill="" className="!h-10 !w-10 shrink-0 !px-0 dark:!bg-[#343436]" aria-label={label}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <EllipsisVertical className="h-4 w-4" />}
+      </GlassDropdownMenuTrigger>
+      <GlassDropdownMenuContent>
+        <GlassDropdownMenuItem onSelect={onEdit}>
+          <Pencil className="h-4 w-4" />
+          {editLabel}
+        </GlassDropdownMenuItem>
+        {onDelete && (
+          <GlassDropdownMenuItem destructive onSelect={onDelete}>
+            <Trash2 className="h-4 w-4" />
+            {deleteLabel}
+          </GlassDropdownMenuItem>
+        )}
+      </GlassDropdownMenuContent>
+    </GlassDropdownMenu>
+  );
 }
 
 const AdminUsers = () => {
@@ -48,6 +79,7 @@ const AdminUsers = () => {
   const [editForm, setEditForm] = useState<Pick<UserFormData, "displayName" | "role">>({ displayName: "", role: "athlete" });
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("athletes");
   const [newUserForm, setNewUserForm] = useState<UserFormData>({
     email: "",
     displayName: "",
@@ -162,7 +194,7 @@ const AdminUsers = () => {
 
   const athletes = useMemo(() => users.filter((u) => u.role === "athlete"), [users]);
   const teamMembers = useMemo(
-    () => users.filter((u) => u.role === "admin" || u.role === "editor"),
+    () => users.filter((u) => u.role !== "athlete"),
     [users]
   );
 
@@ -192,40 +224,53 @@ const AdminUsers = () => {
 
   const filteredAggregates = aggregates.filter((a) => matchesQuery(a.athlete));
   const filteredTeam = teamMembers.filter(matchesQuery);
+  const roleOptions = (["admin", "athlete"] as const).map((value) => ({ value, label: t.admin.users.roles[value] }));
+  const menuFor = (u: User) => (
+    <UserMenu
+      label={`${t.admin.userForm.editTitle}: ${u.displayName}`}
+      busy={deleting === u.id}
+      editLabel={t.admin.userForm.editTitle}
+      deleteLabel={t.common.delete}
+      onEdit={() => handleOpenEdit(u)}
+      onDelete={u.id === user?.uid ? undefined : () => setConfirmUser(u)}
+    />
+  );
 
   return (
     <AdminLayout>
-      <div className="p-4 md:p-8 pb-24 md:pb-8">
+      <div className="p-4 md:p-5 pb-24 md:pb-5">
         <AdminPageHeader
           title={t.admin.users.title}
           action={{ label: t.admin.users.newUser, icon: Plus, onClick: () => setIsNewUserOpen(true) }}
+          toolbar={
+            <>
+              <GlassTabs
+                aria-label={t.admin.users.title}
+                className="self-start md:self-auto"
+                value={tab}
+                onValueChange={setTab}
+                options={[
+                  { value: "athletes", label: `${t.admin.athletes.tabAthletes} (${athletes.length})` },
+                  { value: "team", label: `${t.admin.athletes.tabTeam} (${teamMembers.length})` },
+                ]}
+              />
+              <GlassInput
+                type="search"
+                className="w-full md:flex-1"
+                start={<Search />}
+                aria-label={t.admin.users.searchPlaceholder}
+                placeholder={t.admin.users.searchPlaceholder}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </>
+          }
         />
-
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-          <Input
-            placeholder={t.admin.users.searchPlaceholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-8 text-base md:text-sm rounded-full"
-          />
-        </div>
 
         {loading ? (
           <ListSkeleton />
         ) : (
-          <Tabs defaultValue="athletes" className="w-full">
-            <TabsList className="grid w-full sm:w-auto grid-cols-2 h-10 bg-muted/40 mb-4">
-              <TabsTrigger value="athletes" className="font-semibold text-sm sm:px-8">
-                {t.admin.athletes.tabAthletes}
-                <span className="ml-2 text-xs text-muted-foreground">({athletes.length})</span>
-              </TabsTrigger>
-              <TabsTrigger value="team" className="font-semibold text-sm sm:px-8">
-                {t.admin.athletes.tabTeam}
-                <span className="ml-2 text-xs text-muted-foreground">({teamMembers.length})</span>
-              </TabsTrigger>
-            </TabsList>
-
+          <Tabs value={tab} onValueChange={setTab} className="w-full">
             <TabsContent value="athletes" className="space-y-3 mt-0">
               {filteredAggregates.length === 0 ? (
                 <AdminEmptyState
@@ -234,22 +279,11 @@ const AdminUsers = () => {
                   description={t.admin.athletes.subtitle}
                 />
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
                   {filteredAggregates.map((agg) => (
                     <div key={agg.athlete.id} className="relative">
                       <AthleteOverviewCard agg={agg} />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="absolute top-3 right-3 h-7 w-7 p-0 bg-background/80 backdrop-blur hover:bg-background z-10"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleOpenEdit(agg.athlete);
-                        }}
-                      >
-                        <EllipsisVertical className="h-4 w-4" />
-                      </Button>
+                      <div className="absolute right-2 top-2 z-10">{menuFor(agg.athlete)}</div>
                     </div>
                   ))}
                 </div>
@@ -299,23 +333,10 @@ const AdminUsers = () => {
                             : { backgroundColor: "#e0b50718", color: "#e0b507" }
                         }
                       >
-                        {t.admin.users.roles[u.role]}
+                        {t.admin.users.roles[u.role] ?? u.role}
                       </Badge>
                     }
-                    actions={
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 w-8 p-0 shrink-0"
-                        onClick={() => handleOpenEdit(u)}
-                      >
-                        {deleting === u.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <EllipsisVertical className="h-4 w-4" />
-                        )}
-                      </Button>
-                    }
+                    actions={menuFor(u)}
                   />
                 ))
               )}
@@ -341,129 +362,71 @@ const AdminUsers = () => {
           if (!open) setNewUserForm({ email: "", displayName: "", role: "athlete", password: "" });
         }}
         title={t.admin.userForm.createTitle}
-        className="max-w-md"
+        className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       >
-        <form onSubmit={handleCreateUser} className="space-y-4 p-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="new-displayName">{t.admin.userForm.displayName} *</Label>
-            <Input
-              id="new-displayName"
-              placeholder={t.admin.userForm.displayNamePlaceholder}
-              value={newUserForm.displayName}
-              onChange={(e) => setNewUserForm((prev) => ({ ...prev, displayName: e.target.value }))}
-              required
-              autoFocus
-            />
+        <form onSubmit={handleCreateUser} className="space-y-5">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-2.5">
+              <Label className="pl-4" htmlFor="new-displayName">{t.admin.userForm.displayName} *</Label>
+              <Input id="new-displayName" className="h-11 rounded-full px-4" required autoFocus autoComplete="off"
+                placeholder={t.admin.userForm.displayNamePlaceholder}
+                value={newUserForm.displayName}
+                onChange={(e) => setNewUserForm((prev) => ({ ...prev, displayName: e.target.value }))} />
+            </div>
+            <div className="flex flex-col gap-2.5">
+              <Label className="pl-4" htmlFor="new-email">{t.common.email} *</Label>
+              <Input id="new-email" type="email" className="h-11 rounded-full px-4" required autoComplete="off"
+                placeholder={t.admin.userForm.emailPlaceholder}
+                value={newUserForm.email}
+                onChange={(e) => setNewUserForm((prev) => ({ ...prev, email: e.target.value }))} />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="new-email">{t.common.email} *</Label>
-            <Input
-              id="new-email"
-              type="email"
-              placeholder={t.admin.userForm.emailPlaceholder}
-              value={newUserForm.email}
-              onChange={(e) => setNewUserForm((prev) => ({ ...prev, email: e.target.value }))}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="new-password">{t.admin.userForm.password} *</Label>
-            <Input
-              id="new-password"
-              type="password"
+          <div className="flex flex-col gap-2.5">
+            <Label className="pl-4" htmlFor="new-password">{t.admin.userForm.password} *</Label>
+            <Input id="new-password" type="password" className="h-11 rounded-full px-4" required minLength={6}
+              autoComplete="new-password"
               placeholder={t.admin.userForm.passwordPlaceholder}
               value={newUserForm.password}
-              onChange={(e) => setNewUserForm((prev) => ({ ...prev, password: e.target.value }))}
-              minLength={6}
-              required
-            />
-            <p className="text-xs text-muted-foreground">{t.admin.userForm.passwordHint}</p>
+              onChange={(e) => setNewUserForm((prev) => ({ ...prev, password: e.target.value }))} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="new-role">{t.common.role} *</Label>
-            <Select
-              value={newUserForm.role}
-              onValueChange={(value: UserRole) => setNewUserForm((prev) => ({ ...prev, role: value }))}
-            >
-              <SelectTrigger id="new-role">
-                <SelectValue placeholder={t.admin.userForm.rolePlaceholder} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="admin">{t.admin.users.roles.admin}</SelectItem>
-                <SelectItem value="editor">{t.admin.users.roles.editor}</SelectItem>
-                <SelectItem value="athlete">{t.admin.users.roles.athlete}</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="flex flex-col gap-2.5">
+            <p className="pl-4 text-sm font-medium">{t.common.role}</p>
+            <GlassTabs className="self-start" aria-label={t.common.role} options={roleOptions} value={newUserForm.role}
+              onValueChange={(value) => setNewUserForm((prev) => ({ ...prev, role: value as UserRole }))} />
           </div>
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={creating || !newUserForm.displayName.trim() || !newUserForm.email.trim() || !newUserForm.password}
-          >
+          <Button type="submit" className="h-11 w-full rounded-full"
+            disabled={creating || !newUserForm.displayName.trim() || !newUserForm.email.trim() || !newUserForm.password}>
             {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t.admin.userForm.createButton}
           </Button>
         </form>
       </ResponsiveModal>
+
       <ResponsiveModal
         open={editingUser !== null}
         onOpenChange={(open) => { if (!open) setEditingUser(null); }}
         title={t.admin.userForm.editTitle}
         description={t.admin.userForm.editDescription}
-        className="max-w-md"
+        className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       >
-        <form onSubmit={handleEditSubmit} className="space-y-4 p-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="edit-displayName">{t.admin.userForm.displayName} *</Label>
-            <Input
-              id="edit-displayName"
+        <form onSubmit={handleEditSubmit} className="space-y-5">
+          <div className="flex flex-col gap-2.5">
+            <Label className="pl-4" htmlFor="edit-displayName">{t.admin.userForm.displayName} *</Label>
+            <Input id="edit-displayName" className="h-11 rounded-full px-4" required autoFocus disabled={saving}
               placeholder={t.admin.userForm.displayNamePlaceholder}
               value={editForm.displayName}
-              onChange={(e) => setEditForm((prev) => ({ ...prev, displayName: e.target.value }))}
-              required
-              autoFocus
-              disabled={saving}
-            />
+              onChange={(e) => setEditForm((prev) => ({ ...prev, displayName: e.target.value }))} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="edit-role">{t.common.role} *</Label>
-            <Select
-              value={editForm.role}
-              onValueChange={(value: UserRole) => setEditForm((prev) => ({ ...prev, role: value }))}
-              disabled={saving}
-            >
-              <SelectTrigger id="edit-role">
-                <SelectValue placeholder={t.admin.userForm.rolePlaceholder} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="admin">{t.admin.users.roles.admin}</SelectItem>
-                <SelectItem value="editor">{t.admin.users.roles.editor}</SelectItem>
-                <SelectItem value="athlete">{t.admin.users.roles.athlete}</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="flex flex-col gap-2.5">
+            <p className="pl-4 text-sm font-medium">{t.common.role}</p>
+            <GlassTabs className="self-start" aria-label={t.common.role} options={roleOptions} value={editForm.role}
+              onValueChange={(value) => !saving && setEditForm((prev) => ({ ...prev, role: value as UserRole }))} />
           </div>
-          <div className="rounded-lg bg-muted p-3">
-            <p className="text-xs text-muted-foreground">{t.admin.userForm.editNote}</p>
-          </div>
-          <Button
-            type="submit"
-            className="w-full gap-2"
-            disabled={saving || !editForm.displayName.trim()}
-          >
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          <p className="rounded-2xl bg-muted p-3 text-xs text-muted-foreground">{t.admin.userForm.editNote}</p>
+          <Button type="submit" className="h-11 w-full rounded-full" disabled={saving || !editForm.displayName.trim()}>
+            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             {t.admin.userForm.updateButton}
           </Button>
-          {editingUser && editingUser.id !== user?.uid && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full gap-2 text-destructive hover:text-destructive"
-              onClick={() => { setConfirmUser(editingUser); setEditingUser(null); }}
-            >
-              <Trash2 className="h-4 w-4" />
-              {t.common.delete}
-            </Button>
-          )}
         </form>
       </ResponsiveModal>
     </AdminLayout>
