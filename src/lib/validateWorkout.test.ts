@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasBlockingIssue, validateWorkout } from "./validateWorkout";
-import { durationSeconds, formatClock, paceToText, parseClock, secondsToDuration, textToPace } from "@/utils/stageInput";
+import { clockReadings, durationSeconds, exactDuration, formatClock, paceToText, parseClock, secondsToDuration, textToPace } from "@/utils/stageInput";
 import type { WorkoutStage } from "@/types/workout";
 
 const stage = (over: Partial<WorkoutStage>): WorkoutStage =>
@@ -51,6 +51,18 @@ describe("stage input (mm:ss on screen, same stored format)", () => {
     expect(secondsToDuration(90, "min")).toEqual({ value: 1.5, unit: "min" });
     expect(secondsToDuration(90, "sec")).toEqual({ value: 90, unit: "sec" });
     expect(durationSeconds({ type: "time", value: 1.5, unit: "min" })).toBe(90);
+  });
+
+  it("spots minutes typed as a clock with a point", () => {
+    const read = (value: number, type: "recovery" | "run" = "recovery", unit: "min" | "sec" = "min") =>
+      clockReadings(stage({ type, duration: { type: "time", value, unit } }));
+    expect(read(1.3)).toEqual([90]);
+    expect(read(1.2, "run")).toEqual([80, 4800]);
+    expect(read(10.3, "run")).toEqual([630]);
+    for (const clear of [1, 0.5, 1.5, 1.25, 1.75, 1.3333]) expect(read(clear)).toEqual([]);
+    expect(read(1.3, "recovery", "sec")).toEqual([]);
+    expect(exactDuration(90)).toEqual({ type: "time", value: 90, unit: "sec" });
+    expect(exactDuration(4800)).toEqual({ type: "time", value: 80, unit: "min" });
   });
 
   it("keeps pace as the m.ss decimal", () => {

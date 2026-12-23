@@ -1,4 +1,4 @@
-import type { StageDuration } from "@/types/workout";
+import type { StageDuration, StageType, WorkoutStage } from "@/types/workout";
 
 /**
  * mm:ss on screen, same stored format underneath (docs/design/workout-editor WE-3):
@@ -41,6 +41,28 @@ export const durationSeconds = (d: StageDuration): number | undefined => {
 /** Seconds typed as mm:ss → stored time duration, keeping the stage's unit */
 export const secondsToDuration = (seconds: number, unit: string | undefined): Pick<StageDuration, "value" | "unit"> =>
   unit === "sec" ? { value: seconds, unit: "sec" } : { value: Math.round((seconds / 60) * 10000) / 10000, unit: "min" };
+
+const SHORT_STAGES: StageType[] = ["warmup", "interval", "recovery", "rest", "cooldown"];
+
+/**
+ * What a coach probably meant by a decimal number of minutes, in seconds:
+ * 1.3 → 1:30, and also 1 h 30 for a whole session. Empty when there is no doubt:
+ * whole minutes, real fractions (1.5, 1.25) and anything that is no clock time (1.75).
+ */
+export const clockReadings = ({ type, duration: d }: WorkoutStage): number[] => {
+  if (d.type !== "time" || typeof d.value !== "number" || (d.unit ?? "min") !== "min") return [];
+  const whole = Math.floor(d.value);
+  const digits = (d.value - whole) * 100;
+  const rest = Math.round(digits);
+  // 1.3333 is 1:20 typed as a clock, not a decimal
+  if (whole < 1 || Math.abs(digits - rest) > 0.001 || rest === 0 || rest === 25 || rest === 50 || rest >= 60) return [];
+  const minutes = whole * 60 + rest;
+  return whole <= 5 && !SHORT_STAGES.includes(type) ? [minutes, minutes * 60] : [minutes];
+};
+
+/** 90 → 90 s, 5400 → 90 min: whole numbers, so nothing is left to misread */
+export const exactDuration = (seconds: number): StageDuration =>
+  seconds % 60 ? { type: "time", value: seconds, unit: "sec" } : { type: "time", value: seconds / 60, unit: "min" };
 
 /** Stored pace decimal (4.3) → "4:30" */
 export const paceToText = (pace: number | undefined): string => {

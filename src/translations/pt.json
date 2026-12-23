@@ -935,6 +935,7 @@
       }
     },
     "workoutEditor": {
+      "timeHint": "{{typed}} min são {{real}}. Você quis dizer:",
       "stagesTitle": "Etapas",
       "type": "Tipo",
       "repeatCount": "Repetições",

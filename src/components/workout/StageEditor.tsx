@@ -31,6 +31,7 @@ import {
   swimmingDistancePresets,
 } from "@/types/workout";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { TimeHint } from "@/components/workout/TimeHint";
 import { workoutLabels } from "@/utils/workoutLabels";
 import { ChevronRight, Minus, Plus, Trash2 } from "lucide-react";
 
@@ -347,6 +348,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
                   <span className="flex items-center text-sm text-muted-foreground px-2">W</span>
                 )}
               </div>
+              <TimeHint stage={stage} onFix={(duration) => onChange({ ...stage, duration })} />
             </div>
           )}
         </div>
