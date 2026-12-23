@@ -1,3 +1,4 @@
+import { CloseButton } from "@/components/CloseButton";
 import {
   Drawer,
   DrawerContent,
@@ -54,17 +55,7 @@ import {
   saveSessionDraft,
   type RestState,
 } from "@/lib/sessionDraft";
-import {
-  Check,
-  ChevronDown,
-  History,
-  Minus,
-  MoreVertical,
-  Play,
-  Plus,
-  Square,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, History, Minus, MoreVertical, Play, Plus, Square } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatHold, parseTimedReps } from "@/utils/timedReps";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -380,12 +371,7 @@ const ExerciseSessionCard = ({
                         className="w-full h-full"
                       />
                     ) : null}
-                    <button type="button"
-                      onClick={() => setIsPlaying(false)}
-                      className="absolute top-2 right-2 z-10 w-9 h-9 rounded-full bg-black/70 flex items-center justify-center text-white hover:bg-black/90"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
+                    <CloseButton size="sm" onClick={() => setIsPlaying(false)} className="!absolute right-2 top-2 z-10" />
                   </div>
                 ) : (
                   <button type="button"
@@ -1457,12 +1443,7 @@ const StrengthWorkoutSession = () => {
       {!isWorkoutStarted && (
         <header className="sticky top-0 z-50 bg-background border-b border-border">
           <div className="px-4 h-14 flex items-center justify-between">
-            <Link
-              to={`/athlete/workout/${id}`}
-              className="p-2 -ml-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </Link>
+            <CloseButton onClick={() => navigate(`/athlete/workout/${id}`)} />
             <span className="font-medium">
               {formatDate(assignment.scheduledDate, "short", language)}
             </span>
@@ -1477,14 +1458,7 @@ const StrengthWorkoutSession = () => {
       {isWorkoutStarted && (
         <header className="sticky top-0 z-50 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
           <div className="mx-auto flex h-14 max-w-2xl items-center gap-2.5 px-2">
-            <Button type="button" variant="ghost" size="icon"
-             
-              onClick={handleCancel}
-              aria-label={t.athlete.session.cancel}
-              className="h-11 w-11 shrink-0 rounded-full"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+            <CloseButton onClick={handleCancel} aria-label={t.athlete.session.cancel} />
             <div
               role="img"
               aria-label={t.athlete.session.progressRing.replace("{{percent}}", String(completionPercentage))}

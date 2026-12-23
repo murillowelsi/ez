@@ -3,7 +3,7 @@ import { Loader2, Plus } from "lucide-react";
 
 /**
  * "+" on a library row. Once the exercise is in the workout it turns into a
- * filled badge with how many times it was added; tapping adds it again.
+ * gold-edged badge with how many times it was added; tapping adds it again.
  */
 export function AddExerciseButton({
   count = 0,
@@ -28,8 +28,8 @@ export function AddExerciseButton({
       className={cn(
         "shrink-0 h-9 min-w-9 px-2 rounded-full flex items-center justify-center gap-0.5 text-sm font-semibold transition-colors active:scale-95",
         count > 0
-          ? "bg-primary text-primary-foreground"
-          : "border border-border text-muted-foreground hover:text-primary hover:border-primary/50"
+          ? "bg-foreground/10 text-primary-ink ring-1 ring-inset ring-primary/50 hover:bg-foreground/15"
+          : "bg-foreground/10 text-foreground ring-1 ring-inset ring-foreground/15 hover:bg-foreground/15"
       )}
     >
       {loading ? (

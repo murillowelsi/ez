@@ -1,5 +1,6 @@
+import { CloseButton } from "@/components/CloseButton";
 import { GlassLogo } from "@/components/glass/GlassLogo";
-import { Moon, Sun, LogOut, MessageSquare, Camera, X, Flame, Plus } from "lucide-react";
+import { Moon, Sun, LogOut, MessageSquare, Camera, Flame, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext";
@@ -149,12 +150,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
                   )}
                 </button>
                 {photoURL && !isUploadingPhoto && (
-                  <button
-                    onClick={handlePhotoRemove}
-                    className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive flex items-center justify-center"
-                  >
-                    <X className="h-3 w-3 text-white" />
-                  </button>
+                  <CloseButton size="sm" onClick={handlePhotoRemove} aria-label={t.settings.removePhoto} className="!absolute -right-3 -top-3" />
                 )}
               </div>
               <div className="min-w-0">

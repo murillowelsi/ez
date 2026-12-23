@@ -1,7 +1,8 @@
+import { CloseButton } from "@/components/CloseButton";
 import { GlassTabs } from "@/components/liquid-glass";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AtSign, Camera, ImagePlus, Images, Loader2, X } from "lucide-react";
+import { AtSign, Camera, ImagePlus, Images, Loader2 } from "lucide-react";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Button } from "@/components/ui/button";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -372,9 +373,7 @@ export function CreatePostModal({
             {mentions.map((m) => (
               <span key={m.id} className="flex items-center gap-1 rounded-full bg-primary/10 text-primary pl-2.5 pr-1 h-7 text-xs font-medium">
                 @{m.name}
-                <button onClick={() => removeMention(m)} className="h-5 w-5 flex items-center justify-center rounded-full hover:bg-primary/15">
-                  <X className="h-3 w-3" />
-                </button>
+                <CloseButton size="xs" onClick={() => removeMention(m)} aria-label={t.common.remove} />
               </span>
             ))}
           </div>
@@ -404,16 +403,7 @@ export function CreatePostModal({
                     </span>
                   )}
                   {!submitting && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon"
-                      onClick={() => removePhoto(photo.id)}
-                      aria-label={tc.removePhoto}
-                      className="!absolute top-2 right-2 h-8 w-8 rounded-full"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+                    <CloseButton size="sm" onClick={() => removePhoto(photo.id)} aria-label={tc.removePhoto} className="!absolute right-2 top-2" />
                   )}
                 </div>
               ))}
@@ -535,17 +525,7 @@ export function CreatePostModal({
     <div role="dialog" aria-modal="true" aria-label={heading} data-state="open" className="fixed inset-0 z-toast bg-background flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between px-3 h-14 shrink-0">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={() => onOpenChange(false)}
-          className="rounded-full"
-          disabled={submitting}
-          aria-label={t.common.close}
-        >
-          <X className="h-6 w-6" />
-        </Button>
+        <CloseButton onClick={() => onOpenChange(false)} disabled={submitting} />
         <span className="font-bold text-base">{heading}</span>
         <span className="w-10" />
       </div>

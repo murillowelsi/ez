@@ -1,9 +1,12 @@
+import { CloseButton } from "@/components/CloseButton";
 import { Badge } from "@/components/ui/badge";
 import { ExerciseFrames } from "./ExerciseFrames";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
+import { GlassButton } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -29,21 +32,11 @@ import {
   getYouTubeVideoId,
   getYouTubeThumbnail,
 } from "@/types/exercise";
-import {
-  Dumbbell,
-  Edit,
-  Library,
-  Loader2,
-  Plus,
-  Save,
-  Search,
-  Trash2,
-  X,
-  Youtube,
-} from "lucide-react";
+import { Dumbbell, Edit, Library, Loader2, Plus, Save, Search, Trash2, Youtube } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { AddExerciseButton } from "./AddExerciseButton";
+import { MuscleIcon } from "./MuscleIcon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 
@@ -72,14 +65,14 @@ const LibraryExerciseCard = ({
 
   return (
     <div
-      className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer"
+      className="flex items-center gap-3 p-3 rounded-2xl border bg-card hover:border-primary/50 transition-colors cursor-pointer"
       onClick={onPreview}
     >
-      <div className="w-12 h-12 rounded-lg overflow-hidden bg-muted shrink-0 flex items-center justify-center relative">
+      <div className="w-11 h-11 rounded-full overflow-hidden bg-sport-strength/10 shrink-0 flex items-center justify-center relative">
         {thumbnailUrl ? (
           <img src={thumbnailUrl} alt={exercise.name} className="w-full h-full object-cover" loading="lazy" />
         ) : (
-          <Dumbbell className="h-5 w-5 text-muted-foreground opacity-50" />
+          <MuscleIcon muscles={exercise.muscleGroups.slice(0, 2)} className="h-8 w-8" />
         )}
         {exercise.videoUrl && (
           <div className="absolute bottom-0.5 right-0.5">
@@ -89,13 +82,9 @@ const LibraryExerciseCard = ({
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-medium text-sm capitalize truncate">{exercise.name}</p>
-        <div className="flex gap-1 mt-0.5 flex-wrap">
-          {exercise.muscleGroups.slice(0, 2).map((mg) => (
-            <Badge key={mg} variant="secondary" className="text-xs">
-              {translations.workout.muscleGroups[mg] || muscleGroupLabels[mg]}
-            </Badge>
-          ))}
-        </div>
+        <p className="truncate text-xs text-muted-foreground">
+          {exercise.muscleGroups.slice(0, 2).map((mg) => translations.workout.muscleGroups[mg] || muscleGroupLabels[mg]).join(" · ")}
+        </p>
       </div>
       <AddExerciseButton count={count} onClick={onAdd} label={translations.workout.library.addToWorkout} />
     </div>
@@ -453,11 +442,10 @@ const ExerciseFormDialog = ({
                 <Badge
                   key={mg}
                   variant="secondary"
-                  className="cursor-pointer"
-                  onClick={() => handleRemoveMuscleGroup(mg)}
+                  className="gap-1.5 pr-1"
                 >
                   {translations.workout.muscleGroups[mg] || muscleGroupLabels[mg]}
-                  <X className="h-3 w-3 ml-1" />
+                  <CloseButton size="xs" aria-label={translations.common.remove} onClick={() => handleRemoveMuscleGroup(mg)} />
                 </Badge>
               ))}
             </div>
@@ -501,11 +489,10 @@ const ExerciseFormDialog = ({
                 <Badge
                   key={eq}
                   variant="outline"
-                  className="cursor-pointer"
-                  onClick={() => handleRemoveEquipment(eq)}
+                  className="gap-1.5 pr-1"
                 >
                   {translations.workout.equipmentTypes[eq] || equipmentTypeLabels[eq]}
-                  <X className="h-3 w-3 ml-1" />
+                  <CloseButton size="xs" aria-label={translations.common.remove} onClick={() => handleRemoveEquipment(eq)} />
                 </Badge>
               ))}
             </div>
@@ -705,27 +692,20 @@ const MyLibraryBrowser = ({ onExerciseSelected, addedCounts = {} }: MyLibraryBro
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="px-4 pb-3 flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.workout.library.searchExercises}
-            className="pl-8 h-10 rounded-full"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-        <Button size="sm" variant="outline" className="h-10 rounded-full shrink-0" onClick={handleOpenCreateDialog}>
-          <Plus className="h-4 w-4 mr-1" />
+        <GlassInput
+          type="search"
+          size="lg"
+          className="min-w-0 flex-1"
+          start={<Search />}
+          clearLabel={t.admin.assign.clearAll}
+          aria-label={t.workout.library.searchExercises}
+          placeholder={t.workout.library.searchExercises}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        <GlassButton className="!h-12 shrink-0" icon={<Plus />} iconPosition="start" onClick={handleOpenCreateDialog}>
           {t.workout.common.new}
-        </Button>
+        </GlassButton>
       </div>
 
       {/* Results */}

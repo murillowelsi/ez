@@ -1,3 +1,4 @@
+import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { BackButton } from "@/components/BackButton";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
@@ -304,12 +305,7 @@ const ExerciseItem = ({
                       className="w-full h-full"
                     />
                   ) : null}
-                  <button
-                    onClick={(e) => { e.stopPropagation(); setIsPlaying(false); }}
-                    className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/70 flex items-center justify-center text-white hover:bg-black/90"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  <CloseButton size="sm" onClick={(e) => { e.stopPropagation(); setIsPlaying(false); }} className="!absolute right-2 top-2 z-10" />
                 </div>
               ) : (
                 <button

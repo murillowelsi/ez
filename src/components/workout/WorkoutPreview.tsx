@@ -1,6 +1,6 @@
-import { Play } from "lucide-react";
 import type { Workout, WorkoutFormData, WorkoutStage } from "@/types/workout";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatRest } from "@/lib/formatRest";
 import { cn } from "@/lib/utils";
 import { WorkoutPlanCard } from "@/components/athlete/WorkoutPlanCard";
 import { sportKey } from "@/components/timeline/sport";
@@ -9,8 +9,7 @@ import { stepLine } from "./stageText";
 
 /**
  * Live preview of what the athlete will see (WE-1): the same card as the athlete's
- * workout detail (WS-1), fed from the form instead of Firestore, with an inactive
- * "Start" and the compact list of steps (or exercises). The step being edited is
+ * workout detail (WS-1), fed from the form instead of Firestore, with the compact list of steps (or exercises). The step being edited is
  * highlighted.
  */
 export function WorkoutPreview({ form, highlightId, className }: { form: WorkoutFormData; highlightId?: string | null; className?: string }) {
@@ -22,13 +21,6 @@ export function WorkoutPreview({ form, highlightId, className }: { form: Workout
     <div className={cn("space-y-3", className)} aria-label={tw.previewTitle}>
       <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tw.previewTitle}</p>
       <WorkoutPlanCard workout={workout} />
-      <div
-        aria-disabled
-        className="flex h-[52px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-[14px] bg-primary/60 text-base font-bold text-primary-foreground"
-      >
-        <Play className="h-[18px] w-[18px]" fill="currentColor" aria-hidden />
-        {t.athlete.workoutView.startWorkout}
-      </div>
       <WorkoutSteps workout={form} highlightId={highlightId} />
     </div>
   );
@@ -45,7 +37,7 @@ export function WorkoutSteps({ workout: form, highlightId }: { workout: WorkoutF
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{we.exercise?.name || we.exerciseName || "—"}</span>
                 <span className="block text-xs text-muted-foreground tabular-nums">
-                  {[`${we.sets} × ${we.reps || "10"}`, we.weight?.trim() && (/^\d+([.,]\d+)?$/.test(we.weight.trim()) ? `${we.weight.trim()} kg` : we.weight.trim()), we.restSeconds > 0 && `${we.restSeconds}s`]
+                  {[`${we.sets} × ${we.reps || "10"}`, we.weight?.trim() && (/^\d+([.,]\d+)?$/.test(we.weight.trim()) ? `${we.weight.trim()} kg` : we.weight.trim()), we.restSeconds > 0 && formatRest(we.restSeconds)]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>

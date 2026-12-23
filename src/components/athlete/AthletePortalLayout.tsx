@@ -1,8 +1,9 @@
+import { CloseButton } from "@/components/CloseButton";
 import { Button } from "@/components/ui/button";
 import { GlassActionBar } from "@/components/glass/GlassActionBar";
 import { GlassLogo } from "@/components/glass/GlassLogo";
 import { cn } from "@/lib/utils";
-import { Bell, Calendar, Camera, Dumbbell, Home, LayoutGrid, LogOut, Moon, Shield, SquarePen, Sun, MessageSquare, User, X } from "lucide-react";
+import { Bell, Calendar, Camera, Dumbbell, Home, LayoutGrid, LogOut, Moon, Shield, SquarePen, Sun, MessageSquare, User } from "lucide-react";
 import LanguageChoice from "@/components/LanguageChoice";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -250,14 +251,7 @@ const AthletePortalLayout = ({
                   )}
                 </button>
                 {photoURL && !isUploadingPhoto && (
-                  // 32px badge with a 40px hit area (::after); removing asks first
-                  <button
-                    onClick={() => setConfirmRemovePhoto(true)}
-                    aria-label={t.settings.removePhoto}
-                    className="absolute -top-3 -right-3 h-8 w-8 rounded-full bg-destructive ring-2 ring-background flex items-center justify-center after:absolute after:-inset-1 after:content-[''] outline-hidden focus-visible:ring-primary"
-                  >
-                    <X className="h-4 w-4 text-white" />
-                  </button>
+                  <CloseButton size="sm" onClick={() => setConfirmRemovePhoto(true)} aria-label={t.settings.removePhoto} className="!absolute -right-3 -top-3" />
                 )}
               </div>
               <div className="min-w-0">

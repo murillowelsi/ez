@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GlassTabs } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -81,38 +82,28 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
   return (
     <div className="flex flex-col h-full">
       <div className="px-4 pb-3 space-y-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={tl.searchExercises}
-            className="pl-8 pr-8 h-10 rounded-full"
+        <GlassInput
+          type="search"
+          size="lg"
+          className="w-full"
+          start={<Search />}
+          clearLabel={t.admin.assign.clearAll}
+          aria-label={tl.searchExercises}
+          placeholder={tl.searchExercises}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <div className="max-w-full overflow-x-auto scrollbar-hide">
+          <GlassTabs
+            size="sm"
+            aria-label={t.workout.exerciseForm.muscleGroups}
+            value={muscle ?? "all"}
+            onValueChange={(m) => setMuscle(m === "all" ? undefined : (m as MuscleGroup))}
+            options={[
+              { value: "all", label: t.admin.assign.allTypes },
+              ...catalogMuscleFilters.map((m) => ({ value: m as string, label: muscleLabel(m) })),
+            ]}
           />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label={t.admin.assign.clearAll}
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-          {[undefined, ...catalogMuscleFilters].map((m) => (
-            <Button
-              key={m ?? "all"}
-              type="button"
-              size="sm"
-              variant={muscle === m ? "default" : "outline"}
-              onClick={() => setMuscle(m)}
-              className="shrink-0 rounded-full text-xs"
-            >
-              {m ? muscleLabel(m) : t.admin.assign.allTypes}
-            </Button>
-          ))}
         </div>
       </div>
 
@@ -141,23 +132,17 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
                 <div
                   key={item.id}
                   onClick={() => setPreview(item)}
-                  className="flex items-center gap-3 p-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer"
+                  className="flex items-center gap-3 p-3 rounded-2xl border bg-card hover:border-primary/50 transition-colors cursor-pointer"
                 >
                   <img
                     src={item.images[0]}
                     alt=""
                     loading="lazy"
-                    className="w-12 h-12 rounded-lg object-cover bg-white shrink-0"
+                    className="w-11 h-11 rounded-full object-cover bg-white shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm truncate">{item.name}</p>
-                    <div className="flex gap-1 mt-0.5 flex-wrap">
-                      {item.muscleGroups.slice(0, 2).map((m) => (
-                        <Badge key={m} variant="secondary" className="text-xs">
-                          {muscleLabel(m)}
-                        </Badge>
-                      ))}
-                    </div>
+                    <p className="truncate text-xs text-muted-foreground">{item.muscleGroups.slice(0, 2).map(muscleLabel).join(" · ")}</p>
                   </div>
                   <AddExerciseButton
                     count={addedCounts[catalogExerciseDbId(item.id)] ?? 0}

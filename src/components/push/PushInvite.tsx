@@ -1,5 +1,6 @@
+import { CloseButton } from "@/components/CloseButton";
 import { useState } from "react";
-import { Bell, X } from "lucide-react";
+import { Bell } from "lucide-react";
 import { Button } from "@/components/glass/AppButton";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePush } from "@/hooks/usePush";
@@ -66,14 +67,7 @@ export function PushInvite({
         >
           {cta}
         </button>
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={t.push.invite.notNow}
-          className="grid h-11 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent"
-        >
-          <X className="h-4 w-4" aria-hidden />
-        </button>
+        <CloseButton size="sm" onClick={dismiss} aria-label={t.push.invite.notNow} />
         <InstallGuide open={guide} onOpenChange={setGuide} />
       </div>
     );
@@ -91,13 +85,7 @@ export function PushInvite({
           {cta}
         </Button>
       </div>
-      <button
-        onClick={dismiss}
-        aria-label={t.push.invite.notNow}
-        className="absolute right-1 top-1 grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-accent"
-      >
-        <X className="h-4 w-4" aria-hidden />
-      </button>
+      <CloseButton size="sm" onClick={dismiss} aria-label={t.push.invite.notNow} className="!absolute right-2 top-2" />
       <InstallGuide open={guide} onOpenChange={setGuide} />
     </div>
   );

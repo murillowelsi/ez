@@ -1,3 +1,4 @@
+import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { GlassTabs } from "@/components/liquid-glass";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { renderStoryImage, shareOrDownloadImage, type ShareImageFormat } from "@
 import type { WorkoutSummary } from "@/types/timeline";
 import type { WorkoutType } from "@/types/workout";
 import { summaryStats } from "@/utils/workoutSummaryStats";
-import { Camera, Check, ImagePlus, LayoutGrid, Loader2, Share2, X } from "lucide-react";
+import { Camera, Check, ImagePlus, LayoutGrid, Loader2, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 interface Props {
@@ -175,16 +176,7 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
                   </div>
                 )}
                 {photoUrl && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="icon"
-                    onClick={() => setPhotoUrl(null)}
-                    className="!absolute top-2 right-2 h-8 w-8 rounded-full"
-                    aria-label={t.timeline.create.removePhoto}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
+                  <CloseButton size="sm" onClick={() => setPhotoUrl(null)} aria-label={t.timeline.create.removePhoto} className="!absolute right-2 top-2" />
                 )}
               </div>
             </div>

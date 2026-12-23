@@ -78,8 +78,8 @@ export function ListItemCard({
     return (
       <GlassSurface
         className={cn(
-          "flex min-w-0 items-center rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
-          compact ? "p-3 pr-2" : "p-4 pr-2",
+          "flex min-w-0 items-center gap-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
+          compact ? "p-3" : "p-4",
           className
         )}
       >

@@ -1,3 +1,4 @@
+import { CloseButton } from "@/components/CloseButton";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
@@ -17,7 +18,7 @@ import type { Workout } from "@/types/workout";
 import { toDayString } from "@/utils/scheduledDay";
 import { addDays, isBefore, startOfDay } from "date-fns";
 import { enUS, ptBR } from "date-fns/locale";
-import { Loader2, Search, Users2, X } from "lucide-react";
+import { Loader2, Search, Users2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { ListSkeleton } from "@/components/feedback/skeletons";
@@ -288,13 +289,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
                   >
                     {formatDate(d, "weekdayShort", language)}
                     {dates.some((x) => toDayString(x) === toDayString(d)) && (
-                      <button
-                        onClick={() => setDates((prev) => prev.filter((x) => toDayString(x) !== toDayString(d)))}
-                        className="h-5 w-5 flex items-center justify-center rounded-full hover:bg-primary/15"
-                        aria-label={ta.cancel}
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                      <CloseButton size="xs" onClick={() => setDates((prev) => prev.filter((x) => toDayString(x) !== toDayString(d)))} aria-label={t.common.remove} />
                     )}
                   </span>
                 ))

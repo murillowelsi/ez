@@ -19,8 +19,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { WorkoutLoadError } from "@/components/admin/WorkoutLoadError";
 import { GlassFab } from "@/components/glass/GlassFab";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ActionMenu } from "@/components/ui/action-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { Textarea } from "@/components/ui/textarea";
 import { ToastAction } from "@/components/ui/toast";
@@ -28,29 +31,30 @@ import ExerciseCatalogBrowser from "@/components/workout/ExerciseCatalogBrowser"
 import MyLibraryBrowser from "@/components/workout/MyLibraryBrowser";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
+import { formatRest } from "@/lib/formatRest";
 import { cn } from "@/lib/utils";
 import { getAllExercises } from "@/services/exercisesService";
 import { createWorkout, getWorkoutById, updateWorkout } from "@/services/workoutsService";
-import type { Exercise, WorkoutExercise } from "@/types/exercise";
-import { generateExerciseId, getYouTubeThumbnail, getYouTubeVideoId } from "@/types/exercise";
+import type { Exercise, MuscleGroup, WorkoutExercise } from "@/types/exercise";
+import { generateExerciseId, muscleGroupLabels, getYouTubeThumbnail, getYouTubeVideoId } from "@/types/exercise";
 import {
   ArrowDown,
   ArrowUp,
-  ChevronRight,
   Copy,
-  Database,
   Dumbbell,
   GripVertical,
-  Library,
   Minus,
+  MoreVertical,
   Plus,
+  StickyNote,
   Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MuscleIcon } from "@/components/workout/MuscleIcon";
 import { WorkoutPreview } from "@/components/workout/WorkoutPreview";
-import { EditorBar, EditorTabs, IssuesBanner, LeaveConfirm } from "@/components/workout/EditorChrome";
+import { BackButton } from "@/components/BackButton";
+import { EditorActions, EditorTabs, LeaveConfirm, SaveState } from "@/components/workout/EditorChrome";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
-import { hasBlockingIssue, validateWorkout } from "@/lib/validateWorkout";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
 import { useAuth } from "../../contexts/AuthContext";
@@ -58,7 +62,6 @@ import { FormSkeleton } from "@/components/feedback/skeletons";
 
 type T = ReturnType<typeof useLanguage>["t"];
 
-const REP_PRESETS = ["6", "8", "10", "12", "15", "8-12", "AMRAP"];
 const REST_PRESETS = [30, 45, 60, 90, 120, 180];
 
 const thumbnailOf = (item: WorkoutExercise, exercise?: Exercise) => {
@@ -69,17 +72,6 @@ const thumbnailOf = (item: WorkoutExercise, exercise?: Exercise) => {
   return videoId ? getYouTubeThumbnail(videoId) : null;
 };
 
-const formatRest = (seconds: number) =>
-  seconds >= 60 && seconds % 60 === 0 ? `${seconds / 60}min` : seconds >= 60 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` : `${seconds}s`;
-
-const prescription = (item: WorkoutExercise) => {
-  const parts = [`${item.sets} × ${item.reps || "10"}`];
-  const load = item.weight?.trim();
-  if (load) parts.push(/^\d+([.,]\d+)?$/.test(load) ? `${load} kg` : load);
-  if (item.restSeconds > 0) parts.push(formatRest(item.restSeconds));
-  return parts.join(" · ");
-};
-
 /** What gets saved — used both for saving and for the unsaved-changes check */
 const snapshot = (name: string, notes: string, items: WorkoutExercise[]) =>
   JSON.stringify({
@@ -88,82 +80,72 @@ const snapshot = (name: string, notes: string, items: WorkoutExercise[]) =>
     items: items.map(({ exercise: _exercise, ...rest }) => rest),
   });
 
-// ── List row ────────────────────────────────────────────────────────────────
+// ── One exercise: everything about it is edited right on the card ────────────
 
-const ExerciseRow = ({
-  item,
-  index,
-  exercise,
-  onOpen,
-  dragLabel,
-}: {
-  item: WorkoutExercise;
-  index: number;
-  exercise?: Exercise;
-  onOpen: () => void;
-  dragLabel: string;
-}) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
-  const name = exercise?.name || item.exerciseName || "—";
-  const thumb = thumbnailOf(item, exercise);
+const CELL =
+  "h-10 w-full min-w-0 rounded-full bg-foreground/[0.08] text-center text-base font-semibold tabular-nums outline-hidden transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
+/** Sets, reps, load and rest; the list's heading uses the same columns */
+const COLUMNS = "grid-cols-[1.5fr_1fr_1fr_1fr] gap-2";
+
+const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="min-w-0">
+    <p className="mb-1 truncate text-center text-[11px] text-muted-foreground @2xl:hidden">{label}</p>
+    {children}
+  </div>
+);
+
+/** Rest: the usual times one tap away, or any number of seconds */
+const RestField = ({ value, onChange, t }: { value: number; onChange: (seconds: number) => void; t: T }) => {
+  const te = t.workout.editor;
+  const [open, setOpen] = useState(false);
+  const preset = REST_PRESETS.includes(value);
   return (
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(
-        "flex items-center gap-2 rounded-2xl border bg-card pr-2 transition-shadow",
-        isDragging && "relative z-10 shadow-xl ring-2 ring-primary/40"
-      )}
-    >
-      <button
-        type="button"
-        aria-label={dragLabel}
-        className="self-stretch pl-2 pr-1 flex items-center text-muted-foreground/60 hover:text-foreground cursor-grab active:cursor-grabbing touch-none"
-        {...attributes}
-        {...listeners}
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
-      <button type="button" onClick={onOpen} className="flex flex-1 min-w-0 items-center gap-3 py-3 text-left">
-        <span className="w-5 text-center text-xs font-semibold text-muted-foreground tabular-nums shrink-0">{index + 1}</span>
-        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-muted flex items-center justify-center">
-          {thumb ? (
-            <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
-          ) : (
-            <Dumbbell className="h-5 w-5 text-muted-foreground/60" />
-          )}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger className={CELL} aria-label={`${te.rest}: ${formatRest(value)}`}>
+        {formatRest(value)}
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-64 space-y-3">
+        <div className="grid grid-cols-3 gap-2">
+          {REST_PRESETS.map((s) => (
+            <GlassButton
+              key={s}
+              size="sm"
+              material={s === value ? "tinted" : "clear"}
+              className={cn("!h-10 w-full tabular-nums", s === value && "bg-primary text-primary-foreground")}
+              aria-pressed={s === value}
+              onClick={() => {
+                onChange(s);
+                setOpen(false);
+              }}
+            >
+              {formatRest(s)}
+            </GlassButton>
+          ))}
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold capitalize">{name}</p>
-          <p className="truncate text-xs text-muted-foreground tabular-nums">{prescription(item)}</p>
-          {item.notes?.trim() && <p className="truncate text-xs text-primary mt-0.5">{item.notes}</p>}
-        </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-      </button>
-    </div>
+        <input
+          inputMode="numeric"
+          className={CELL}
+          aria-label={te.restCustom}
+          placeholder={te.restCustom}
+          defaultValue={preset ? "" : value}
+          onChange={(e) => {
+            const v = e.target.value.replace(/\D/g, "");
+            e.target.value = v;
+            if (v) onChange(Math.min(3600, parseInt(v, 10)));
+          }}
+          onKeyDown={(e) => e.key === "Enter" && setOpen(false)}
+        />
+      </PopoverContent>
+    </Popover>
   );
 };
 
-// ── Exercise editor (drawer body) ───────────────────────────────────────────
-
-const Chip = ({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={cn(
-      "h-9 px-3.5 rounded-full border text-sm font-medium tabular-nums transition-colors",
-      active ? "bg-primary text-primary-foreground border-primary" : "bg-background text-foreground border-border hover:border-primary/50"
-    )}
-  >
-    {children}
-  </button>
-);
-
-const ExercisePanel = ({
+const ExerciseCard = ({
   item,
   index,
   total,
+  exercise,
   onChange,
   onMove,
   onDuplicate,
@@ -173,6 +155,7 @@ const ExercisePanel = ({
   item: WorkoutExercise;
   index: number;
   total: number;
+  exercise?: Exercise;
   onChange: (updates: Partial<WorkoutExercise>) => void;
   onMove: (delta: -1 | 1) => void;
   onDuplicate: () => void;
@@ -180,121 +163,120 @@ const ExercisePanel = ({
   t: T;
 }) => {
   const te = t.workout.editor;
-  const [customRest, setCustomRest] = useState(
-    REST_PRESETS.includes(item.restSeconds) ? "" : String(item.restSeconds)
-  );
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const [noteOpen, setNoteOpen] = useState(!!item.notes?.trim());
+  const name = exercise?.name || item.exerciseName || "—";
+  const thumb = thumbnailOf(item, exercise);
+  const muscles = (exercise?.muscleGroups ?? item.exerciseMuscleGroups ?? []) as MuscleGroup[];
+  const kilos = /^\d+([.,]\d+)?$/.test(item.weight?.trim() ?? "");
 
   return (
-    <div className="space-y-6">
-      {/* Sets */}
-      <div className="flex items-center justify-between">
-        <Label className="text-base">{te.sets}</Label>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-11 w-11 rounded-full"
-            disabled={item.sets <= 1}
-            onClick={() => onChange({ sets: Math.max(1, item.sets - 1) })}
-          >
-            <Minus className="h-4 w-4" />
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 @2xl:py-2",
+        isDragging && "relative z-10 shadow-xl ring-2 ring-primary/40"
+      )}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <button
+          type="button"
+          aria-label={`${te.dragHint}: ${name}`}
+          className="-ml-1 flex h-11 shrink-0 cursor-grab touch-none items-center gap-1 text-muted-foreground hover:text-foreground active:cursor-grabbing"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="h-4 w-4 opacity-60" />
+          <span className="w-4 text-center text-xs font-semibold tabular-nums">{index + 1}</span>
+        </button>
+        <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-sport-strength/10">
+          {thumb ? (
+            <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
+          ) : (
+            <MuscleIcon muscles={muscles.slice(0, 2)} className="h-8 w-8" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1 pl-1">
+          <p className="truncate text-sm font-semibold first-letter:uppercase">{name}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {muscles.slice(0, 2).map((m) => t.workout.muscleGroups[m] || muscleGroupLabels[m]).join(" · ")}
+          </p>
+        </div>
+      </div>
+
+      <div className="@2xl:order-last">
+        <ActionMenu
+          title={name}
+          items={[
+            { icon: StickyNote, label: te.addNote, onClick: () => setNoteOpen(true), hidden: noteOpen },
+            { icon: Copy, label: te.duplicate, onClick: onDuplicate },
+            { icon: ArrowUp, label: te.moveUp, onClick: () => onMove(-1), hidden: index === 0 },
+            { icon: ArrowDown, label: te.moveDown, onClick: () => onMove(1), hidden: index === total - 1 },
+            { icon: Trash2, label: te.remove, destructive: true, onClick: onRemove },
+          ]}
+        >
+          <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={`${t.common.actions}: ${name}`}>
+            <MoreVertical className="h-4 w-4" />
           </Button>
-          <span className="w-12 text-center text-2xl font-bold tabular-nums">{item.sets}</span>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-11 w-11 rounded-full"
-            disabled={item.sets >= 20}
-            onClick={() => onChange({ sets: Math.min(20, item.sets + 1) })}
-          >
-            <Plus className="h-4 w-4" />
-          </Button>
-        </div>
+        </ActionMenu>
       </div>
 
-      {/* Reps */}
-      <div className="space-y-2">
-        <Label className="text-base">{te.reps}</Label>
-        <div className="flex flex-wrap gap-2">
-          {REP_PRESETS.map((r) => (
-            <Chip key={r} active={(item.reps || "10") === r} onClick={() => onChange({ reps: r })}>
-              {r}
-            </Chip>
-          ))}
-        </div>
-        <Input value={item.reps ?? ""} onChange={(e) => onChange({ reps: e.target.value })} placeholder="10" />
-        <p className="text-xs text-muted-foreground">{te.repsHint}</p>
+      <div className={cn("grid basis-full @2xl:basis-[25rem]", COLUMNS)}>
+        <Field label={te.sets}>
+          <div className={cn(CELL, "flex items-center justify-between")} role="group" aria-label={te.sets}>
+            <button type="button" className="grid h-full w-9 place-items-center rounded-full disabled:opacity-30" aria-label={`${te.sets} −1`}
+              disabled={item.sets <= 1} onClick={() => onChange({ sets: item.sets - 1 })}>
+              <Minus className="h-4 w-4" />
+            </button>
+            <span aria-live="polite">{item.sets}</span>
+            <button type="button" className="grid h-full w-9 place-items-center rounded-full disabled:opacity-30" aria-label={`${te.sets} +1`}
+              disabled={item.sets >= 20} onClick={() => onChange({ sets: item.sets + 1 })}>
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+        </Field>
+        <Field label={te.repsShort}>
+          <input className={cn(CELL, "px-2")} aria-label={te.reps} title={te.repsHint} placeholder="10" value={item.reps ?? ""} onChange={(e) => onChange({ reps: e.target.value })} />
+        </Field>
+        <Field label={kilos ? `${te.loadShort} (kg)` : te.loadShort}>
+          <input className={cn(CELL, "px-2")} aria-label={te.load} title={te.loadHint} placeholder="–" value={item.weight ?? ""} onChange={(e) => onChange({ weight: e.target.value })} />
+        </Field>
+        <Field label={te.rest}>
+          <RestField value={item.restSeconds} onChange={(restSeconds) => onChange({ restSeconds })} t={t} />
+        </Field>
       </div>
 
-      {/* Rest */}
-      <div className="space-y-2">
-        <Label className="text-base">{te.rest}</Label>
-        <div className="flex flex-wrap gap-2">
-          {REST_PRESETS.map((s) => (
-            <Chip
-              key={s}
-              active={item.restSeconds === s && !customRest}
-              onClick={() => {
-                setCustomRest("");
-                onChange({ restSeconds: s });
-              }}
-            >
-              {formatRest(s)}
-            </Chip>
-          ))}
-          <Input
-            inputMode="numeric"
-            value={customRest}
-            onChange={(e) => {
-              const v = e.target.value.replace(/\D/g, "");
-              setCustomRest(v);
-              if (v) onChange({ restSeconds: parseInt(v, 10) });
-            }}
-            placeholder={te.restCustom}
-            className="h-9 w-28 rounded-full text-center"
-          />
-        </div>
-      </div>
-
-      {/* Load */}
-      <div className="space-y-2">
-        <Label className="text-base">{te.load}</Label>
-        <Input value={item.weight ?? ""} onChange={(e) => onChange({ weight: e.target.value })} placeholder={te.loadPlaceholder} />
-        <p className="text-xs text-muted-foreground">{te.loadHint}</p>
-      </div>
-
-      {/* Cue */}
-      <div className="space-y-2">
-        <Label className="text-base">{te.cue}</Label>
-        <Textarea
+      {noteOpen && (
+        <input
+          className={cn(CELL, "basis-full px-4 text-left font-normal @2xl:order-last")}
+          aria-label={te.cue}
+          placeholder={`${te.cue} (${te.cuePlaceholder})`}
+          autoFocus={!item.notes}
           value={item.notes ?? ""}
           onChange={(e) => onChange({ notes: e.target.value })}
-          placeholder={te.cuePlaceholder}
-          rows={2}
+          onBlur={() => !item.notes?.trim() && setNoteOpen(false)}
         />
-      </div>
-
-      {/* Actions */}
-      <div className="grid grid-cols-2 gap-2 pt-2">
-        <Button variant="outline" disabled={index === 0} onClick={() => onMove(-1)}>
-          <ArrowUp className="h-4 w-4 mr-1.5" />
-          {te.moveUp}
-        </Button>
-        <Button variant="outline" disabled={index === total - 1} onClick={() => onMove(1)}>
-          <ArrowDown className="h-4 w-4 mr-1.5" />
-          {te.moveDown}
-        </Button>
-        <Button variant="outline" onClick={onDuplicate}>
-          <Copy className="h-4 w-4 mr-1.5" />
-          {te.duplicate}
-        </Button>
-        <Button variant="outline" className="text-destructive hover:text-destructive" onClick={onRemove}>
-          <Trash2 className="h-4 w-4 mr-1.5" />
-          {te.remove}
-        </Button>
-      </div>
+      )}
     </div>
   );
+};
+
+/** The workout, and the library beside it */
+const SPLIT = "grid grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]";
+
+const WIDE = "(min-width: 900px)";
+
+/** Room for the library beside the workout */
+const useWide = () => {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const query = window.matchMedia(WIDE);
+    const update = () => setWide(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return wide;
 };
 
 // ── Page ────────────────────────────────────────────────────────────────────
@@ -319,7 +301,13 @@ const StrengthWorkoutEditor = () => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [libraryTab, setLibraryTab] = useState<"library" | "browse">("library");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // What the side column shows on wide screens
+  const [side, setSide] = useState<"library" | "browse" | "preview">("library");
+  const isMobile = useIsMobile();
+  const split = useWide();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const listEnd = useRef<HTMLDivElement>(null);
+  const justAdded = useRef(false);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const savedSnapshot = useRef(snapshot("", "", []));
 
@@ -371,7 +359,14 @@ const StrengthWorkoutEditor = () => {
     () => ({ name, type: "strength" as const, stages: [], exercises: items, notes }),
     [name, items, notes]
   );
-  const issues = useMemo(() => validateWorkout(previewForm), [previewForm]);
+
+  // Bring an exercise that was just added into view (not the ones that came with the workout)
+  useEffect(() => {
+    if (!justAdded.current) return;
+    justAdded.current = false;
+    const list = listEnd.current?.parentElement;
+    list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+  }, [items.length]);
 
   const exerciseById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
 
@@ -392,6 +387,7 @@ const StrengthWorkoutEditor = () => {
   const estimatedMin = Math.round(items.reduce((sum, i) => sum + i.sets * (45 + i.restSeconds), 0) / 60);
 
   const addExercise = (exercise: Exercise) => {
+    justAdded.current = true;
     setExercises((prev) => (prev.some((e) => e.id === exercise.id) ? prev : [...prev, exercise]));
     setItems((prev) => [
       ...prev,
@@ -436,7 +432,6 @@ const StrengthWorkoutEditor = () => {
     const index = items.findIndex((i) => i.id === itemId);
     const removed = items[index];
     if (!removed) return;
-    setEditingId(null);
     setItems((prev) => prev.filter((i) => i.id !== itemId));
     const label = exerciseById.get(removed.exerciseId)?.name || removed.exerciseName || "";
     toast({
@@ -469,6 +464,7 @@ const StrengthWorkoutEditor = () => {
     if (!user || loadFailed || saving) return;
     if (!name.trim()) {
       toast({ title: te.needName, variant: "destructive" });
+      nameRef.current?.focus();
       return;
     }
     if (items.length === 0) {
@@ -529,198 +525,185 @@ const StrengthWorkoutEditor = () => {
     );
   }
 
-  const editingIndex = items.findIndex((i) => i.id === editingId);
-  const editingItem = editingIndex >= 0 ? items[editingIndex] : null;
-  const editingExercise = editingItem ? exerciseById.get(editingItem.exerciseId) : undefined;
-
   const openLibrary = () => setLibraryOpen(true);
+
+  const saveState = { dirty: dirty || !isEditing, isNew: !isEditing };
+  const nameField = (
+    <GlassInput
+      ref={nameRef}
+      size="lg"
+      clearable={false}
+      className="w-full min-w-0 md:w-auto md:flex-1"
+      inputClassName="font-semibold"
+      value={name}
+      onChange={(e) => setName(e.target.value)}
+      placeholder={te.workoutNamePlaceholder}
+      aria-label={te.workoutName}
+      end={isMobile ? undefined : <SaveState {...saveState} />}
+    />
+  );
+
+  // The library is always at hand on wide screens; on phones it opens as a sheet
+  const libraryTabs = [
+    { value: "library", label: t.workout.library.myLibrary },
+    { value: "browse", label: t.workout.library.catalog },
+  ] as const;
+  const browser =
+    libraryTab === "browse" ? (
+      <ExerciseCatalogBrowser onExerciseImported={addExercise} addedCounts={addedDbCounts} />
+    ) : (
+      <MyLibraryBrowser onExerciseSelected={addExercise} addedCounts={addedCounts} />
+    );
+  const wideTabs = "!flex w-full [&>:not(canvas):not(svg)]:flex-1";
 
   return (
     <AdminLayout fullHeight>
-      <div className="h-full flex flex-col">
-        <div className="flex-1 overflow-auto">
-          <div className="mx-auto w-full max-w-6xl px-4 md:px-6 pb-40 md:pb-12">
-            <EditorBar
-              dirty={dirty || !isEditing}
-              isNew={!isEditing}
+      <div className="flex h-full min-h-0 flex-col gap-3 p-4 pb-0 md:p-5 md:pb-0">
+        {/* Wide screens: the same two columns as below, so every edge lines up */}
+        <div className={cn("shrink-0", split ? SPLIT : "flex items-center gap-3")}>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <BackButton onClick={() => guard.leave("/admin/workouts")} label={t.admin.nav.workouts} className="!h-12 w-12 shrink-0" />
+            {isMobile ? <SaveState {...saveState} /> : nameField}
+          </div>
+          <div className={cn("flex items-center gap-2", split && "pl-4")}>
+            <EditorActions
+              dirty={saveState.dirty}
               saving={saving}
-              blocked={hasBlockingIssue(issues)}
-              onBack={() => guard.leave("/admin/workouts")}
               onAssign={isEditing && id ? () => navigate(`/admin/workouts?assign=${id}`) : undefined}
               onSave={handleSave}
+              buttonClassName={cn("!h-12 max-sm:min-w-12", split && "flex-1")}
             />
-            <div className="mt-4 lg:hidden">
-              <EditorTabs tab={tab} onTab={setTab} />
-            </div>
-            <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <div className={cn("min-w-0 space-y-6", tab === "preview" && "max-lg:hidden")}>
+          </div>
+        </div>
+        {isMobile && nameField}
+        {!split && <EditorTabs tab={tab} onTab={setTab} />}
 
-            {/* Name + instructions */}
-            <div className="space-y-3">
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={te.workoutNamePlaceholder}
-                aria-label={te.workoutName}
-                className="h-auto border-0 bg-transparent px-0 text-2xl md:text-3xl font-display font-extrabold shadow-none focus-visible:ring-0 placeholder:text-muted-foreground/40"
+        <div className={cn("min-h-0 flex-1", split && SPLIT)}>
+          {(split || tab === "edit") && (
+            <div className="@container h-full min-h-0 space-y-3 overflow-y-auto pb-40 md:pb-5">
+              <Textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                aria-label={te.instructionsForAthlete}
+                placeholder={te.instructionsForAthlete}
+                rows={1}
+                className="field-sizing-content min-h-12 resize-none !border-foreground/20 !bg-foreground/[0.13] focus-visible:ring-inset focus-visible:ring-offset-0"
               />
-              <div className="space-y-1.5">
-                <label htmlFor="strength-notes" className="text-sm font-medium">{te.instructionsForAthlete}</label>
-                <Textarea
-                  id="strength-notes"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder={te.instructionsPlaceholder}
-                  rows={2}
-                  className="resize-none rounded-2xl"
-                />
-              </div>
-            </div>
 
-            <IssuesBanner issues={issues} />
-
-            {/* Exercises */}
-            <section className="space-y-3">
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-lg font-bold">{te.exercisesTitle}</h2>
-                  {items.length > 0 && (
-                    <p className="text-xs text-muted-foreground tabular-nums">
+              {items.length === 0 ? (
+                <div className="flex flex-col items-center px-6 py-14 text-center">
+                  <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-sport-strength/10">
+                    <Dumbbell className="h-6 w-6 text-sport-strength" />
+                  </span>
+                  <h2 className="text-lg font-bold">{te.emptyTitle}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{split ? te.emptyHintSide : te.emptyHint}</p>
+                  {!split && (
+                    <GlassButton material="tinted" className="mt-5 !h-11 bg-primary text-primary-foreground" icon={<Plus />} iconPosition="start" onClick={openLibrary}>
+                      {te.addExercises}
+                    </GlassButton>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-end gap-3 px-3 text-xs text-muted-foreground">
+                    <p className="min-w-0 flex-1 tabular-nums">
                       {te.summary
                         .replace("{{n}}", String(items.length))
                         .replace("{{sets}}", String(totalSets))
                         .replace("{{min}}", String(estimatedMin))}
                     </p>
-                  )}
-                </div>
-              </div>
-
-              {items.length === 0 ? (
-                <button
-                  type="button"
-                  onClick={openLibrary}
-                  className="w-full rounded-2xl border-2 border-dashed border-border hover:border-primary/50 hover:bg-primary/5 transition-colors py-12 px-6 text-center"
-                >
-                  <div className="mx-auto mb-3 h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                    <Plus className="h-6 w-6" />
+                    <div aria-hidden className={cn("hidden basis-[25rem] text-center @2xl:grid", COLUMNS)}>
+                      {[te.sets, te.repsShort, `${te.loadShort} (kg)`, te.rest].map((label) => (
+                        <span key={label}>{label}</span>
+                      ))}
+                    </div>
+                    <span className="hidden w-9 @2xl:block" />
                   </div>
-                  <p className="font-semibold">{te.emptyTitle}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{te.emptyHint}</p>
-                </button>
-              ) : (
-                <>
                   <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                     <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
                       <div className="space-y-2">
                         {items.map((item, index) => (
-                          <ExerciseRow
+                          <ExerciseCard
                             key={item.id}
                             item={item}
                             index={index}
+                            total={items.length}
                             exercise={exerciseById.get(item.exerciseId) ?? item.exercise}
-                            onOpen={() => setEditingId(item.id)}
-                            dragLabel={te.dragHint}
+                            onChange={(updates) => updateItem(item.id, updates)}
+                            onMove={(delta) => moveItem(item.id, delta)}
+                            onDuplicate={() => duplicateItem(item.id)}
+                            onRemove={() => removeItem(item.id)}
+                            t={t}
                           />
                         ))}
                       </div>
                     </SortableContext>
                   </DndContext>
-                  <button
-                    type="button"
-                    onClick={openLibrary}
-                    className="w-full rounded-2xl border border-dashed border-border hover:border-primary/50 hover:text-primary transition-colors py-3 text-sm font-medium text-muted-foreground flex items-center justify-center gap-1.5"
-                  >
-                    <Plus className="h-4 w-4" />
-                    {te.addExercises}
-                  </button>
+                  {!split && !isMobile && (
+                    <GlassButton className="!h-11 w-full" icon={<Plus />} iconPosition="start" onClick={openLibrary}>
+                      {te.addExercises}
+                    </GlassButton>
+                  )}
+                  <div ref={listEnd} />
                 </>
               )}
-            </section>
             </div>
+          )}
 
-            {/* Live preview: what the athlete's session will list */}
-            <aside className={cn("min-w-0 lg:sticky lg:top-16 lg:self-start", tab === "edit" && "max-lg:hidden")}>
-              <WorkoutPreview form={previewForm} highlightId={editingId} />
-            </aside>
+          {!split && tab === "preview" && (
+            <div className="h-full overflow-y-auto pb-40 md:pb-5">
+              <WorkoutPreview form={previewForm} />
             </div>
-          </div>
+          )}
+
+          {split && (
+            <aside className="-mr-4 flex min-h-0 flex-col" aria-label={te.addExercises}>
+              <div className="shrink-0 px-4 pb-3">
+                <GlassTabs
+                  size="lg"
+                  aria-label={te.addExercises}
+                  value={side}
+                  onValueChange={(next) => {
+                    setSide(next);
+                    if (next !== "preview") setLibraryTab(next);
+                  }}
+                  options={[...libraryTabs, { value: "preview", label: t.admin.workoutEditor.tabPreview }]}
+                  className={wideTabs}
+                />
+              </div>
+              <div className="min-h-0 flex-1">
+                {side === "preview" ? (
+                  <div className="h-full overflow-y-auto px-4 pb-5">
+                    <WorkoutPreview form={previewForm} />
+                  </div>
+                ) : (
+                  browser
+                )}
+              </div>
+            </aside>
+          )}
         </div>
 
         {items.length > 0 && tab === "edit" && <GlassFab label={te.addExercises} onClick={openLibrary} hideFrom="md" />}
 
-        {/* Library drawer: add as many as needed, badges show what's already in */}
+        {/* Library sheet: add as many as needed, badges show what's already in */}
         <ResponsiveModal
-          open={libraryOpen}
+          open={libraryOpen && !split}
           onOpenChange={setLibraryOpen}
           title={te.addExercises}
           description={te.libraryCount.replace("{{n}}", String(items.length))}
-          className="sm:w-[520px]"
           bodyClassName="flex-1 flex flex-col overflow-hidden"
           fullHeight
           footer={
-            <Button className="w-full rounded-full h-11" onClick={() => setLibraryOpen(false)}>
+            <GlassButton material="tinted" className="!h-11 w-full bg-primary text-primary-foreground" onClick={() => setLibraryOpen(false)}>
               {te.done}
-            </Button>
+            </GlassButton>
           }
         >
-          <div className="px-4 pb-3 shrink-0">
-            <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
-              {(
-                [
-                  { key: "library", icon: Library, label: t.workout.library.myLibrary },
-                  { key: "browse", icon: Database, label: t.workout.library.catalog },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setLibraryTab(tab.key)}
-                  className={cn(
-                    "h-9 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 transition-colors",
-                    libraryTab === tab.key ? "bg-background shadow-xs text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  <tab.icon className="h-4 w-4" />
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          <div className="shrink-0 px-4 pb-3">
+            <GlassTabs<"library" | "browse"> size="lg" aria-label={te.addExercises} value={libraryTab} onValueChange={setLibraryTab} options={libraryTabs} className={wideTabs} />
           </div>
-          <div className="flex-1 min-h-0">
-            {libraryTab === "library" ? (
-              <MyLibraryBrowser onExerciseSelected={addExercise} addedCounts={addedCounts} />
-            ) : (
-              <ExerciseCatalogBrowser onExerciseImported={addExercise} addedCounts={addedDbCounts} />
-            )}
-          </div>
-        </ResponsiveModal>
-
-        {/* Exercise drawer: everything about one exercise */}
-        <ResponsiveModal
-          open={!!editingItem}
-          onOpenChange={(open) => !open && setEditingId(null)}
-          title={editingExercise?.name || editingItem?.exerciseName || te.editExercise}
-          description={editingItem ? `${editingIndex + 1}/${items.length} · ${prescription(editingItem)}` : undefined}
-          className="sm:w-[480px]"
-          footer={
-            <Button className="w-full rounded-full h-11" onClick={() => setEditingId(null)}>
-              {te.done}
-            </Button>
-          }
-        >
-          {editingItem && (
-            <ExercisePanel
-              key={editingItem.id}
-              item={editingItem}
-              index={editingIndex}
-              total={items.length}
-              onChange={(updates) => updateItem(editingItem.id, updates)}
-              onMove={(delta) => moveItem(editingItem.id, delta)}
-              onDuplicate={() => duplicateItem(editingItem.id)}
-              onRemove={() => removeItem(editingItem.id)}
-              t={t}
-            />
-          )}
+          <div className="min-h-0 flex-1">{browser}</div>
         </ResponsiveModal>
 
         <LeaveConfirm open={guard.confirmOpen} onLeave={guard.confirmLeave} onStay={guard.cancelLeave} />

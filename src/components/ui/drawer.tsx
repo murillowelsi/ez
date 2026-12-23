@@ -1,6 +1,6 @@
+import { CloseButton } from "@/components/CloseButton";
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
-import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 import { cn } from "@/lib/utils"
@@ -83,9 +83,7 @@ const DrawerContent = React.forwardRef<
         {children}
         {showClose && (
           <DrawerPrimitive.Close asChild>
-            <Button type="button" variant="ghost" size="icon" aria-label={closeLabel ?? t.common.close} className="!absolute right-3 top-3 z-10 rounded-full">
-              <X className="h-5 w-5" />
-            </Button>
+            <CloseButton aria-label={closeLabel ?? t.common.close} className="!absolute right-3 top-3 z-10" />
           </DrawerPrimitive.Close>
         )}
       </DrawerPrimitive.Content>

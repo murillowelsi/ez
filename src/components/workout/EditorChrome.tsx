@@ -1,62 +1,78 @@
 import { BackButton } from "@/components/BackButton";
 import { AlertTriangle, CalendarPlus, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { IssueCode, WorkoutIssue } from "@/lib/validateWorkout";
 
-/**
- * One bar for both workout editors (WE-2): ← Workouts · save state · Assign · Save.
- * Replaces the repeated title and the separate back/save row.
- */
-export function EditorBar({
-  dirty,
-  isNew,
-  saving,
-  blocked,
-  onBack,
-  onAssign,
-  onSave,
-}: {
+interface SaveProps {
   dirty: boolean;
   isNew: boolean;
+}
+
+/** "Not saved yet", "Unsaved changes" or "Saved" */
+export function SaveState({ dirty, isNew, className }: SaveProps & { className?: string }) {
+  const te = useLanguage().t.admin.workoutEditor;
+  return (
+    <span role="status" className={cn("shrink-0 text-xs", dirty ? "font-semibold text-warning-ink" : "text-muted-foreground", className)}>
+      {dirty ? (isNew ? te.newDraft : te.unsaved) : te.saved}
+    </span>
+  );
+}
+
+interface ActionProps {
+  dirty: boolean;
   saving: boolean;
   /** An error the coach must fix first */
-  blocked: boolean;
-  onBack: () => void;
+  blocked?: boolean;
   /** Only for a saved workout */
   onAssign?: () => void;
   onSave: () => void;
-}) {
+  /** On every button, to size them for the row they sit in */
+  buttonClassName?: string;
+}
+
+/** Assign and Save, the same in both editors */
+export function EditorActions({ dirty, saving, blocked = false, onAssign, onSave, buttonClassName }: ActionProps) {
   const { t } = useLanguage();
   const te = t.admin.workoutEditor;
-  const state = dirty ? (isNew ? te.newDraft : te.unsaved) : te.saved;
   return (
-    <div className="sticky top-0 z-30 -mx-4 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur-md md:-mx-6 md:px-5">
-      <BackButton onClick={onBack} label={t.admin.nav.workouts} />
-      <span
-        role="status"
-        className={cn("ml-auto hidden truncate text-xs sm:block", dirty ? "font-semibold text-warning-ink" : "text-muted-foreground")}
-      >
-        {state}
-      </span>
+    <>
       {onAssign && (
-        <Button variant="outline" size="sm" className="ml-auto rounded-full sm:ml-0" onClick={onAssign} disabled={dirty}>
-          <CalendarPlus className="mr-1.5 h-4 w-4" />
-          {te.assign}
-        </Button>
+        <GlassButton
+          className={cn("!h-11 max-sm:w-11 max-sm:!px-0", buttonClassName)}
+          icon={<CalendarPlus />}
+          iconPosition="start"
+          aria-label={te.assign}
+          onClick={onAssign}
+          disabled={dirty}
+        >
+          <span className="max-sm:hidden">{te.assign}</span>
+        </GlassButton>
       )}
-      <Button
-        size="sm"
-        className={cn("rounded-full px-4", !onAssign && "ml-auto sm:ml-0", !dirty && "bg-muted text-muted-foreground hover:bg-muted")}
+      <GlassButton
+        material="tinted"
+        className={cn("!h-11 bg-primary text-primary-foreground", buttonClassName)}
         onClick={onSave}
-        disabled={saving || blocked}
+        disabled={saving || blocked || !dirty}
         title={blocked ? te.fixToSave : undefined}
       >
-        {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+        {saving && <Loader2 className="h-4 w-4 animate-spin" />}
         {t.workout.editor.saveWorkout}
-      </Button>
+      </GlassButton>
+    </>
+  );
+}
+
+/** The step editor's bar (WE-2): ← Workouts · save state · Assign · Save */
+export function EditorBar({ isNew, onBack, ...actions }: SaveProps & ActionProps & { onBack: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <div className="sticky top-0 z-30 -mx-4 flex h-16 items-center gap-2 bg-background/90 px-4 backdrop-blur-md md:-mx-6 md:px-6">
+      <BackButton onClick={onBack} label={t.admin.nav.workouts} className="mr-auto" />
+      <SaveState dirty={actions.dirty} isNew={isNew} className="mr-1 hidden sm:block" />
+      <EditorActions {...actions} />
     </div>
   );
 }
@@ -110,24 +126,21 @@ export function LeaveConfirm({ open, onLeave, onStay }: { open: boolean; onLeave
   );
 }
 
-/** Edit / Preview on phones (WE-1); hidden from lg, where the preview is a column */
+/** Edit / Preview on phones (WE-1); the caller hides it where the preview has its own column */
 export function EditorTabs({ tab, onTab }: { tab: "edit" | "preview"; onTab: (t: "edit" | "preview") => void }) {
   const { t } = useLanguage();
   const te = t.admin.workoutEditor;
   return (
-    <div role="tablist" className="grid grid-cols-2 rounded-full bg-muted p-1 text-sm font-semibold lg:hidden">
-      {(["edit", "preview"] as const).map((k) => (
-        <button
-          key={k}
-          type="button"
-          role="tab"
-          aria-selected={tab === k}
-          onClick={() => onTab(k)}
-          className={cn("h-9 rounded-full transition-colors", tab === k ? "bg-background shadow-xs" : "text-muted-foreground")}
-        >
-          {k === "edit" ? te.tabEdit : te.tabPreview}
-        </button>
-      ))}
-    </div>
+    <GlassTabs
+      size="lg"
+      aria-label={te.previewTitle}
+      value={tab}
+      onValueChange={onTab}
+      options={[
+        { value: "edit", label: te.tabEdit },
+        { value: "preview", label: te.tabPreview },
+      ]}
+      className="!flex w-full [&>:not(canvas):not(svg)]:flex-1"
+    />
   );
 }

@@ -1,3 +1,4 @@
+import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { BackButton } from "@/components/BackButton";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import { modalityColors } from "@/utils/modalityColors";
 import { workoutLabels } from "@/utils/workoutLabels";
 import { enUS, ptBR } from "date-fns/locale";
 import { GrBike, GrRun, GrSwim } from "react-icons/gr";
-import { ChevronRight, Dumbbell, Plus, Search, X } from "lucide-react";
+import { ChevronRight, Dumbbell, Plus, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { WorkoutTypeTabs } from "@/components/admin/WorkoutTypeTabs";
@@ -226,14 +227,7 @@ export const CalendarAssignDialog = ({
             className="pl-9 pr-9 h-10 rounded-full"
           />
           {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label={ta.clearAll}
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <CloseButton size="xs" onClick={() => setSearchQuery("")} aria-label={ta.clearAll} className="!absolute right-2 top-1/2 -translate-y-1/2" />
           )}
         </div>
         {/* Modality filter — same as the workouts list */}

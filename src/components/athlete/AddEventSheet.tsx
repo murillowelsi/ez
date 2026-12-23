@@ -1,3 +1,4 @@
+import { CloseButton } from "@/components/CloseButton";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import {
 } from "@/services/athleteEventsService";
 import type { AthleteEvent, AthleteEventType, EventGoal } from "@/types/athleteEvent";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, ClipboardList, Loader2, Plus, Trash2, X } from "lucide-react";
+import { CalendarIcon, ClipboardList, Loader2, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import EventChecklistDrawer from "./EventChecklistDrawer";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -196,14 +197,7 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
                   }}
                   placeholder={te.fields.goalPlaceholder}
                 />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setGoals(goals.filter((x) => x.id !== g.id))}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
+                <CloseButton size="sm" aria-label={t.common.remove} onClick={() => setGoals(goals.filter((x) => x.id !== g.id))} />
               </div>
             ))}
           </div>

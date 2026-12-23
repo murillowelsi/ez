@@ -1,5 +1,6 @@
+import { CloseButton } from "@/components/CloseButton";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Flame, Loader2, MoreHorizontal, Send, Smile, Trash2, X } from "lucide-react";
+import { ChevronRight, Flame, Loader2, MoreHorizontal, Send, Smile, Trash2 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
@@ -321,15 +322,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
             <span className="text-muted-foreground">
               {t.timeline.comments.replyingTo} <span className="font-semibold text-foreground">@{replyingTo.authorName}</span>
             </span>
-            <GlassButton
-              tint={1}
-              size="sm"
-              onClick={cancelReply}
-              aria-label={t.timeline.comments.cancelReply}
-              className="w-8 !px-0"
-            >
-              <X className="h-4 w-4" aria-hidden />
-            </GlassButton>
+            <CloseButton size="sm" onClick={cancelReply} aria-label={t.timeline.comments.cancelReply} />
           </div>
         )}
 

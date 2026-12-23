@@ -8,6 +8,7 @@
  *     {children}
  *   </ResponsiveModal>
  */
+import { CloseButton } from "@/components/CloseButton";
 import {
   Drawer,
   DrawerClose,
@@ -21,7 +22,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -53,13 +53,9 @@ export function ResponsiveModal({
   children,
 }: ResponsiveModalProps) {
   const isMobile = useIsMobile();
-  const { t } = useLanguage();
   const body = cn("min-h-0", bodyClassName ?? "px-4 pb-6 overflow-y-auto flex-1");
   // A body that lays itself out (its own scrolling list) needs a height to fill
   const tall = fullHeight || !!bodyClassName;
-  // Visible close next to the title — swipe/backdrop alone isn't discoverable
-  const closeClass =
-    "-mr-2 -mt-2 h-10 w-10 shrink-0 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
   const footerNode = footer && (
     <div className="shrink-0 border-t border-border/50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
   );
@@ -85,9 +81,7 @@ export function ResponsiveModal({
               {description && <DrawerDescription>{description}</DrawerDescription>}
             </div>
             <DrawerClose asChild>
-              <Button type="button" variant="ghost" size="icon" className="-mt-1 rounded-full" aria-label={t.common.close}>
-                <X className="h-5 w-5" />
-              </Button>
+              <CloseButton className="-mt-1" />
             </DrawerClose>
           </DrawerHeader>
           <div className={body}>{children}</div>
@@ -118,8 +112,8 @@ export function ResponsiveModal({
                 <Dialog.Title className="text-lg font-semibold leading-none tracking-tight">{title}</Dialog.Title>
                 {description && <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>}
               </div>
-              <Dialog.Close className={closeClass} aria-label={t.common.close}>
-                <X className="h-5 w-5" />
+              <Dialog.Close asChild>
+                <CloseButton className="-mr-1 -mt-1" />
               </Dialog.Close>
             </div>
             <div className={body}>{children}</div>

@@ -1,7 +1,8 @@
+import { CloseButton } from "@/components/CloseButton";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { ChevronRight, MessageSquareQuote, X } from "lucide-react";
+import { ChevronRight, MessageSquareQuote } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -80,17 +81,14 @@ export function LeaveTestimonialBanner({ mode }: LeaveTestimonialBannerProps) {
           <span className="hidden min-[420px]:inline">{tt.nudgeText} </span>
           <span className="font-semibold text-primary-ink">{tt.nudgeCta}</span>
         </Link>
-        <Button type="button" variant="ghost" size="icon"
-         
+        <CloseButton
+          size="sm"
           onClick={() => {
             snoozeNudge(user.uid);
             setSnoozed(true);
           }}
           aria-label={tt.nudgeDismiss}
-          className="h-10 w-10 shrink-0 rounded-full"
-        >
-          <X className="h-4 w-4" />
-        </Button>
+        />
       </GlassSurface>
     );
   }
