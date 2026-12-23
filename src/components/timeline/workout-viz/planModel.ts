@@ -14,11 +14,12 @@ export interface PlanTotals {
   /** Only when every step is by time (else it would count just the rests) */
   seconds?: number;
   km?: number;
-  /** Lowest and highest zone (HR or power) among the steps */
+  /** Lowest and highest zone (HR, power or pace) among the steps */
   zones?: [number, number];
 }
 
 const EASY = new Set(["warmup", "cooldown", "recovery", "rest"]);
+const ZONES = new Set(["heartRateZone", "powerZone", "paceZone"]);
 /** Seconds per metre when a distance step has no pace: only to size the bar */
 const SEC_PER_M: Record<string, number> = { running: 0.33, cycling: 0.12, swimming: 1.2 };
 const MAX_BARS = 40;
@@ -61,7 +62,7 @@ type RankKind = "zone" | "pace" | "value";
 const rank = (s: WorkoutStage): { kind: RankKind; value: number } | undefined => {
   const i = s.intensity;
   if (!i || i.type === "none") return undefined;
-  if ((i.type === "heartRateZone" || i.type === "powerZone") && typeof i.value === "number") return { kind: "zone", value: i.value };
+  if (ZONES.has(i.type) && typeof i.value === "number") return { kind: "zone", value: i.value };
   if (isPace(i.type)) {
     const p = i.min ?? i.value;
     return typeof p === "number" && p > 0 ? { kind: "pace", value: 1 / p } : undefined;
@@ -104,7 +105,7 @@ export const planTotals = (workout: Workout): PlanTotals => {
   const meters = steps.reduce((sum, s) => sum + (stepMeters(s) ?? 0), 0);
   if (meters > 0) totals.km = meters / 1000;
   const zones = steps
-    .filter((s) => (s.intensity?.type === "heartRateZone" || s.intensity?.type === "powerZone") && typeof s.intensity.value === "number")
+    .filter((s) => ZONES.has(s.intensity?.type) && typeof s.intensity.value === "number")
     .map((s) => s.intensity.value as number);
   if (zones.length) totals.zones = [Math.min(...zones), Math.max(...zones)];
   return totals;

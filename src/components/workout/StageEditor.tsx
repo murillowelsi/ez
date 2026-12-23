@@ -124,8 +124,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
     if (type === "cadence" || type === "bikeCadence") unit = "rpm";
     if (type === "customHeartRate") unit = "bpm";
     if (type === "customPower") unit = "W";
-    if (type === "heartRateZone") defaultValue = 1;
-    if (type === "powerZone") defaultValue = 1;
+    if (type === "heartRateZone" || type === "powerZone" || type === "paceZone") defaultValue = 1;
 
     onChange({
       ...stage,
@@ -180,26 +179,8 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
   const getIntensityLabel = () =>
     stage.intensity.type === "none" ? se.value : L.intensity(stage.intensity.type);
 
-  // Real bpm / W ranges depend on each athlete's profile (not stored yet), so only the zone
-  const zone = (n: number, _range: string) => se.zone.replace("{{n}}", String(n));
-
-  const heartRateZones = [
-    { value: 1, label: zone(1, "101-121 bpm") },
-    { value: 2, label: zone(2, "121-141 bpm") },
-    { value: 3, label: zone(3, "141-159 bpm") },
-    { value: 4, label: zone(4, "159-181 bpm") },
-    { value: 5, label: zone(5, "181-201 bpm") },
-  ];
-
-  const powerZones = [
-    { value: 1, label: zone(1, "0-110 W") },
-    { value: 2, label: zone(2, "110-150 W") },
-    { value: 3, label: zone(3, "150-185 W") },
-    { value: 4, label: zone(4, "185-220 W") },
-    { value: 5, label: zone(5, "220-260 W") },
-    { value: 6, label: zone(6, "260-310 W") },
-    { value: 7, label: zone(7, "310+ W") },
-  ];
+  // Only the zone: its bpm, watts or pace differ per athlete (athleteRecords/{id}/zones)
+  const zoneCount = stage.intensity.type === "powerZone" ? 7 : ["heartRateZone", "paceZone"].includes(stage.intensity.type) ? 5 : 0;
 
   return (
     <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4">
@@ -496,7 +477,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
             </div>
           )}
 
-          {stage.intensity.type === "heartRateZone" && (
+          {zoneCount > 0 && (
             <div className="space-y-1.5">
               <Label>{getIntensityLabel()}</Label>
               <Select
@@ -507,30 +488,9 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {heartRateZones.map((zone) => (
-                    <SelectItem key={zone.value} value={String(zone.value)}>
-                      {zone.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {stage.intensity.type === "powerZone" && (
-            <div className="space-y-1.5">
-              <Label>{getIntensityLabel()}</Label>
-              <Select
-                value={String(stage.intensity.value || 1)}
-                onValueChange={handleIntensityZoneChange}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {powerZones.map((zone) => (
-                    <SelectItem key={zone.value} value={String(zone.value)}>
-                      {zone.label}
+                  {Array.from({ length: zoneCount }, (_, i) => (
+                    <SelectItem key={i + 1} value={String(i + 1)}>
+                      {se.zone.replace("{{n}}", String(i + 1))}
                     </SelectItem>
                   ))}
                 </SelectContent>

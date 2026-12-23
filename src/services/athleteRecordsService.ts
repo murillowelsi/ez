@@ -14,6 +14,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
+import { ZONE_KINDS, type AthleteZones, type ZoneKind, type ZoneSetting } from "@/utils/zones";
 
 // Kept apart from users/{uid}, which every signed-in user can read.
 const RECORDS_COLLECTION = "athleteRecords";
@@ -42,6 +43,9 @@ type NoteInput = Pick<AthleteNote, "text" | "color">;
 const recordRef = (athleteId: string) => doc(db, RECORDS_COLLECTION, athleteId);
 const painRef = (athleteId: string) => collection(db, RECORDS_COLLECTION, athleteId, "painEntries");
 const notesRef = (athleteId: string) => collection(db, RECORDS_COLLECTION, athleteId, "notes");
+
+// One document, readable by that athlete
+const zonesRef = (athleteId: string) => doc(db, RECORDS_COLLECTION, athleteId, "zones", "main");
 
 // The first version kept one long text on the record itself; it shows as one more note
 const LEGACY_NOTE_ID = "legacy";
@@ -128,8 +132,31 @@ export const addPainEntry = (athleteId: string, entry: Omit<PainEntry, "id" | "c
 export const deletePainEntry = (athleteId: string, entryId: string) =>
   deleteDoc(doc(db, RECORDS_COLLECTION, athleteId, "painEntries", entryId));
 
+export const subscribeToAthleteZones = (
+  athleteId: string,
+  onData: (zones: AthleteZones) => void,
+  onError: (error: Error) => void
+) =>
+  onSnapshot(
+    zonesRef(athleteId),
+    (snap) => {
+      const data = snap.data() ?? {};
+      onData(Object.fromEntries(ZONE_KINDS.filter((kind) => data[kind]).map((kind) => [kind, data[kind]])));
+    },
+    onError
+  );
+
+/** Replaces one kind of zones and leaves the others alone */
+export const saveAthleteZone = (athleteId: string, kind: ZoneKind, setting: ZoneSetting, updatedBy: string) =>
+  setDoc(
+    zonesRef(athleteId),
+    { [kind]: setting, updatedBy, updatedAt: serverTimestamp() },
+    { mergeFields: [kind, "updatedBy", "updatedAt"] }
+  );
+
 export const deleteAthleteRecord = async (athleteId: string): Promise<void> => {
   const [entries, notes] = await Promise.all([getDocs(painRef(athleteId)), getDocs(notesRef(athleteId))]);
   await Promise.all([...entries.docs, ...notes.docs].map((d) => deleteDoc(d.ref)));
+  await deleteDoc(zonesRef(athleteId));
   await deleteDoc(recordRef(athleteId));
 };

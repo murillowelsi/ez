@@ -49,6 +49,7 @@ const pace = (v: number) => {
 export const stageTarget = ({ intensity: i }: WorkoutStage): string => {
   if (!i || i.type === "none") return "";
   if (i.type === "heartRateZone" || i.type === "powerZone") return i.value !== undefined ? `Z${i.value}` : "";
+  if (i.type === "paceZone") return i.value !== undefined ? `Z${i.value} pace` : "";
   if (i.type === "effortBased") return i.value !== undefined ? `RPE ${i.value}` : "";
   const isPace = i.type === "pace" || i.type === "targetPace" || i.type === "cssBasedPace";
   const show = (v: number) => (isPace ? pace(v) : String(v));
@@ -136,7 +137,7 @@ export const workoutProfile = (w: Workout): ProfileBar[] =>
     ? []
     : flatten(w.stages ?? []).map((s) => {
         const i = s.intensity;
-        const zone = (i?.type === "heartRateZone" || i?.type === "powerZone") && i.value ? i.value : undefined;
+        const zone = (i?.type === "heartRateZone" || i?.type === "powerZone" || i?.type === "paceZone") && i.value ? i.value : undefined;
         const effort = i?.type === "effortBased" && i.value ? Math.ceil(i.value / 2) : undefined;
         const level = zone ?? effort ?? (REST.includes(s.type) ? 1 : s.type === "interval" ? 4 : 2);
         return { weight: roughSeconds(s, w.type), level: Math.min(5, Math.max(1, Math.round(level))) };

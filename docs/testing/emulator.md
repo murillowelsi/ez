@@ -60,6 +60,7 @@ Log in at `/login`. Team invite link: `/join/demo-invite-token`.
   | `demo-tl-carla-old-run`, `demo-tl-ana-old-strength` | Posts 18 and 30 days old (relative dates, pagination) |
 
   Photos are generated SVG placeholders (`data:` URIs labelled "Foto fictícia"), not real photos, and need no network.
+- Training zones for Ana (all four kinds) and Bruno (heart rate set by hand, run pace); Carla has none, so her workouts only show "Z2".
 - 3 athlete events, subscription history, 3 testimonials (2 approved).
 
 All names, e-mails and numbers are invented. Never add real athlete data to `scripts/emulator/seed.mjs`.

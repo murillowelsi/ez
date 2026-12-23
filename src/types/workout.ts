@@ -75,9 +75,9 @@ export type DurationUnit = "km" | "m" | "mi" | "min" | "sec" | "kcal" | "bpm" | 
 
 // Intensity goal types
 // Common: none, heartRateZone, customHeartRate, powerZone, customPower
-// Running: pace, cadence
+// Running: pace, paceZone, cadence
 // Cycling: speed, bikeCadence
-// Swimming: effortBased, targetPace, cssBasedPace
+// Swimming: effortBased, paceZone, targetPace, cssBasedPace
 export type IntensityType =
   | "none"
   | "pace"
@@ -85,6 +85,7 @@ export type IntensityType =
   | "heartRateZone"
   | "customHeartRate"
   | "powerZone"
+  | "paceZone"
   | "customPower"
   | "speed"
   | "bikeCadence"
@@ -99,6 +100,7 @@ export const intensityLabels: Record<IntensityType, string> = {
   heartRateZone: "Heart Rate Zone",
   customHeartRate: "Custom Heart Rate",
   powerZone: "Power Zone",
+  paceZone: "Pace Zone",
   customPower: "Custom Power",
   speed: "Speed",
   bikeCadence: "Bike Cadence",
@@ -109,9 +111,9 @@ export const intensityLabels: Record<IntensityType, string> = {
 
 // Intensity types available per workout type
 export const intensityTypesByWorkout: Record<WorkoutType, IntensityType[]> = {
-  running: ["none", "pace", "cadence", "heartRateZone", "customHeartRate", "powerZone", "customPower"],
+  running: ["none", "pace", "paceZone", "cadence", "heartRateZone", "customHeartRate", "powerZone", "customPower"],
   cycling: ["none", "speed", "bikeCadence", "heartRateZone", "customHeartRate", "powerZone", "customPower"],
-  swimming: ["none", "effortBased", "targetPace", "cssBasedPace"],
+  swimming: ["none", "effortBased", "paceZone", "targetPace", "cssBasedPace"],
   strength: [],
 };
 

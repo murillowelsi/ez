@@ -40,7 +40,9 @@ import {
   getYouTubeVideoId,
 } from "@/types/exercise";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
-import type { WorkoutStage } from "@/types/workout";
+import type { WorkoutStage, WorkoutType } from "@/types/workout";
+import { useAthleteZones } from "@/hooks/useAthleteZones";
+import { athleteRange, type AthleteZones } from "@/utils/zones";
 import { durationUnitLabel, workoutLabels, type WorkoutLabels } from "@/utils/workoutLabels";
 import { pacePer100m, pacePerKm, swimDistanceMeters } from "@/utils/activityFormat";
 import { formatDuration as formatElapsed, nextDurationInput, normalizeDurationInput, parseDuration, type DurationInputMode } from "@/utils/durationInput";
@@ -147,11 +149,12 @@ const stepSecondsLabel = (sec: number) => {
   return s ? `${m}:${String(s).padStart(2, "0")}` : `${m} min`;
 };
 
-/** Target as a chip: "Z2", "Pace 5:00–5:30 /km", ... (pace always in mm:ss) */
-const intensityChip = (stage: WorkoutStage, L: WorkoutLabels, t: TranslationsType): { kind: string; value: string } | null => {
+/** Target as a chip: "Z2 114–133 bpm" (`range`: that zone for this athlete), "Pace 5:00–5:30 /km", ... (pace always in mm:ss) */
+const intensityChip = (stage: WorkoutStage, L: WorkoutLabels, t: TranslationsType, range?: string): { kind: string; value: string } | null => {
   const i = stage.intensity;
   if (!i || i.type === "none") return null;
-  if ((i.type === "heartRateZone" || i.type === "powerZone") && i.value !== undefined) return { kind: `Z${i.value}`, value: "" };
+  if ((i.type === "heartRateZone" || i.type === "powerZone") && i.value !== undefined) return { kind: `Z${i.value}`, value: range ?? "" };
+  if (i.type === "paceZone" && i.value !== undefined) return { kind: `Z${i.value}`, value: range ?? t.athlete.workoutView.paceChip };
   const text = formatIntensity(stage, L, t);
   if (!text) return null;
   return { kind: isPaceType(i.type) ? t.athlete.workoutView.paceChip : L.intensity(i.type), value: text };
@@ -162,10 +165,10 @@ const intensityChip = (stage: WorkoutStage, L: WorkoutLabels, t: TranslationsTyp
  * name, duration on the right, the target as a chip and the coach's note — all
  * visible, nothing to expand (docs/design/workout-screens §2.1).
  */
-const StepRow = ({ stage, sport, t, nested = false }: { stage: WorkoutStage; sport: string; t: TranslationsType; nested?: boolean }) => {
+const StepRow = ({ stage, sport, workoutType, zones, t, nested = false }: { stage: WorkoutStage; sport: string; workoutType: WorkoutType; zones: AthleteZones | null; t: TranslationsType; nested?: boolean }) => {
   const L = workoutLabels(t);
   const easy = stage.type === "warmup" || stage.type === "cooldown" || stage.type === "recovery" || stage.type === "rest";
-  const chip = intensityChip(stage, L, t);
+  const chip = intensityChip(stage, L, t, athleteRange(stage.intensity, workoutType, zones));
   const swim = formatSwimmingDetails(stage, L);
   return (
     <li className={cn("relative flex gap-3", nested ? "py-1.5" : "py-2")}>
@@ -197,7 +200,7 @@ const StepRow = ({ stage, sport, t, nested = false }: { stage: WorkoutStage; spo
 };
 
 /** All steps open, in order, with repeats as a dashed block */
-const StageTimeline = ({ stages, sport, workoutType, t }: { stages: WorkoutStage[]; sport: string; workoutType: string; t: TranslationsType }) => (
+const StageTimeline = ({ stages, sport, workoutType, zones, t }: { stages: WorkoutStage[]; sport: string; workoutType: WorkoutType; zones: AthleteZones | null; t: TranslationsType }) => (
   <ol className="relative space-y-1 before:absolute before:bottom-3 before:left-[5px] before:top-3 before:w-px before:bg-border">
     {stages.map((stage) =>
       stage.type === "repeat" ? (
@@ -213,12 +216,12 @@ const StageTimeline = ({ stages, sport, workoutType, t }: { stages: WorkoutStage
           </div>
           <ol className="ml-[-2px]">
             {(stage.stages ?? []).map((nested) => (
-              <StepRow key={nested.id} stage={nested} sport={sport} t={t} nested />
+              <StepRow key={nested.id} stage={nested} sport={sport} workoutType={workoutType} zones={zones} t={t} nested />
             ))}
           </ol>
         </li>
       ) : (
-        <StepRow key={stage.id} stage={stage} sport={sport} t={t} />
+        <StepRow key={stage.id} stage={stage} sport={sport} workoutType={workoutType} zones={zones} t={t} />
       )
     )}
   </ol>
@@ -472,6 +475,7 @@ const AthleteWorkoutView = () => {
     paceManuallyEdited: false,
     stageInputs: [],
   });
+  const { zones } = useAthleteZones(user?.uid);
   // How the elapsed-time field groups digits (see nextDurationInput)
   const elapsedMode = useRef<DurationInputMode>("auto");
 
@@ -1015,7 +1019,7 @@ const AthleteWorkoutView = () => {
           ) : (
             <>
               <h2 className="mb-2 text-base font-bold">{t.athlete.workoutView.stagesSection}</h2>
-              <StageTimeline stages={workout.stages} sport={sportKey(workout.type)} workoutType={workout.type} t={t} />
+              <StageTimeline stages={workout.stages} sport={sportKey(workout.type)} workoutType={workout.type} zones={zones} t={t} />
             </>
           )}
         </div>

@@ -19,6 +19,7 @@ export const targetChip = (s: WorkoutStage, t: TranslationsType): { kind: string
   const i = s.intensity;
   if (!i || i.type === "none") return null;
   if ((i.type === "heartRateZone" || i.type === "powerZone") && i.value !== undefined) return { kind: `Z${i.value}`, value: "" };
+  if (i.type === "paceZone" && i.value !== undefined) return { kind: `Z${i.value}`, value: t.athlete.workoutView.paceChip };
   if (isPace(i.type)) {
     const lo = paceToText(i.min ?? i.value);
     const hi = i.max !== undefined ? paceToText(i.max) : "";

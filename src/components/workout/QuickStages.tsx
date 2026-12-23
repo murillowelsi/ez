@@ -56,7 +56,7 @@ export function QuickStages({ sport, stages, onChange }: Props) {
     const name = L.stage(s.type);
     const counted = s.duration.type === "time" || s.duration.type === "distance";
     const unit = s.duration.unit ?? "min";
-    const zoned = sport !== "swimming" && ["none", "heartRateZone", "powerZone"].includes(s.intensity.type);
+    const zoned = s.intensity.type === "paceZone" || (sport !== "swimming" && ["none", "heartRateZone", "powerZone"].includes(s.intensity.type));
     const zones = s.intensity.type === "powerZone" ? 7 : 5;
     const removable = s.type === "warmup" || s.type === "cooldown";
     return (
@@ -92,7 +92,7 @@ export function QuickStages({ sport, stages, onChange }: Props) {
               value={s.intensity.type === "none" ? "0" : String(s.intensity.value ?? 0)}
               onValueChange={(v) =>
                 patch(s.id, {
-                  intensity: v === "0" ? { type: "none" } : { type: s.intensity.type === "powerZone" ? "powerZone" : "heartRateZone", value: Number(v) },
+                  intensity: v === "0" ? { type: "none" } : { type: s.intensity.type === "none" ? "heartRateZone" : s.intensity.type, value: Number(v) },
                 })
               }
             >

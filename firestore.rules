@@ -134,12 +134,18 @@ service cloud.firestore {
 
     // Coach's record of an athlete (health data). The notes are the coach's own: admins only.
     // The pain history is shared with that athlete, who reads it all, adds entries as
-    // themself and deletes only their own. Nobody else reads any of it.
+    // themself and deletes only their own. The training zones are shared read-only.
+    // Nobody else reads any of it.
     match /athleteRecords/{athleteId} {
       allow read, write: if isAdmin();
 
       match /notes/{noteId} {
         allow read, write: if isAdmin();
+      }
+
+      match /zones/{zoneId} {
+        allow read: if isAdmin() || (request.auth != null && request.auth.uid == athleteId);
+        allow write: if isAdmin();
       }
 
       match /painEntries/{entryId} {

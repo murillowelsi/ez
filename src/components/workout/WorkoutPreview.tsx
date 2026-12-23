@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { WorkoutPlanCard } from "@/components/athlete/WorkoutPlanCard";
 import { sportKey } from "@/components/timeline/sport";
 import { workoutLabels } from "@/utils/workoutLabels";
+import { athleteRange, type AthleteZones } from "@/utils/zones";
 import { stepLine } from "./stageText";
 
 /**
@@ -26,8 +27,8 @@ export function WorkoutPreview({ form, highlightId, className }: { form: Workout
   );
 }
 
-/** What is in the workout: its exercises, or its steps */
-export function WorkoutSteps({ workout: form, highlightId }: { workout: WorkoutFormData; highlightId?: string | null }) {
+/** What is in the workout: its exercises, or its steps (with what each zone means for the athlete, when given theirs) */
+export function WorkoutSteps({ workout: form, highlightId, zones }: { workout: WorkoutFormData; highlightId?: string | null; zones?: AthleteZones | null }) {
   return (
     form.type === "strength" ? (
         <ol className="space-y-1.5">
@@ -46,25 +47,32 @@ export function WorkoutSteps({ workout: form, highlightId }: { workout: WorkoutF
           ))}
         </ol>
       ) : (
-        <PreviewSteps stages={form.stages ?? []} sport={sportKey(form.type)} highlightId={highlightId} />
+        <PreviewSteps stages={form.stages ?? []} type={form.type} highlightId={highlightId} zones={zones} />
       )
   );
 }
 
-function PreviewSteps({ stages, sport, highlightId }: { stages: WorkoutStage[]; sport: string; highlightId?: string | null }) {
+function PreviewSteps({ stages, type, highlightId, zones }: { stages: WorkoutStage[]; type: WorkoutFormData["type"]; highlightId?: string | null; zones?: AthleteZones | null }) {
   const { t } = useLanguage();
   const L = workoutLabels(t);
-  const row = (s: WorkoutStage) => (
+  const sport = sportKey(type);
+  const row = (s: WorkoutStage) => {
+    const range = athleteRange(s.intensity, type, zones);
+    return (
     <li key={s.id} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm", highlightId === s.id && "bg-primary/10 ring-1 ring-primary/60")}>
       <span
         aria-hidden
         className="h-2.5 w-2.5 shrink-0 rounded-full"
         style={{ backgroundColor: `hsl(var(--sport-${sport}) / ${["warmup", "cooldown", "recovery", "rest"].includes(s.type) ? 0.4 : 1})` }}
       />
-      <span className="min-w-0 flex-1 truncate font-medium">{L.stage(s.type)}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{L.stage(s.type)}</span>
+        {range && <span className="block text-xs tabular-nums text-muted-foreground">{range}</span>}
+      </span>
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{stepLine(s, t)}</span>
     </li>
-  );
+    );
+  };
   return (
     <ol className="space-y-0.5">
       {stages.map((s) =>

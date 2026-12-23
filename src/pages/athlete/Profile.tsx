@@ -6,6 +6,7 @@ import ActivityCard from "@/components/athlete/ActivityCard";
 import EventCard from "@/components/athlete/EventCard";
 import AddEventSheet from "@/components/athlete/AddEventSheet";
 import { PainHistory } from "@/components/athlete/PainHistory";
+import { ZonesPanel } from "@/components/athlete/ZonesPanel";
 import { ProgressSummaryChart } from "@/components/athlete/ProgressSummaryChart";
 import { StrengthProgressChart } from "@/components/athlete/StrengthProgressChart";
 import { TrainingLogCalendar } from "@/components/athlete/TrainingLogCalendar";
@@ -270,8 +271,9 @@ const AthleteProfile = () => {
             )}
           </TabsContent>
 
-          <TabsContent value="pain" className="mt-4">
+          <TabsContent value="pain" className="mt-4 space-y-4">
             {user && <PainHistory athleteId={user.uid} className="rounded-3xl" />}
+            {user && <ZonesPanel athleteId={user.uid} readOnly />}
           </TabsContent>
 
           <TabsContent value="activities" className="mt-4 space-y-5">

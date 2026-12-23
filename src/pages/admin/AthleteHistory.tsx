@@ -1,6 +1,7 @@
 import { BackButton } from "@/components/BackButton";
 import AdminLayout from "@/components/AdminLayout";
 import AthleteRecord from "@/components/admin/AthleteRecord";
+import { ZonesPanel } from "@/components/athlete/ZonesPanel";
 import ActivityCard from "@/components/athlete/ActivityCard";
 import { ProgressSummaryChart } from "@/components/athlete/ProgressSummaryChart";
 import { TrainingLogCalendar } from "@/components/athlete/TrainingLogCalendar";
@@ -124,6 +125,8 @@ const AdminAthleteHistory = () => {
         { value: "progress", label: tp.tabs.progress },
         { value: "activities", label: tp.tabs.activities },
         { value: "events", label: tp.tabs.events },
+        // Five tabs do not fit a phone: there the zones are part of the record
+        ...(isMobile ? [] : [{ value: "zones", label: t.zones.title }]),
         { value: "record", label: ta.record.tab },
       ]}
       className={cn(isMobile && "!flex w-full [&>:not(canvas):not(svg)]:flex-1")}
@@ -298,8 +301,13 @@ const AdminAthleteHistory = () => {
           )}
         </TabsContent>
 
+        <TabsContent value="zones" className="mt-0 min-h-0 md:flex-1 md:overflow-y-auto">
+          <ZonesPanel key={athlete.id} athleteId={athlete.id} />
+        </TabsContent>
+
         <TabsContent value="record" className="mt-0 min-h-0 md:flex-1">
           <AthleteRecord key={athlete.id} athleteId={athlete.id} />
+          {isMobile && <ZonesPanel athleteId={athlete.id} className="mt-6" />}
         </TabsContent>
       </Tabs>
 

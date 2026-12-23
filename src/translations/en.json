@@ -453,6 +453,7 @@
       "heartRateZone": "Heart Rate Zone",
       "customHeartRate": "Custom Heart Rate",
       "powerZone": "Power Zone",
+      "paceZone": "Pace Zone",
       "customPower": "Custom Power",
       "speed": "Speed",
       "bikeCadence": "Bike Cadence",
@@ -487,6 +488,37 @@
     },
     "hrZone": "HR Zone",
     "powerZoneShort": "Power Zone"
+  },
+  "zones": {
+    "title": "Zones",
+    "coachHint": "Fill in one number and the zones are worked out. The athlete sees them, and every workout with zones shows their own range.",
+    "athleteHint": "Your training zones, set by your coach.",
+    "upTo": "up to",
+    "adjust": "Adjust",
+    "automatic": "Automatic",
+    "baseError": "Use a value between {{min}} and {{max}}.",
+    "orderError": "Fill in every zone, each one higher than the last.",
+    "paceOrderError": "Fill in every zone as mm:ss, each one faster than the last.",
+    "loadError": "Could not load the zones.",
+    "saveError": "Could not save the zones.",
+    "kinds": {
+      "hr": {
+        "title": "Heart rate",
+        "base": "Max heart rate"
+      },
+      "runPace": {
+        "title": "Run pace",
+        "base": "Threshold pace"
+      },
+      "power": {
+        "title": "Bike power",
+        "base": "Threshold power (FTP)"
+      },
+      "swimPace": {
+        "title": "Swim pace",
+        "base": "Threshold pace (CSS)"
+      }
+    }
   },
   "notifications": {
     "blocked": "Notifications are blocked. To enable them, click the padlock in the browser bar and allow notifications.",
@@ -1662,7 +1694,7 @@
         "activities": "Activities",
         "events": "Events",
         "progress": "Progress",
-        "pain": "Pain"
+        "pain": "Record"
       },
       "stats": {
         "planned": "Planned",

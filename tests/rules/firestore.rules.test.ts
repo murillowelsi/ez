@@ -374,6 +374,17 @@ describe("athlete records (private notes, shared pain history)", () => {
     }
   });
 
+  it("lets the coach write the zones and only that athlete read them", async () => {
+    const zones = (uid: string) => doc(record(uid), "zones", "main");
+    await assertSucceeds(setDoc(zones(COACH), { hr: { base: 190 } }));
+    await assertSucceeds(getDoc(zones(ANA)));
+    await assertFails(setDoc(zones(ANA), { hr: { base: 200 } }));
+    await assertFails(deleteDoc(zones(ANA)));
+    await assertFails(getDoc(zones(BRUNO)));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "athleteRecords", ANA, "zones", "main")));
+    await assertSucceeds(deleteDoc(zones(COACH)));
+  });
+
   it("lets the athlete read the pain history, add to it and delete only their own entries", async () => {
     await assertSucceeds(setDoc(pain(COACH, "byCoach"), entry(COACH)));
     await assertSucceeds(setDoc(pain(ANA, "byAna"), entry(ANA)));

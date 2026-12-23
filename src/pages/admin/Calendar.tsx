@@ -3,6 +3,7 @@ import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTa
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { SOFT_BUTTON } from "@/components/admin/dashboard/styles";
+import { useAthleteZones } from "@/hooks/useAthleteZones";
 import { WorkoutSteps } from "@/components/workout/WorkoutPreview";
 import { ChatService } from "@/services/chat";
 import AdminLayout from "@/components/AdminLayout";
@@ -524,6 +525,7 @@ const AdminCalendar = () => {
   const [copyingWorkout, setCopyingWorkout] = useState(false);
   const [selectedAssignment, setSelectedAssignment] =
     useState<AssignmentWithDetails | null>(null);
+  const { zones: selectedZones } = useAthleteZones(selectedAssignment?.athleteId);
   const [deletingAssignment, setDeletingAssignment] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   // The day whose workouts the phone lists under the month
@@ -1035,7 +1037,7 @@ const AdminCalendar = () => {
 
             <div className={cn("grid gap-4", hasResult && "md:grid-cols-2")}>
               <div className="min-w-0 space-y-3">
-                <WorkoutSteps workout={selectedAssignment.workout} />
+                <WorkoutSteps workout={selectedAssignment.workout} zones={selectedZones} />
                 {selectedAssignment.workout.notes && (
                   <div>
                     <p className="mb-1 text-sm text-muted-foreground">{t.admin.calendar.notes}</p>

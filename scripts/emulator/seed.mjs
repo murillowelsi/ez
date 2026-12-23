@@ -641,6 +641,11 @@ for (const n of notifications) {
   put(db.doc(`users/${n.uid}/timelineNotifications/${n.id}`), { postId: n.postId, ...n.data });
   put(db.doc(`timeline_posts/${n.postId}/notificationRefs/${n.id}`), { userId: n.uid, notificationId: n.id });
 }
+// Two athletes with different zones, so the same workout reads differently; Carla has none
+for (const [uid, zones] of [
+  [ANA, { hr: { base: 188 }, runPace: { base: 315 }, power: { base: 190 }, swimPace: { base: 112 } }],
+  [BRUNO, { hr: { base: 200, limits: [125, 145, 162, 180] }, runPace: { base: 280 } }],
+]) put(db.doc(`athleteRecords/${uid}/zones/main`), { ...zones, updatedBy: COACH, updatedAt: NOW });
 for (const e of events) put(db.doc(`athleteEvents/${e.id}`), { ...e.data, createdAt: ts(addDays(-30)), updatedAt: NOW });
 for (const t of testimonials) put(db.doc(`testimonials/${t.id}`), { ...t.data, createdAt: ts(addDays(-15)), updatedAt: NOW });
 

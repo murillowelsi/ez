@@ -453,6 +453,7 @@
       "heartRateZone": "Zona de FC",
       "customHeartRate": "FC Personalizada",
       "powerZone": "Zona de Potência",
+      "paceZone": "Zona de ritmo",
       "customPower": "Potência Personalizada",
       "speed": "Velocidade",
       "bikeCadence": "Cadência na Bike",
@@ -487,6 +488,37 @@
     },
     "hrZone": "Zona FC",
     "powerZoneShort": "Zona de Potência"
+  },
+  "zones": {
+    "title": "Zonas",
+    "coachHint": "Preencha um número e as zonas são calculadas. O atleta vê as zonas, e cada treino com zonas mostra a faixa dessa pessoa.",
+    "athleteHint": "Suas zonas de treino, definidas pelo seu treinador.",
+    "upTo": "até",
+    "adjust": "Ajustar",
+    "automatic": "Automático",
+    "baseError": "Use um valor entre {{min}} e {{max}}.",
+    "orderError": "Preencha todas as zonas, cada uma maior que a anterior.",
+    "paceOrderError": "Preencha todas as zonas em mm:ss, cada uma mais rápida que a anterior.",
+    "loadError": "Não foi possível carregar as zonas.",
+    "saveError": "Não foi possível salvar as zonas.",
+    "kinds": {
+      "hr": {
+        "title": "Frequência cardíaca",
+        "base": "FC máxima"
+      },
+      "runPace": {
+        "title": "Ritmo de corrida",
+        "base": "Ritmo de limiar"
+      },
+      "power": {
+        "title": "Potência na bike",
+        "base": "Potência de limiar (FTP)"
+      },
+      "swimPace": {
+        "title": "Ritmo de natação",
+        "base": "Ritmo de limiar (CSS)"
+      }
+    }
   },
   "notifications": {
     "blocked": "Notificações bloqueadas. Para ativar, clique no cadeado na barra do navegador e permita as notificações.",
@@ -1662,7 +1694,7 @@
         "activities": "Atividades",
         "events": "Eventos",
         "progress": "Progresso",
-        "pain": "Dores"
+        "pain": "Ficha"
       },
       "stats": {
         "planned": "Planejados",
