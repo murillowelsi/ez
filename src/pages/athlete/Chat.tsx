@@ -337,7 +337,7 @@ export default function AthleteChat() {
                 </div>
             </div>
         <ResponsiveModal open={isNewChatOpen} onOpenChange={setIsNewChatOpen} title={t.athlete.chat.newMessage}>
-            <div className="p-2 space-y-4">
+            <div className="space-y-4">
                 {/* Search only pays off with many coaches; no autofocus, so the iOS keyboard doesn't pop up and push the sheet off screen */}
                 {admins.length > 6 && (
                     <div className="relative">

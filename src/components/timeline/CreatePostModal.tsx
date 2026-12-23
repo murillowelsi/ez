@@ -487,7 +487,7 @@ export function CreatePostModal({
           open={open}
           onOpenChange={(next) => !submitting && onOpenChange(next)}
           title={heading}
-          className="h-fit w-[min(36rem,calc(100%-2rem))] min-w-0"
+          className="h-fit"
           bodyClassName="max-h-[calc(100dvh-14rem)] overflow-y-auto pb-2"
           footer={
             <div className="flex items-center gap-2">
@@ -524,10 +524,9 @@ export function CreatePostModal({
   return (
     <div role="dialog" aria-modal="true" aria-label={heading} data-state="open" className="fixed inset-0 z-toast bg-background flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-3 h-14 shrink-0">
+      <div className="flex items-center justify-between px-4 h-16 shrink-0">
+        <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>
         <CloseButton onClick={() => onOpenChange(false)} disabled={submitting} />
-        <span className="font-bold text-base">{heading}</span>
-        <span className="w-10" />
       </div>
 
       {/* Scrollable body */}

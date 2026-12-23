@@ -29,9 +29,6 @@ interface Props {
   /** Pre-ticked athletes (e.g. assigning from an athlete's page) */
   preSelectedAthleteIds?: string[];
   onDone: (result: AssignResult) => void;
-  onCancel: () => void;
-  /** Shown as the secondary action instead of Cancel (wizard steps) */
-  onBack?: () => void;
 }
 
 /**
@@ -39,7 +36,7 @@ interface Props {
  * search) or a team, one or more days, optional weekly repeat. Used by every
  * assign entry point so they all behave the same.
  */
-export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, onDone, onCancel, onBack }: Props) {
+export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, onDone }: Props) {
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const ta = t.admin.assign;
@@ -311,10 +308,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
             : ""}
           {hasPastDay && <span className="text-amber-500"> · {ta.pastDate}</span>}
         </p>
-        <Button variant="outline" onClick={onBack ?? onCancel} disabled={submitting}>
-          {onBack ? ta.back : ta.cancel}
-        </Button>
-        <Button onClick={handleSubmit} disabled={!canSubmit}>
+        <Button className="h-11 px-8 max-sm:w-full" onClick={handleSubmit} disabled={!canSubmit}>
           {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
           {ta.submit}
         </Button>

@@ -1,10 +1,11 @@
+import { ActionMenu } from "@/components/ui/action-menu";
+import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { ListItemCard } from "@/components/shared/ListItemCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/glass/AppButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
@@ -94,7 +95,7 @@ const AthleteWorkoutsList = () => {
   }, [user]);
 
   const [search, setSearch] = useState("");
-  const [actionAssignment, setActionAssignment] = useState<AssignmentWithWorkout | null>(null);
+  const [removing, setRemoving] = useState<AssignmentWithWorkout | null>(null);
   const [actioning, setActioning] = useState<string | null>(null);
 
   const handleMarkSkipped = async (assignment: AssignmentWithWorkout) => {
@@ -109,7 +110,6 @@ const AthleteWorkoutsList = () => {
       toast({ title: t.common.error, variant: "destructive" });
     } finally {
       setActioning(null);
-      setActionAssignment(null);
     }
   };
 
@@ -125,7 +125,6 @@ const AthleteWorkoutsList = () => {
       toast({ title: t.common.error, variant: "destructive" });
     } finally {
       setActioning(null);
-      setActionAssignment(null);
     }
   };
 
@@ -135,11 +134,11 @@ const AthleteWorkoutsList = () => {
       await deleteAssignment(assignment.id);
       setAssignments((prev) => prev.filter((a) => a.id !== assignment.id));
       toast({ title: t.athlete.workouts.extraRemoved });
+      setRemoving(null);
     } catch {
       toast({ title: t.common.error, variant: "destructive" });
     } finally {
       setActioning(null);
-      setActionAssignment(null);
     }
   };
 
@@ -321,16 +320,21 @@ const AthleteWorkoutsList = () => {
                     </Badge>
                   }
                   actions={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 shrink-0"
-                      onClick={(e) => { e.preventDefault(); setActionAssignment(assignment); }}
+                    <ActionMenu
+                      title={workout.name}
+                      items={[
+                        { icon: PlayCircle, label: t.athlete.workouts.resumeWorkout, onClick: () => { window.location.href = `/athlete/workout/${assignment.id}/session`; }, hidden: workout.type !== "strength" },
+                        { icon: XCircle, label: t.athlete.workouts.markAsNotDone, onClick: () => handleMarkSkipped(assignment), hidden: isSkipped || assignment.selfLogged },
+                        { icon: RotateCcw, label: t.athlete.workouts.markAsPending, onClick: () => handleUnmarkSkipped(assignment), hidden: !isSkipped },
+                        { icon: Trash2, label: t.athlete.workouts.removeExtra, onClick: () => setRemoving(assignment), destructive: true, hidden: !assignment.selfLogged },
+                      ]}
                     >
+                      <Button type="button" variant="outline" size="icon" className="!h-9 w-9 shrink-0" aria-label={`${t.common.actions}: ${workout.name}`}>
                       {actioning === assignment.id
                         ? <Loader2 className="h-4 w-4 animate-spin" />
                         : <EllipsisVertical className="h-4 w-4" />}
                     </Button>
+                    </ActionMenu>
                   }
                 />
                 </Fragment>
@@ -340,52 +344,16 @@ const AthleteWorkoutsList = () => {
         )}
       </div>
 
-      <Drawer open={!!actionAssignment} onOpenChange={(open) => { if (!open) setActionAssignment(null); }}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle className="truncate">{actionAssignment?.workout.name}</DrawerTitle>
-          </DrawerHeader>
-          <div className="px-4 pb-6 space-y-2">
-            {/* Resume workout — always shown */}
-            <button
-              className="flex items-center gap-3 w-full p-4 rounded-lg bg-primary text-primary-foreground transition-colors text-sm font-medium"
-              onClick={() => { window.location.href = `/athlete/workout/${actionAssignment?.id}/session`; setActionAssignment(null); }}
-            >
-              <PlayCircle className="h-5 w-5" />
-              {t.athlete.workouts.resumeWorkout}
-            </button>
-            {/* Mark as not done — shown for pending and completed */}
-            {actionAssignment?.selfLogged && (
-              <button
-                className="flex items-center gap-3 w-full p-4 rounded-lg border bg-card hover:bg-muted transition-colors text-sm font-medium text-destructive"
-                onClick={() => actionAssignment && handleRemoveExtra(actionAssignment)}
-              >
-                {actioning === actionAssignment?.id ? <Loader2 className="h-5 w-5 animate-spin" /> : <Trash2 className="h-5 w-5" />}
-                {t.athlete.workouts.removeExtra}
-              </button>
-            )}
-            {!actionAssignment?.skipped && !actionAssignment?.selfLogged && (
-              <button
-                className="flex items-center gap-3 w-full p-4 rounded-lg border bg-card hover:bg-muted transition-colors text-sm font-medium"
-                onClick={() => actionAssignment && handleMarkSkipped(actionAssignment)}
-              >
-                {actioning === actionAssignment?.id ? <Loader2 className="h-5 w-5 animate-spin" /> : <XCircle className="h-5 w-5" />}
-                {t.athlete.workouts.markAsNotDone}
-              </button>
-            )}
-            {/* Undo — shown for skipped */}
-            {actionAssignment?.skipped && (
-              <button
-                className="flex items-center gap-3 w-full p-4 rounded-lg bg-card border hover:bg-muted transition-colors text-sm font-medium"
-                onClick={() => actionAssignment && handleUnmarkSkipped(actionAssignment)}
-              >
-                {actioning === actionAssignment?.id ? <Loader2 className="h-5 w-5 animate-spin" /> : <RotateCcw className="h-5 w-5" />}
-                {t.athlete.workouts.markAsPending}
-              </button>
-            )}
-          </div>
-        </DrawerContent>
-      </Drawer>
+      <ResponsiveConfirm
+        open={!!removing}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={t.athlete.workouts.removeExtra}
+        description={t.athlete.workouts.removeExtraDescription.replace("{{name}}", removing?.workout.name ?? "")}
+        confirmLabel={t.common.remove}
+        destructive
+        loading={!!removing && actioning === removing.id}
+        onConfirm={() => removing && handleRemoveExtra(removing)}
+      />
     </AthletePortalLayout>
   );
 };

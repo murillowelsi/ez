@@ -4,12 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
-import {
-  GlassDropdownMenu,
-  GlassDropdownMenuContent,
-  GlassDropdownMenuItem,
-  GlassDropdownMenuTrigger,
-} from "@/components/liquid-glass/glass-dropdown-menu";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { GlassTabs } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
@@ -38,7 +33,8 @@ function getInitials(name: string) {
 }
 
 /** Edit / delete for one person */
-function UserMenu({ label, busy, editLabel, deleteLabel, onEdit, onDelete }: {
+function UserMenu({ name, label, busy, editLabel, deleteLabel, onEdit, onDelete }: {
+  name: string;
   label: string;
   busy?: boolean;
   editLabel: string;
@@ -47,23 +43,17 @@ function UserMenu({ label, busy, editLabel, deleteLabel, onEdit, onDelete }: {
   onDelete?: () => void;
 }) {
   return (
-    <GlassDropdownMenu>
-      <GlassDropdownMenuTrigger data-glass-fill="" className="!h-10 !w-10 shrink-0 !px-0 dark:!bg-[#343436]" aria-label={label}>
+    <ActionMenu
+      title={name}
+      items={[
+        { icon: Pencil, label: editLabel, onClick: onEdit },
+        { icon: Trash2, label: deleteLabel, onClick: () => onDelete?.(), destructive: true, hidden: !onDelete },
+      ]}
+    >
+      <Button type="button" variant="outline" size="icon" className="!h-9 w-9 shrink-0" aria-label={label}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <EllipsisVertical className="h-4 w-4" />}
-      </GlassDropdownMenuTrigger>
-      <GlassDropdownMenuContent>
-        <GlassDropdownMenuItem onSelect={onEdit}>
-          <Pencil className="h-4 w-4" />
-          {editLabel}
-        </GlassDropdownMenuItem>
-        {onDelete && (
-          <GlassDropdownMenuItem destructive onSelect={onDelete}>
-            <Trash2 className="h-4 w-4" />
-            {deleteLabel}
-          </GlassDropdownMenuItem>
-        )}
-      </GlassDropdownMenuContent>
-    </GlassDropdownMenu>
+      </Button>
+    </ActionMenu>
   );
 }
 
@@ -227,6 +217,7 @@ const AdminUsers = () => {
   const roleOptions = (["admin", "athlete"] as const).map((value) => ({ value, label: t.admin.users.roles[value] }));
   const menuFor = (u: User) => (
     <UserMenu
+      name={u.displayName}
       label={`${t.admin.userForm.editTitle}: ${u.displayName}`}
       busy={deleting === u.id}
       editLabel={t.admin.userForm.editTitle}
@@ -362,8 +353,7 @@ const AdminUsers = () => {
           if (!open) setNewUserForm({ email: "", displayName: "", role: "athlete", password: "" });
         }}
         title={t.admin.userForm.createTitle}
-        className="w-[min(34rem,calc(100%-2rem))] min-w-0"
-      >
+        >
         <form onSubmit={handleCreateUser} className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-2.5">
@@ -394,7 +384,7 @@ const AdminUsers = () => {
             <GlassTabs className="self-start" aria-label={t.common.role} options={roleOptions} value={newUserForm.role}
               onValueChange={(value) => setNewUserForm((prev) => ({ ...prev, role: value as UserRole }))} />
           </div>
-          <Button type="submit" className="h-11 w-full rounded-full"
+          <Button type="submit" className="h-11 w-full"
             disabled={creating || !newUserForm.displayName.trim() || !newUserForm.email.trim() || !newUserForm.password}>
             {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t.admin.userForm.createButton}
@@ -407,8 +397,7 @@ const AdminUsers = () => {
         onOpenChange={(open) => { if (!open) setEditingUser(null); }}
         title={t.admin.userForm.editTitle}
         description={t.admin.userForm.editDescription}
-        className="w-[min(34rem,calc(100%-2rem))] min-w-0"
-      >
+        >
         <form onSubmit={handleEditSubmit} className="space-y-5">
           <div className="flex flex-col gap-2.5">
             <Label className="pl-4" htmlFor="edit-displayName">{t.admin.userForm.displayName} *</Label>
@@ -423,7 +412,7 @@ const AdminUsers = () => {
               onValueChange={(value) => !saving && setEditForm((prev) => ({ ...prev, role: value as UserRole }))} />
           </div>
           <p className="rounded-2xl bg-muted p-3 text-xs text-muted-foreground">{t.admin.userForm.editNote}</p>
-          <Button type="submit" className="h-11 w-full rounded-full" disabled={saving || !editForm.displayName.trim()}>
+          <Button type="submit" className="h-11 w-full" disabled={saving || !editForm.displayName.trim()}>
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             {t.admin.userForm.updateButton}
           </Button>

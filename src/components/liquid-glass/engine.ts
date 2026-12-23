@@ -2443,11 +2443,12 @@ function createEngine(): GlassEngine | null {
       du: m.unit * g,
     }
   }
-  /** The layer a host is on (EZ): the sheet, bar or other pinned box around it, or null for the page itself. */
+  /** The layer a host is on (EZ): the sheet, bar or other pinned box around it, or null for the page itself.
+   * `data-glass-layer` marks a box that content scrolls under without being pinned (a window's footer). */
   const layerOf = (host: Element) => {
     for (let el: Element | null = host; el && el !== document.body; el = el.parentElement) {
       const { position } = getComputedStyle(el)
-      if (position === 'fixed' || position === 'sticky') return el
+      if (position === 'fixed' || position === 'sticky' || el.hasAttribute('data-glass-layer')) return el
     }
     return null
   }

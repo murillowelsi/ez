@@ -1,3 +1,4 @@
+import { isSuggestedWorkoutId } from "@/data/suggestedWorkouts";
 import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
@@ -951,6 +952,7 @@ const AdminCalendar = () => {
         open={detailsDialogOpen}
         onOpenChange={setDetailsDialogOpen}
         title={selectedAssignment?.workout.name ?? ""}
+        size="lg"
         description={
           selectedAssignment
             ? `${
@@ -976,15 +978,19 @@ const AdminCalendar = () => {
                   <MessageCircle />
                   {t.admin.calendar.message}
                 </Button>
+                {!isSuggestedWorkoutId(selectedAssignment.workout.id) && (
                 <Button variant="ghost" className={cn(SOFT_BUTTON, "order-2 col-span-2 md:order-none")} onClick={handleEditWorkout} title={t.admin.calendar.editForAllHint}>
                   {t.admin.calendar.editForAll}
                 </Button>
+                )}
                 <Button className="order-1 col-span-2 h-11 rounded-full px-5 md:order-none" onClick={handleEditForAthlete} disabled={copyingWorkout}>
                   {copyingWorkout ? <Loader2 className="animate-spin" /> : <Pencil />}
                   {t.admin.calendar.editForAthlete.replace("{{name}}", selectedAssignment.athlete.displayName.split(" ")[0])}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground md:text-right">{t.admin.calendar.editForAllHint}</p>
+              {!isSuggestedWorkoutId(selectedAssignment.workout.id) && (
+                <p className="text-xs text-muted-foreground md:text-right">{t.admin.calendar.editForAllHint}</p>
+              )}
             </div>
           )
         }

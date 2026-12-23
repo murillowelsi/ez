@@ -169,7 +169,7 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
         onOpenChange={(open) => !open && setPreview(null)}
         title={preview?.name ?? ""}
         description={preview ? preview.muscleGroups.map(muscleLabel).join(" · ") : undefined}
-        className="sm:w-[520px]"
+        size="md"
         footer={
           preview && (
             <Button

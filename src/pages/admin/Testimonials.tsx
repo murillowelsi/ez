@@ -1,3 +1,4 @@
+import { ModalActions } from "@/components/ui/modal-actions";
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
@@ -299,6 +300,14 @@ const AdminTestimonials = () => {
         onOpenChange={setEditorOpen}
         title={editing ? tt.editTitle : tt.addTitle}
         description={tt.formDescription}
+      footer={
+<ModalActions>
+            <Button onClick={handleSave} disabled={saving}>
+              {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+              {tt.save}
+            </Button>
+          </ModalActions>
+      }
       >
         <div className="space-y-4">
           <div>
@@ -396,15 +405,6 @@ const AdminTestimonials = () => {
               placeholder={tt.fields.textPlaceholder}
               rows={5}
             />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setEditorOpen(false)}>
-              {t.common.cancel}
-            </Button>
-            <Button onClick={handleSave} disabled={saving}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {tt.save}
-            </Button>
           </div>
         </div>
       </ResponsiveModal>

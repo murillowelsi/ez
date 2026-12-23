@@ -158,7 +158,7 @@ export const CalendarAssignDialog = ({
       onOpenChange={onOpenChange}
       title={picking ? ta.title : ta.stepTargets}
       description={description}
-      className={picking ? "sm:w-[560px]" : "sm:w-[min(56rem,calc(100%-2rem))]"}
+      size={picking ? "lg" : "xl"}
       bodyClassName={picking ? "flex-1 flex flex-col overflow-hidden" : undefined}
       fullHeight={picking}
       footer={
@@ -205,8 +205,6 @@ export const CalendarAssignDialog = ({
             workout={selectedWorkout}
             initialDates={selectedDate ? [selectedDate] : []}
             preSelectedAthleteIds={preSelectedAthleteId ? [preSelectedAthleteId] : undefined}
-            onCancel={() => onOpenChange(false)}
-            onBack={() => setSelectedWorkout(null)}
             onDone={(result) => {
               if (result.created > 0) {
                 onOpenChange(false);

@@ -1,3 +1,4 @@
+import { ModalActions } from "@/components/ui/modal-actions";
 import { GlassButton } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -133,7 +134,7 @@ export const AthleteNotes = ({ athleteId }: { athleteId: string }) => {
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
         title={tr.editNote}
-        className="w-[min(28rem,calc(100%-2rem))] min-w-0"
+        size="sm"
       >
         {editing && (
           <div className="space-y-4">
@@ -151,10 +152,11 @@ export const AthleteNotes = ({ athleteId }: { athleteId: string }) => {
                 <Counter length={editing.text.length} />
               </div>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <ModalActions>
               <GlassButton
                 icon={<Trash2 />}
                 iconPosition="start"
+                className="!text-destructive dark:!text-red-400"
                 disabled={saving}
                 onClick={() => run(() => deleteAthleteNote(athleteId, editing.id), () => setEditing(null))}
               >
@@ -174,7 +176,7 @@ export const AthleteNotes = ({ athleteId }: { athleteId: string }) => {
               >
                 {tr.saveNote}
               </GlassButton>
-            </div>
+            </ModalActions>
           </div>
         )}
       </ResponsiveModal>

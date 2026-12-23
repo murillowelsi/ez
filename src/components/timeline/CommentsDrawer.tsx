@@ -3,10 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Flame, Loader2, MoreHorizontal, Send, Smile, Trash2 } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { addComment, deleteComment, getComments, toggleCommentLike, createActivityNotification } from "@/services/timelineService";
 import { getPublicProfiles } from "@/services/usersService";
@@ -39,7 +37,6 @@ const QUICK_EMOJIS = ["❤️", "🙌", "🔥", "👏", "😢", "😍", "😮", 
 export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCommentsCountChange, postContext }: CommentsDrawerProps) {
   const { user, userRole, isAdmin, displayName, photoURL } = useAuth();
   const { toast } = useToast();
-  const isMobile = useIsMobile();
   const { t, language } = useLanguage();
   const [comments, setComments] = useState<TimelineComment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -396,32 +393,16 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
     </>
   );
 
-  // Desktop: the same centred dialog as the other forms
-  if (!isMobile) {
-    return (
-      <ResponsiveModal
-        open={open}
-        onOpenChange={onOpenChange}
-        title={t.timeline.comments.title}
-        className="h-fit w-[min(34rem,calc(100%-2rem))] min-w-0"
-        bodyClassName="flex max-h-[calc(100dvh-18rem)] flex-col"
-        footer={<div className="-mx-4 -mt-3 -mb-2 [&>div]:border-t-0 [&>div]:bg-transparent">{composer}</div>}
-      >
-        {content}
-      </ResponsiveModal>
-    );
-  }
-
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="min-h-[60dvh] max-h-[85dvh] flex flex-col">
-        <DrawerHeader className="shrink-0 pb-3">
-          <DrawerTitle className="text-center text-base font-bold">{t.timeline.comments.title}</DrawerTitle>
-        </DrawerHeader>
-
-        {content}
-        {composer}
-      </DrawerContent>
-    </Drawer>
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t.timeline.comments.title}
+      className="h-fit"
+      bodyClassName="flex flex-1 flex-col max-md:min-h-[45dvh] md:max-h-[calc(100dvh-18rem)]"
+      footer={<div className="-mx-4 -mt-3 -mb-2 [&>div]:border-t-0 [&>div]:bg-transparent">{composer}</div>}
+    >
+      {content}
+    </ResponsiveModal>
   );
 }

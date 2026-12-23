@@ -1,13 +1,7 @@
+import { ModalActions } from "@/components/ui/modal-actions";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
@@ -130,20 +124,37 @@ export const WorkoutChecklistDrawer = ({
   const checkedCount = items.filter((i) => i.checked).length;
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[90vh]">
-        <DrawerHeader>
-          <DrawerTitle>{tc.title}</DrawerTitle>
-          <DrawerDescription>
-            {loading
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={tc.title}
+      description={loading
               ? <span aria-hidden="true" className="inline-block h-4 w-28 rounded-md bg-muted align-middle motion-safe:animate-pulse" />
               : tc.itemsChecked
                   .replace("{{checked}}", String(checkedCount))
                   .replace("{{total}}", String(items.length))}
-          </DrawerDescription>
-        </DrawerHeader>
+      footer={
+        <ModalActions>
+          <Button
+            onClick={() => handleSave(true)}
+            disabled={saving || loading}
+            variant="outline"
+          >
+            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+            {tc.saveAsDefault}
+          </Button>
+          <Button
+            onClick={() => handleSave(false)}
+            disabled={saving || loading}
+          >
+            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+            {tc.save}
+          </Button>
+        </ModalActions>
+      }
+    >
 
-        <div className="px-4 pb-2 flex items-center justify-between gap-2">
+        <div className="pb-2 flex items-center justify-between gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -160,7 +171,7 @@ export const WorkoutChecklistDrawer = ({
           )}
         </div>
 
-        <div className="flex-1 overflow-auto px-4 pb-4 space-y-2">
+        <div className="space-y-2">
           {loading && items.length === 0 ? (
             <ListSkeleton rows={4} avatar={false} />
           ) : items.length === 0 ? (
@@ -232,26 +243,7 @@ export const WorkoutChecklistDrawer = ({
             </div>
           )}
         </div>
-
-        <DrawerFooter className="border-t">
-          <Button
-            onClick={() => handleSave(true)}
-            disabled={saving || loading}
-            variant="outline"
-          >
-            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            {tc.saveAsDefault}
-          </Button>
-          <Button
-            onClick={() => handleSave(false)}
-            disabled={saving || loading}
-          >
-            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            {tc.save}
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+    </ResponsiveModal>
   );
 };
 

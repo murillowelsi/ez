@@ -1,7 +1,7 @@
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { useEffect, useRef, useState } from "react";
 import { Flame, MessageCircle, AtSign } from "lucide-react";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { CachedAvatar, CachedImage } from "@/components/ui/cached-avatar";
 import { cn } from "@/lib/utils";
 import { subscribeToActivityNotifications, markMentionsRead, getTimelinePost } from "@/services/timelineService";
@@ -163,13 +163,8 @@ export function ActivityDrawer({ open, onOpenChange }: ActivityDrawerProps) {
 
   return (
     <>
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[85dvh] flex flex-col">
-        <DrawerHeader className="shrink-0 pb-3">
-          <DrawerTitle className="text-center text-base font-bold">{t.timeline.activity.title}</DrawerTitle>
-        </DrawerHeader>
-
-        <div className="flex-1 overflow-y-auto px-4 pb-6">
+    <ResponsiveModal open={open} onOpenChange={onOpenChange} title={t.timeline.activity.title}>
+        <div>
           {loading && notifications.length === 0 ? (
             <ListSkeleton rows={4} />
           ) : visible.length === 0 ? (
@@ -228,8 +223,7 @@ export function ActivityDrawer({ open, onOpenChange }: ActivityDrawerProps) {
             ))
           )}
         </div>
-      </DrawerContent>
-    </Drawer>
+    </ResponsiveModal>
 
     {commentsPostId && user && (
       <CommentsDrawer

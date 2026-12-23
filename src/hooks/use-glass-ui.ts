@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const PHONE = "(max-width: 767px)";
 
 /** The signed-in app (coach and athlete); the public site keeps its own look */
 export const isAppPath = (path: string) => /^\/(admin|athlete|join|login)(\/|$)/.test(path);
 
-/** True on phones inside the app: the base components draw themselves in liquid glass */
+/** Set by windows and confirmations: what is inside them is liquid glass on every screen size */
+export const GlassUIContext = createContext(false);
+
+/** True on phones inside the app, and in its windows: the base components draw themselves in liquid glass */
 export function useGlassUI() {
+  const inWindow = useContext(GlassUIContext);
   // Read straight away, so a field is not swapped for another one after it has mounted
   const [phone, setPhone] = useState(() => window.matchMedia?.(PHONE).matches ?? false);
 
@@ -18,5 +22,5 @@ export function useGlassUI() {
     return () => query.removeEventListener("change", update);
   }, []);
 
-  return phone && isAppPath(window.location.pathname);
+  return (phone || inWindow) && isAppPath(window.location.pathname);
 }

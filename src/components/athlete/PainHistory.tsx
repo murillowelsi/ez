@@ -1,3 +1,4 @@
+import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { GlassButton, GlassSlideToConfirm } from "@/components/liquid-glass";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { GlassDateReel } from "@/components/liquid-glass/glass-date-reel";
@@ -138,7 +139,7 @@ export const PainHistory = ({ athleteId, className }: { athleteId: string; class
         )}
       </CardContent>
 
-      <ResponsiveModal open={formOpen} onOpenChange={setFormOpen} title={tr.addPain} className="w-[min(28rem,calc(100%-2rem))] min-w-0">
+      <ResponsiveModal open={formOpen} onOpenChange={setFormOpen} title={tr.addPain} size="sm">
         <form onSubmit={handleAdd} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="pain-location">{tr.location}</Label>
@@ -166,18 +167,15 @@ export const PainHistory = ({ athleteId, className }: { athleteId: string; class
         </form>
       </ResponsiveModal>
 
-      <ResponsiveModal
+      <ResponsiveConfirm
         open={toDelete !== null}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={tr.deletePain}
         description={tr.deleteConfirm}
-        className="w-[min(26rem,calc(100%-2rem))] min-w-0"
-      >
-        <div className="space-y-3" data-vaul-no-drag="">
-          <GlassSlideToConfirm onConfirm={handleDelete} fillClassName="bg-red-600">{tr.deletePain}</GlassSlideToConfirm>
-          <GlassButton className="w-full" onClick={() => setToDelete(null)}>{t.common.cancel}</GlassButton>
-        </div>
-      </ResponsiveModal>
+        confirmLabel={t.common.delete}
+        destructive
+        onConfirm={handleDelete}
+      />
     </Card>
   );
 };

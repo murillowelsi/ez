@@ -1,3 +1,4 @@
+import { ModalActions } from "@/components/ui/modal-actions";
 import { CloseButton } from "@/components/CloseButton";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -204,7 +205,6 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
         )}
       </div>
 
-      <div className="flex flex-col gap-2 pt-2">
         {isEdit && event && (
           <Button
             type="button"
@@ -216,36 +216,30 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
             {t.athlete.events.raceChecklist}
           </Button>
         )}
-        <Button onClick={handleSave} disabled={!canSave} className="w-full">
-          {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-          {isEdit ? te.saveChanges : te.addAction}
-        </Button>
-        <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
-          {te.cancel}
-        </Button>
-        {isEdit && (
-          <Button
-            variant="outline"
-            className="w-full text-destructive hover:text-destructive"
-            onClick={handleDelete}
-            disabled={saving}
-          >
-            <Trash2 className="h-4 w-4 mr-2" />
-            {te.deleteEvent}
-          </Button>
-        )}
-      </div>
     </div>
   );
 
   return (
     <>
     <ResponsiveModal
-      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? te.editEvent : te.addEvent}
       description={isEdit ? te.descEdit : te.descAdd}
+      footer={
+<ModalActions>
+          {isEdit && (
+            <Button type="button" variant="outline" className="!text-destructive dark:!text-red-400" onClick={handleDelete} disabled={saving}>
+              <Trash2 className="h-4 w-4" />
+              {te.deleteEvent}
+            </Button>
+          )}
+          <Button onClick={handleSave} disabled={!canSave}>
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isEdit ? te.saveChanges : te.addAction}
+          </Button>
+        </ModalActions>
+      }
     >
       {formContent}
     </ResponsiveModal>

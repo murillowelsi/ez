@@ -1,3 +1,4 @@
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { CloseButton } from "@/components/CloseButton";
 import { GlassLogo } from "@/components/glass/GlassLogo";
 import { Moon, Sun, LogOut, MessageSquare, Camera, Flame, Plus } from "lucide-react";
@@ -7,7 +8,6 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { auth } from "../lib/firebase";
 import { signOut } from "firebase/auth";
 import { updateOwnPhoto } from "../services/usersService";
@@ -120,10 +120,8 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
       </div>
     </header>
 
-      <Drawer open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-        <DrawerContent>
-          <DrawerTitle className="sr-only">Menu</DrawerTitle>
-          <div className="px-4 pb-8 pt-2 space-y-4">
+      <ResponsiveModal open={isMenuOpen} onOpenChange={setIsMenuOpen} title={t.settings.title} size="sm">
+          <div className="space-y-4 pt-1">
             {/* Profile info */}
             <div className="flex items-center gap-3">
               <div className="relative shrink-0">
@@ -186,8 +184,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
               </GlassRow>
             </div>
           </div>
-        </DrawerContent>
-      </Drawer>
+      </ResponsiveModal>
     </>
   );
 };

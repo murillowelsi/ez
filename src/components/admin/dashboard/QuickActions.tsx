@@ -1,3 +1,4 @@
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -10,7 +11,6 @@ import {
   GlassDropdownMenuSeparator,
   GlassDropdownMenuTrigger,
 } from "@/components/liquid-glass/glass-dropdown-menu";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
@@ -86,12 +86,8 @@ export function QuickActions({ teams, onAssign }: { teams: Team[]; onAssign: () 
 
       {/* Phone: Actions opens a sheet */}
       <GlassButton className="!h-11 w-11 !px-0 md:!hidden" aria-label={tv.actions} icon={<Ellipsis />} onClick={() => setSheet(true)} />
-      <Drawer open={sheet} onOpenChange={setSheet}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{tv.actions}</DrawerTitle>
-          </DrawerHeader>
-          <div className="space-y-4 px-4 pb-6">
+      <ResponsiveModal open={sheet} onOpenChange={setSheet} title={tv.actions} size="sm">
+          <div className="space-y-4">
             <div>
               <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tv.newWorkout}</p>
               <div className="grid grid-cols-2 gap-2">
@@ -121,8 +117,7 @@ export function QuickActions({ teams, onAssign }: { teams: Team[]; onAssign: () 
               ))}
             </div>
           </div>
-        </DrawerContent>
-      </Drawer>
+      </ResponsiveModal>
 
       {/* The one primary action; on phones it floats */}
       <div className="hidden md:block">

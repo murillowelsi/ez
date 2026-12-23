@@ -355,6 +355,8 @@ Hoje há `use-toast` em 47 arquivos e sonner em 4. Além disso, o `sonner.tsx` l
 - **Quando NÃO usar:** quando a mudança já é visível na tela (curtir, marcar série, trocar filtro); para erro de formulário (vai no campo); para avisos que exigem decisão (use um dialog).
 - Depois da migração, apague `toast.tsx`, `toaster.tsx` e `use-toast.ts`.
 
+> Janelas, menus e confirmações seguem um padrão único: [sheets-and-dialogs.md](sheets-and-dialogs.md). Onde os dois divergirem, vale aquele.
+
 ### 8.6 Confirmação destrutiva
 Use o `ResponsiveConfirm` que já existe (dialog no desktop, drawer no mobile). Em 15 arquivos ele já é usado.
 

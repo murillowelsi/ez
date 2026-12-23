@@ -27,6 +27,20 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // One standard for windows (docs/design/sheets-and-dialogs.md): screens never build
+  // their own from the raw pieces. The public site has its own design.
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/**", "src/components/Navbar.tsx", "src/components/PhotoGallery.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          group: ["@/components/ui/drawer", "@/components/ui/dialog", "@/components/ui/alert-dialog", "@/components/ui/sheet"],
+          message: "Use ResponsiveModal, ResponsiveConfirm or ActionMenu (docs/design/sheets-and-dialogs.md).",
+        }],
+      }],
+    },
+  },
   // Hardcoded UI text must go through src/translations (LanguageContext `t`).
   // "warn" for now so it doesn't block the lint; raise to "error" once at zero.
   {

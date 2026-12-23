@@ -1,3 +1,4 @@
+import { getAllSuggestedWorkouts, getSuggestedWorkout, isSuggestedWorkoutId } from "@/data/suggestedWorkouts";
 import { normalizeWorkoutName } from "@/utils/workoutName";
 import {
   addDoc,
@@ -117,7 +118,9 @@ const docToWorkout = (id: string, data: WorkoutDocument): Workout => ({
 export const getAllWorkouts = async (
   options: { includeArchived?: boolean } = {}
 ): Promise<Workout[]> => {
-  const visible = (list: Workout[]) => (options.includeArchived ? list : list.filter((w) => !w.archived));
+  const visible = (list: Workout[]) =>
+    // The app's own suggestions back athletes' extra sessions, but are not in the coach's library
+    options.includeArchived ? [...list, ...getAllSuggestedWorkouts()] : list.filter((w) => !w.archived);
   if (allWorkoutsCache && Date.now() - allWorkoutsCache.ts < CACHE_TTL) {
     return visible(allWorkoutsCache.data);
   }
@@ -137,6 +140,7 @@ export const getAllWorkouts = async (
 
 // Get single workout by ID
 export const getWorkoutById = async (id: string): Promise<Workout | null> => {
+  if (isSuggestedWorkoutId(id)) return getSuggestedWorkout(id);
   const cached = workoutByIdCache.get(id);
   if (cached && Date.now() - cached.ts < CACHE_TTL) {
     return cached.data;

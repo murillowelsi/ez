@@ -240,8 +240,9 @@ const AdminWorkouts = () => {
         open={newWorkoutDrawerOpen}
         onOpenChange={setNewWorkoutDrawerOpen}
         title={t.admin.workouts.newWorkout}
+        size="sm"
       >
-        <div className="space-y-2 p-2">
+        <div className="space-y-2">
           {[
             { label: t.admin.workouts.runningWorkout,  icon: GrRun,    hex: workoutTypeColors.running,  to: "/admin/workouts/new?type=running",  type: "running" },
             { label: t.admin.workouts.cyclingWorkout,  icon: GrBike,   hex: workoutTypeColors.cycling,  to: "/admin/workouts/new?type=cycling",  type: "cycling" },

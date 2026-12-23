@@ -1,3 +1,4 @@
+import { ModalActions } from "@/components/ui/modal-actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -189,10 +190,17 @@ export const EventChecklistDrawer = ({
 
   return (
     <ResponsiveModal
-      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       open={open}
       onOpenChange={onOpenChange}
       title={tec.title}
+      footer={
+        <ModalActions>
+          <Button onClick={handleSave} disabled={saving || loading || needsPreset}>
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            {t.common.save}
+          </Button>
+        </ModalActions>
+      }
       description={loading
                 ? t.common.loading
                 : needsPreset
@@ -324,19 +332,6 @@ export const EventChecklistDrawer = ({
               </>
             )}
           </div>
-
-          <div className="px-4 py-3 border-t flex flex-col gap-2 shrink-0">
-            <Button
-              onClick={handleSave}
-              disabled={saving || loading || needsPreset}
-            >
-              {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {t.common.save}
-            </Button>
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              {t.common.close}
-            </Button>
-</div>
     </ResponsiveModal>
   );
 };

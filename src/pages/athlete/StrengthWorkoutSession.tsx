@@ -1,12 +1,5 @@
+import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { CloseButton } from "@/components/CloseButton";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
 import { ExerciseFrames } from "@/components/workout/ExerciseFrames";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/glass/AppButton";
@@ -1592,55 +1585,36 @@ const StrengthWorkoutSession = () => {
 
       {/* Bottom Button - only shown during loading before auto-start */}
 
-      <Drawer open={showExitConfirm} onOpenChange={setShowExitConfirm}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{t.athlete.session.exitTitle}</DrawerTitle>
-            <DrawerDescription>{t.athlete.session.exitDescription}</DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <Button type="button" className="w-full" onClick={handleExitKeep}>
-              {t.athlete.session.exitKeep}
-            </Button>
-            <Button type="button" variant="outline" className="w-full border-destructive/40 text-red-500 dark:text-red-400" onClick={handleExitDiscard}>
-              {t.athlete.session.exitDiscard}
-            </Button>
-            <Button type="button" variant="ghost" className="w-full" onClick={() => setShowExitConfirm(false)}>
-              {t.athlete.session.exitStay}
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+      <ResponsiveConfirm
+        open={showExitConfirm}
+        onOpenChange={setShowExitConfirm}
+        title={t.athlete.session.exitTitle}
+        description={t.athlete.session.exitDescription}
+        cancelLabel={t.athlete.session.exitStay}
+        alternative={{ label: t.athlete.session.exitDiscard, onClick: handleExitDiscard, destructive: true }}
+        confirmLabel={t.athlete.session.exitKeep}
+        onConfirm={handleExitKeep}
+      />
 
-      <Drawer
+      <ResponsiveConfirm
         open={showSaveConfirm}
         onOpenChange={setShowSaveConfirm}
         onAnimationEnd={(open) => {
           if (!open) setSaveConfirmClosed(true);
         }}
-      >
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{t.athlete.session.saveConfirmTitle}</DrawerTitle>
-            <DrawerDescription>
-              {completedSetCount < totalSetCount
-                ? t.athlete.session.saveIncomplete
-                    .replace("{{done}}", String(completedSetCount))
-                    .replace("{{total}}", String(totalSetCount))
-                : t.athlete.session.saveConfirmDescription}
-            </DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <Button type="button" onClick={handleSave} disabled={saving} className="w-full">
-              {saving ? <Spinner size="xs" className="mr-2" /> : null}
-              {t.athlete.session.saveConfirmConfirm}
-            </Button>
-            <Button type="button" variant="outline" className="w-full" onClick={() => setShowSaveConfirm(false)}>
-              {t.athlete.session.saveConfirmCancel}
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+        title={t.athlete.session.saveConfirmTitle}
+        description={
+          completedSetCount < totalSetCount
+            ? t.athlete.session.saveIncomplete
+                .replace("{{done}}", String(completedSetCount))
+                .replace("{{total}}", String(totalSetCount))
+            : t.athlete.session.saveConfirmDescription
+        }
+        cancelLabel={t.athlete.session.saveConfirmCancel}
+        confirmLabel={t.athlete.session.saveConfirmConfirm}
+        loading={saving}
+        onConfirm={handleSave}
+      />
 
     </div>
     </>

@@ -318,6 +318,7 @@ export default function AdminTeamDetail() {
         open={showQRModal}
         onOpenChange={setShowQRModal}
         title={t.admin.teamDetail.qrCode}
+        size="sm"
       >
         <div className="flex flex-col items-center gap-4 py-2">
           <div className="p-4 bg-white rounded-lg border">
@@ -336,7 +337,7 @@ export default function AdminTeamDetail() {
         onOpenChange={setAddAthleteOpen}
         title={t.admin.teamDetail.addAthleteTitle}
       >
-        <div className="flex flex-col gap-3 p-1 min-h-0">
+        <div className="flex flex-col gap-3 min-h-0">
           <Input
             placeholder={t.admin.teamDetail.searchAthletes}
             value={athleteSearch}

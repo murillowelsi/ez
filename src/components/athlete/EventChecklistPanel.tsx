@@ -1,14 +1,7 @@
+import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { Button } from "@/components/glass/AppButton";
 import { GrBike, GrRun, GrSwim } from "react-icons/gr";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -310,33 +303,16 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
         </div>
       </div>
 
-      <Drawer open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{tec.removeTitle}</DrawerTitle>
-            <DrawerDescription>{tec.removeDesc}</DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <Button
-              variant="destructive"
-              className="w-full"
-              onClick={handleDelete}
-              disabled={saving}
-            >
-              {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {tec.remove}
-            </Button>
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => setConfirmDelete(false)}
-              disabled={saving}
-            >
-              {t.common.cancel}
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+      <ResponsiveConfirm
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={tec.removeTitle}
+        description={tec.removeDesc}
+        confirmLabel={tec.remove}
+        destructive
+        loading={saving}
+        onConfirm={handleDelete}
+      />
 
       {sections.map((section) => {
         const cat = section.category ?? "custom";

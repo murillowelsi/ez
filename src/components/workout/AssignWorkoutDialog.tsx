@@ -21,12 +21,11 @@ export const AssignWorkoutDialog = ({ workout, open, onOpenChange, onSuccess }: 
       onOpenChange={onOpenChange}
       title={ta.title}
       description={workout ? ta.subtitle.replace("{{name}}", workout.name) : undefined}
-      className="sm:w-[min(56rem,calc(100%-2rem))]"
+      size="xl"
     >
       {workout && open && (
         <AssignmentForm
           workout={workout}
-          onCancel={() => onOpenChange(false)}
           onDone={(result) => {
             if (result.created > 0) {
               onOpenChange(false);

@@ -1,3 +1,4 @@
+import { GlassTabs } from "@/components/liquid-glass";
 import { useEffect, useState } from "react";
 import { GlassFab } from "@/components/glass/GlassFab";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -195,22 +196,18 @@ export default function AdminChat() {
     );
 
     const newChatModalContent = (
-        <div className="p-2 space-y-4">
+        <div className="space-y-4">
             {/* Tabs */}
-            <div className="flex rounded-lg bg-muted p-1 gap-1">
-                <button
-                    className={cn("flex-1 py-1.5 text-sm font-medium rounded-md transition-colors", newChatTab === "direct" ? "bg-background shadow-xs" : "text-muted-foreground hover:text-foreground")}
-                    onClick={() => { setNewChatTab("direct"); setSearchQuery(""); }}
-                >
-                    {t.admin.chat.tabDirect}
-                </button>
-                <button
-                    className={cn("flex-1 py-1.5 text-sm font-medium rounded-md transition-colors", newChatTab === "group" ? "bg-background shadow-xs" : "text-muted-foreground hover:text-foreground")}
-                    onClick={() => { setNewChatTab("group"); setSearchQuery(""); }}
-                >
-                    {t.admin.chat.tabGroup}
-                </button>
-            </div>
+            <GlassTabs
+                aria-label={t.admin.chat.newMessage}
+                className="!flex w-full [&>:not(canvas):not(svg)]:flex-1"
+                value={newChatTab}
+                onValueChange={(value) => { setNewChatTab(value); setSearchQuery(""); }}
+                options={[
+                    { value: "direct", label: t.admin.chat.tabDirect },
+                    { value: "group", label: t.admin.chat.tabGroup },
+                ]}
+            />
 
             {newChatTab === "direct" ? (
                 <>

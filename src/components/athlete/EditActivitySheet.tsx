@@ -1,3 +1,4 @@
+import { ModalActions } from "@/components/ui/modal-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -153,24 +154,22 @@ const EditActivitySheet = ({ open, onOpenChange, assignmentId, workoutType, init
         </div>
       )}
 
-      <div className="flex flex-col gap-2 pt-2">
-        <Button onClick={handleSave} disabled={saving} className="w-full">
-          {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-          {ta.save}
-        </Button>
-        <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
-          {t.athlete.events.cancel}
-        </Button>
-      </div>
     </div>
   );
 
   return (
     <ResponsiveModal
-      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
       open={open}
       onOpenChange={onOpenChange}
       title={ta.edit}
+      footer={
+<ModalActions>
+        <Button onClick={handleSave} disabled={saving}>
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+          {ta.save}
+        </Button>
+      </ModalActions>
+      }
     >
       {formContent}
     </ResponsiveModal>

@@ -1,3 +1,5 @@
+import { useLanguage } from "@/contexts/LanguageContext";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import {
   GlassDropdownMenu,
   GlassDropdownMenuContent,
@@ -6,7 +8,6 @@ import {
   GlassDropdownMenuTrigger,
 } from "@/components/liquid-glass/glass-dropdown-menu";
 import { GlassRow } from "@/components/glass/GlassRow";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
@@ -38,6 +39,7 @@ interface ActionMenuProps {
  */
 export function ActionMenu({ title, items, children, align = "end" }: ActionMenuProps) {
   const isMobile = useIsMobile();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const visible = items.filter((i) => !i.hidden);
   // Destructive actions go last, behind a separator
@@ -89,14 +91,8 @@ export function ActionMenu({ title, items, children, align = "end" }: ActionMenu
   return (
     <>
       {trigger}
-      <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent>
-          {title && (
-            <DrawerHeader>
-              <DrawerTitle className="truncate">{title}</DrawerTitle>
-            </DrawerHeader>
-          )}
-          <div className={cn("px-4 pb-6 space-y-2", !title && "pt-4")}>
+      <ResponsiveModal open={open} onOpenChange={setOpen} title={title ?? t.common.actions} size="sm">
+          <div className="space-y-2">
             {[...regular, ...destructive].map((item) => (
               <GlassRow
                 key={item.label}
@@ -115,8 +111,7 @@ export function ActionMenu({ title, items, children, align = "end" }: ActionMenu
               </GlassRow>
             ))}
           </div>
-        </DrawerContent>
-      </Drawer>
+      </ResponsiveModal>
     </>
   );
 }

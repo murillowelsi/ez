@@ -902,7 +902,6 @@ const WorkoutEditor = () => {
               ? `${repeatTitle(editingInfo.parent)} › ${L.stage(editingInfo.stage.type)}`
               : te.editStage
           }
-          className="max-w-md"
         >
           {isMobile && stageEditor}
         </ResponsiveModal>

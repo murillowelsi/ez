@@ -1,3 +1,6 @@
+import { ModalActions } from "@/components/ui/modal-actions";
+import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { BackButton } from "@/components/BackButton";
@@ -7,14 +10,6 @@ import WorkoutChecklistDrawer from "@/components/athlete/WorkoutChecklistDrawer"
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ToastAction } from "@/components/ui/toast";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
 import {
   Collapsible,
   CollapsibleContent,
@@ -1101,55 +1096,48 @@ const AthleteWorkoutView = () => {
         )}
       </div>
 
-      <Drawer open={showResetConfirm} onOpenChange={setShowResetConfirm}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{t.athlete.workoutView.resetConfirmTitle}</DrawerTitle>
-            <DrawerDescription>{t.athlete.workoutView.resetConfirmDescription}</DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <Button
-              variant="destructive"
-              onClick={handleReset}
-              disabled={resetting}
-              className="w-full"
-            >
-              {resetting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {t.athlete.workoutView.resetConfirmConfirm}
-            </Button>
-            <Button variant="outline" className="w-full" onClick={() => setShowResetConfirm(false)}>
-              {t.athlete.workoutView.resetConfirmCancel}
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+      <ResponsiveConfirm
+        open={showResetConfirm}
+        onOpenChange={setShowResetConfirm}
+        title={t.athlete.workoutView.resetConfirmTitle}
+        description={t.athlete.workoutView.resetConfirmDescription}
+        cancelLabel={t.athlete.workoutView.resetConfirmCancel}
+        confirmLabel={t.athlete.workoutView.resetConfirmConfirm}
+        destructive
+        loading={resetting}
+        onConfirm={handleReset}
+      />
 
-      <Drawer open={showMarkDoneConfirm} onOpenChange={setShowMarkDoneConfirm}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{t.athlete.workoutView.markDoneTitle}</DrawerTitle>
-            <DrawerDescription>{t.athlete.workoutView.markDoneDescription}</DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <Button type="button" onClick={() => applyToggleComplete(true)} disabled={completing} className="w-full">
-              {completing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {t.athlete.workoutView.markDoneConfirm}
-            </Button>
-            <Button type="button" variant="outline" className="w-full" onClick={() => setShowMarkDoneConfirm(false)}>
-              {t.athlete.workoutView.markDoneCancel}
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+      <ResponsiveConfirm
+        open={showMarkDoneConfirm}
+        onOpenChange={setShowMarkDoneConfirm}
+        title={t.athlete.workoutView.markDoneTitle}
+        description={t.athlete.workoutView.markDoneDescription}
+        cancelLabel={t.athlete.workoutView.markDoneCancel}
+        confirmLabel={t.athlete.workoutView.markDoneConfirm}
+        loading={completing}
+        onConfirm={() => applyToggleComplete(true)}
+      />
 
       {/* Activity Data Drawer for endurance workouts */}
-      <Drawer open={showActivityDrawer} onOpenChange={setShowActivityDrawer}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{t.athlete.workoutView.activityDataTitle}</DrawerTitle>
-            <DrawerDescription>{t.athlete.workoutView.activityDataDesc}</DrawerDescription>
-          </DrawerHeader>
-          <div className="px-4 pb-2 space-y-4">
+      <ResponsiveModal
+        open={showActivityDrawer}
+        onOpenChange={setShowActivityDrawer}
+        title={t.athlete.workoutView.activityDataTitle}
+        description={t.athlete.workoutView.activityDataDesc}
+        footer={
+          <ModalActions>
+            <Button variant="outline" onClick={() => handleSaveActivityData(true)} disabled={completing}>
+              {t.athlete.workoutView.skipAndComplete}
+            </Button>
+            <Button onClick={() => handleSaveActivityData(false)} disabled={completing}>
+              {completing && <Loader2 className="h-4 w-4 animate-spin" />}
+              {t.athlete.workoutView.saveAndComplete}
+            </Button>
+          </ModalActions>
+        }
+      >
+          <div className="space-y-4">
             {/* HH:MM:SS time input */}
             <div className="space-y-1.5">
               <Label htmlFor="elapsed-time">{t.athlete.workoutView.elapsedTime}</Label>
@@ -1284,33 +1272,16 @@ const AthleteWorkoutView = () => {
             )}
 
           </div>
-          <DrawerFooter>
-            <Button
-              onClick={() => handleSaveActivityData(false)}
-              disabled={completing}
-              className="bg-primary text-primary-foreground"
-            >
-              {completing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {t.athlete.workoutView.saveAndComplete}
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => handleSaveActivityData(true)}
-              disabled={completing}
-            >
-              {t.athlete.workoutView.skipAndComplete}
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+      </ResponsiveModal>
 
       {/* Mark Incomplete options drawer */}
-      <Drawer open={showIncompleteDrawer} onOpenChange={setShowIncompleteDrawer}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{t.athlete.workoutView.incompleteDrawerTitle}</DrawerTitle>
-          </DrawerHeader>
-          <div className="px-4 pb-6 space-y-2">
+      <ResponsiveModal
+        open={showIncompleteDrawer}
+        onOpenChange={setShowIncompleteDrawer}
+        title={t.athlete.workoutView.incompleteDrawerTitle}
+        size="sm"
+      >
+          <div className="space-y-2">
             <GlassRow
               onClick={handleEditActivityData}
             >
@@ -1335,8 +1306,7 @@ const AthleteWorkoutView = () => {
               </div>
             </GlassRow>
           </div>
-        </DrawerContent>
-      </Drawer>
+      </ResponsiveModal>
 
     {user && (
       <WorkoutChecklistDrawer

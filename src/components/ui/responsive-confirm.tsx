@@ -1,7 +1,7 @@
 /**
- * ResponsiveConfirm
- * - Desktop (md+): AlertDialog (centered confirmation)
- * - Mobile: Drawer (bottom sheet with confirm/cancel buttons)
+ * ResponsiveConfirm: every yes/no question of the app.
+ * - Desktop (md+): centred panel; Phone: sheet from the bottom
+ * No X: Cancel is the way out. The rules are in docs/design/sheets-and-dialogs.md.
  *
  * Usage:
  *   <ResponsiveConfirm
@@ -15,26 +15,13 @@
  *     onConfirm={handleDelete}
  *   />
  */
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { ModalActions } from "@/components/ui/modal-actions";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
+import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { GlassUIContext } from "@/hooks/use-glass-ui";
 import { Loader2 } from "lucide-react";
 import { ReactNode } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -47,8 +34,12 @@ interface ResponsiveConfirmProps {
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
+  /** A second way out that is not Cancel (e.g. "Discard" next to "Keep") */
+  alternative?: { label: string; onClick: () => void; destructive?: boolean };
   destructive?: boolean;
   loading?: boolean;
+  /** Phone: the sheet has finished opening or closing */
+  onAnimationEnd?: (open: boolean) => void;
 }
 
 export function ResponsiveConfirm({
@@ -59,70 +50,71 @@ export function ResponsiveConfirm({
   confirmLabel,
   cancelLabel,
   onConfirm,
+  alternative,
   destructive = false,
   loading = false,
+  onAnimationEnd,
 }: ResponsiveConfirmProps) {
   const isMobile = useIsMobile();
   // Default labels follow the app language (callers rarely pass them)
   const { t } = useLanguage();
-  confirmLabel ??= t.common.confirm;
-  cancelLabel ??= t.common.cancel;
+
+  const actions = (
+    <ModalActions className="mt-5">
+      <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
+        {cancelLabel ?? t.common.cancel}
+      </Button>
+      {alternative && (
+        <Button
+          type="button"
+          variant="outline"
+          className={alternative.destructive ? "!text-destructive dark:!text-red-400" : undefined}
+          onClick={alternative.onClick}
+          disabled={loading}
+        >
+          {alternative.label}
+        </Button>
+      )}
+      <Button type="button" variant={destructive ? "destructive" : "default"} onClick={onConfirm} disabled={loading}>
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        {confirmLabel ?? t.common.confirm}
+      </Button>
+    </ModalActions>
+  );
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open} onOpenChange={onOpenChange} onAnimationEnd={onAnimationEnd} shouldScaleBackground={false}>
         <DrawerContent>
-          <DrawerHeader className="text-left">
-            <DrawerTitle>{title}</DrawerTitle>
-            <DrawerDescription>{description}</DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <Button
-              onClick={onConfirm}
-              disabled={loading}
-              variant={destructive ? "destructive" : "default"}
-              className="w-full"
-            >
-              {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              {confirmLabel}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={loading}
-              className="w-full"
-            >
-              {cancelLabel}
-            </Button>
-          </DrawerFooter>
+          <GlassUIContext.Provider value={true}>
+            <div className="p-4 pb-5">
+              <DrawerTitle className="leading-snug">{title}</DrawerTitle>
+              <DrawerDescription className="mt-1.5">{description}</DrawerDescription>
+              {actions}
+            </div>
+          </GlassUIContext.Provider>
         </DrawerContent>
       </Drawer>
     );
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>{cancelLabel}</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={onConfirm}
-            disabled={loading}
-            className={
-              destructive
-                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                : undefined
-            }
-          >
-            {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {confirmLabel}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay data-glass-skip="" className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <AlertDialog.Content
+          data-glass-skip=""
+          className="fixed inset-0 z-50 m-auto h-fit w-[min(28rem,calc(100%-2rem))] outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+        >
+          <GlassUIContext.Provider value={true}>
+            <GlassCard tint={0.92} blur={24} className="rounded-[28px] p-5">
+              <AlertDialog.Title className="text-lg font-semibold leading-snug tracking-tight">{title}</AlertDialog.Title>
+              <AlertDialog.Description className="mt-1.5 text-sm text-muted-foreground">{description}</AlertDialog.Description>
+              {actions}
+            </GlassCard>
+          </GlassUIContext.Provider>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
   );
 }

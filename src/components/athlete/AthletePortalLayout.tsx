@@ -1,3 +1,5 @@
+import { GlassRow } from "@/components/glass/GlassRow";
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { CloseButton } from "@/components/CloseButton";
 import { Button } from "@/components/ui/button";
 import { GlassActionBar } from "@/components/glass/GlassActionBar";
@@ -13,7 +15,6 @@ import { auth } from "@/lib/firebase";
 import { updateOwnPhoto } from "@/services/usersService";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { ChatService } from "@/services/chat";
 import { createMentionNotifications, createTimelinePost, subscribeToMentionCount } from "@/services/timelineService";
 import { NotificationService } from "@/services/notifications";
@@ -220,10 +221,8 @@ const AthletePortalLayout = ({
       )}
 
       {/* Profile Drawer */}
-      <Drawer open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-        <DrawerContent>
-          <DrawerTitle className="sr-only">Menu</DrawerTitle>
-          <div className="px-4 pb-8 pt-2 space-y-4">
+      <ResponsiveModal open={isMenuOpen} onOpenChange={setIsMenuOpen} title={t.settings.title} size="sm">
+          <div className="space-y-4 pt-1">
             {/* Profile info */}
             <div className="flex items-center gap-3">
               <div className="relative shrink-0">
@@ -275,26 +274,19 @@ const AthletePortalLayout = ({
               <PushToggle />
 
               {/* Theme */}
-              <Button type="button" variant="outline"
-                onClick={toggleTheme}
-                className="h-12 w-full justify-start gap-3 rounded-full px-4 text-sm"
-              >
+              <GlassRow onClick={toggleTheme}>
                 {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
                 <span>{theme === "light" ? t.settings.darkMode : t.settings.lightMode}</span>
-              </Button>
+              </GlassRow>
 
               {/* Logout */}
-              <Button type="button" variant="outline"
-                onClick={handleLogout}
-                className="h-12 w-full justify-start gap-3 rounded-full px-4 text-sm font-medium text-destructive dark:text-red-400"
-              >
+              <GlassRow onClick={handleLogout} className="!text-destructive dark:!text-red-400">
                 <LogOut size={18} />
                 {t.athlete.logout}
-              </Button>
+              </GlassRow>
             </div>
           </div>
-        </DrawerContent>
-      </Drawer>
+      </ResponsiveModal>
       <ResponsiveConfirm
         open={confirmRemovePhoto}
         onOpenChange={setConfirmRemovePhoto}

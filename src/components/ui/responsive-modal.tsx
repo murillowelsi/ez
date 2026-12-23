@@ -1,10 +1,12 @@
 /**
- * ResponsiveModal
- * - Desktop (md+): centred modal of liquid glass
- * - Mobile: Drawer sliding from the bottom (swipeable)
+ * ResponsiveModal: every window of the app (form, list, details).
+ * - Desktop (md+): centred panel of liquid glass
+ * - Phone: sheet from the bottom (swipeable)
+ * Both have the title on the left and the X on the right. The rules are in
+ * docs/design/sheets-and-dialogs.md.
  *
  * Usage:
- *   <ResponsiveModal open={open} onOpenChange={setOpen} title="My Title">
+ *   <ResponsiveModal open={open} onOpenChange={setOpen} title="My Title" size="sm">
  *     {children}
  *   </ResponsiveModal>
  */
@@ -20,21 +22,33 @@ import {
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/button";
+import { GlassUIContext } from "@/hooks/use-glass-ui";
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+
+/** Desktop widths; a phone sheet is always as wide as the screen */
+const WIDTHS = {
+  /** A few options or one or two fields */
+  sm: "w-[min(28rem,calc(100%-2rem))]",
+  /** Forms, lists and pickers */
+  md: "w-[min(36rem,calc(100%-2rem))]",
+  /** Details to read */
+  lg: "w-[min(44rem,calc(100%-2rem))]",
+  /** Two columns side by side */
+  xl: "w-[min(56rem,calc(100%-2rem))]",
+};
 
 interface ResponsiveModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  title: string;
-  description?: string;
-  /** Extra className for the panel (e.g. "sm:w-[600px]") */
+  title: ReactNode;
+  description?: ReactNode;
+  size?: keyof typeof WIDTHS;
+  /** Extra className for the desktop panel */
   className?: string;
   /** Replaces the default padded, scrolling body wrapper's classes */
   bodyClassName?: string;
-  /** Pinned below the body (e.g. a Done button) */
+  /** Pinned below the body (e.g. ModalActions) */
   footer?: ReactNode;
   /** Mobile: take the full 90dvh instead of hugging the content */
   fullHeight?: boolean;
@@ -46,6 +60,7 @@ export function ResponsiveModal({
   onOpenChange,
   title,
   description,
+  size = "md",
   className,
   bodyClassName,
   footer,
@@ -57,7 +72,7 @@ export function ResponsiveModal({
   // A body that lays itself out (its own scrolling list) needs a height to fill
   const tall = fullHeight || !!bodyClassName;
   const footerNode = footer && (
-    <div className="shrink-0 border-t border-border/50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
+    <div data-glass-layer="" className="shrink-0 border-t border-border/50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
   );
 
   if (isMobile) {
@@ -74,18 +89,24 @@ export function ResponsiveModal({
         onOpenChange={onOpenChange}
         shouldScaleBackground={false}
       >
-        <DrawerContent direction="bottom" className={cn("max-h-[90dvh] flex flex-col", fullHeight && "h-[90dvh]")}>
-          <DrawerHeader className="text-left shrink-0 flex flex-row items-start gap-2 space-y-0">
-            <div className="grid gap-1.5 flex-1 min-w-0">
-              <DrawerTitle>{title}</DrawerTitle>
-              {description && <DrawerDescription>{description}</DrawerDescription>}
-            </div>
-            <DrawerClose asChild>
-              <CloseButton className="-mt-1" />
-            </DrawerClose>
-          </DrawerHeader>
-          <div className={body}>{children}</div>
-          {footerNode}
+        <DrawerContent
+          direction="bottom"
+          {...(!description && { "aria-describedby": undefined })}
+          className={cn("max-h-[90dvh] flex flex-col", fullHeight && "h-[90dvh]")}
+        >
+          <GlassUIContext.Provider value={true}>
+            <DrawerHeader data-glass-layer="" className="flex shrink-0 flex-row items-center gap-3 space-y-0 pb-3 text-left">
+              <div className="grid min-w-0 flex-1 gap-1.5">
+                <DrawerTitle className="truncate leading-snug">{title}</DrawerTitle>
+                {description && <DrawerDescription>{description}</DrawerDescription>}
+              </div>
+              <DrawerClose asChild>
+                <CloseButton className="self-start" />
+              </DrawerClose>
+            </DrawerHeader>
+            <div className={body}>{children}</div>
+            {footerNode}
+          </GlassUIContext.Provider>
         </DrawerContent>
       </Drawer>
     );
@@ -101,24 +122,27 @@ export function ResponsiveModal({
           data-glass-skip=""
           {...(!description && { "aria-describedby": undefined })}
           className={cn(
-            "fixed inset-0 z-50 m-auto flex h-fit w-[min(44rem,calc(100%-2rem))] min-w-[min(44rem,calc(100%-2rem))] flex-col outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+            "fixed inset-0 z-50 m-auto flex h-fit flex-col outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+            WIDTHS[size],
             tall && "h-[min(52rem,calc(100dvh-3rem))]",
             className
           )}
         >
-          <GlassCard tint={0.92} blur={24} className="flex h-full max-h-[calc(100dvh-3rem)] min-h-0 flex-col rounded-[28px] pt-1">
-            <div className="flex shrink-0 items-start gap-2 p-4">
-              <div className="grid min-w-0 flex-1 gap-1.5">
-                <Dialog.Title className="text-lg font-semibold leading-none tracking-tight">{title}</Dialog.Title>
-                {description && <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>}
+          <GlassUIContext.Provider value={true}>
+            <GlassCard tint={0.92} blur={24} className="flex h-full max-h-[calc(100dvh-3rem)] min-h-0 flex-col rounded-[28px]">
+              <div data-glass-layer="" className="flex shrink-0 items-center gap-3 p-4 pb-3">
+                <div className="grid min-w-0 flex-1 gap-1.5">
+                  <Dialog.Title className="truncate text-lg font-semibold leading-snug tracking-tight">{title}</Dialog.Title>
+                  {description && <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>}
+                </div>
+                <Dialog.Close asChild>
+                  <CloseButton className="self-start" />
+                </Dialog.Close>
               </div>
-              <Dialog.Close asChild>
-                <CloseButton className="-mr-1 -mt-1" />
-              </Dialog.Close>
-            </div>
-            <div className={body}>{children}</div>
-            {footerNode}
-          </GlassCard>
+              <div className={body}>{children}</div>
+              {footerNode}
+            </GlassCard>
+          </GlassUIContext.Provider>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -1,3 +1,4 @@
+import { ModalActions } from "@/components/ui/modal-actions";
 import { CloseButton } from "@/components/CloseButton";
 import { Badge } from "@/components/ui/badge";
 import { ExerciseFrames } from "./ExerciseFrames";
@@ -119,7 +120,7 @@ const ExercisePreviewDialog = ({
       onOpenChange={onOpenChange}
       title={exercise.name}
       description={exercise.isCustom ? translations.workout.library.customExercise : translations.workout.library.fromExerciseLibrary}
-      className="max-w-3xl max-h-[90vh] overflow-auto"
+      size="lg"
     >
         <div className="grid md:grid-cols-2 gap-6">
           {/* Video/Image */}
@@ -500,9 +501,18 @@ const ExerciseFormDialog = ({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 mt-4">
+    </>
+  );
+
+  return (
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEditing ? translations.workout.exerciseForm.editExercise : translations.workout.exerciseForm.createCustomExercise}
+      description={isEditing ? translations.workout.exerciseForm.updateExerciseDetails : translations.workout.exerciseForm.addNewExercise}
+      footer={
+<ModalActions>
         <Button
-          className="w-full"
           onClick={handleSave}
           disabled={!name.trim() || muscleGroups.length === 0 || saving}
         >
@@ -515,20 +525,8 @@ const ExerciseFormDialog = ({
           )}
           {isEditing ? translations.workout.exerciseForm.saveChanges : translations.workout.library.createExercise}
         </Button>
-        <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
-          {translations.workout.common.cancel}
-        </Button>
-      </div>
-    </>
-  );
-
-  return (
-    <ResponsiveModal
-      className="w-[min(34rem,calc(100%-2rem))] min-w-0"
-      open={open}
-      onOpenChange={onOpenChange}
-      title={isEditing ? translations.workout.exerciseForm.editExercise : translations.workout.exerciseForm.createCustomExercise}
-      description={isEditing ? translations.workout.exerciseForm.updateExerciseDetails : translations.workout.exerciseForm.addNewExercise}
+      </ModalActions>
+      }
     >
       {formContent}
     </ResponsiveModal>

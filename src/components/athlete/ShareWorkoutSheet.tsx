@@ -1,8 +1,8 @@
+import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { GlassTabs } from "@/components/liquid-glass";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { WorkoutSummaryCard } from "@/components/timeline/WorkoutSummaryCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -108,13 +108,8 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[92dvh]">
-        <DrawerHeader>
-          <DrawerTitle>{ts.title}</DrawerTitle>
-          <DrawerDescription>{ts.description}</DrawerDescription>
-        </DrawerHeader>
-        <div className="overflow-y-auto px-4 pb-6 space-y-4">
+    <ResponsiveModal open={open} onOpenChange={onOpenChange} title={ts.title} description={ts.description}>
+        <div className="space-y-4">
           <div className="-mx-4">
             <WorkoutSummaryCard summary={summary} />
           </div>
@@ -226,8 +221,7 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
             }}
           />
         ))}
-      </DrawerContent>
-    </Drawer>
+    </ResponsiveModal>
   );
 };
 

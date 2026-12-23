@@ -1,10 +1,7 @@
-import { CloseButton } from "@/components/CloseButton";
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
-import { Button } from "@/components/ui/button"
 
 import { cn } from "@/lib/utils"
-import { useLanguage } from "@/contexts/LanguageContext"
 
 const Drawer = ({
   shouldScaleBackground = true,
@@ -37,16 +34,12 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
 
 interface DrawerContentProps extends React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> {
   direction?: "bottom" | "right" | "left" | "top"
-  /** Renders a 40px close (X) button in the top-right corner */
-  showClose?: boolean
-  closeLabel?: string
 }
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
   DrawerContentProps
->(({ className, children, direction = "bottom", showClose = false, closeLabel, onOpenAutoFocus, ...props }, ref) => {
-  const { t } = useLanguage()
+>(({ className, children, direction = "bottom", onOpenAutoFocus, ...props }, ref) => {
   const contentRef = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => contentRef.current as HTMLDivElement)
 
@@ -81,11 +74,6 @@ const DrawerContent = React.forwardRef<
           <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-foreground/20" />
         )}
         {children}
-        {showClose && (
-          <DrawerPrimitive.Close asChild>
-            <CloseButton aria-label={closeLabel ?? t.common.close} className="!absolute right-3 top-3 z-10" />
-          </DrawerPrimitive.Close>
-        )}
       </DrawerPrimitive.Content>
     </DrawerPortal>
   )

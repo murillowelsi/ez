@@ -29,7 +29,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           size="lg"
           tint={1}
           clearable={false}
-          className={cn("w-full", outer)}
+          className={cn("w-full min-w-0 !shrink", outer)}
           inputClassName={cn(inner)}
         />
       )

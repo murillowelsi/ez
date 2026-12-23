@@ -1,3 +1,4 @@
+import { ModalActions } from "@/components/ui/modal-actions";
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import AdminLayout from "@/components/AdminLayout";
@@ -372,9 +373,8 @@ export default function AdminTeams() {
           open={isNewTeamOpen}
           onOpenChange={(open) => { setIsNewTeamOpen(open); if (!open) { setNewTeamName(""); setNewTeamColor(TEAM_COLORS[0].key); setNewTeamPhoto(null); } }}
           title={t.admin.teams.newTeam}
-          className="w-[min(34rem,calc(100%-2rem))] min-w-0"
-        >
-          <form onSubmit={handleCreate} className="space-y-5 p-2">
+          >
+          <form onSubmit={handleCreate} className="space-y-5">
             <TeamFields
               idPrefix="new-team"
               name={newTeamName}
@@ -398,9 +398,8 @@ export default function AdminTeams() {
           open={!!editTeam}
           onOpenChange={(open) => { if (!open) setEditTeam(null); }}
           title={t.admin.teams.editTeam}
-          className="w-[min(34rem,calc(100%-2rem))] min-w-0"
-        >
-          <form onSubmit={handleSaveEdit} className="space-y-5 p-2">
+          >
+          <form onSubmit={handleSaveEdit} className="space-y-5">
             <TeamFields
               idPrefix="edit-team"
               name={editName}
@@ -412,21 +411,21 @@ export default function AdminTeams() {
               onRemove={() => setEditPhoto(null)}
               uploading={uploadingEditPhoto}
             />
-            <div className="flex items-center justify-between gap-2">
+            <ModalActions>
               <Button
                 type="button"
-                variant="ghost"
-                className="h-11 gap-2 rounded-full text-destructive-ink hover:text-destructive-ink"
+                variant="outline"
+                className="!text-destructive dark:!text-red-400"
                 onClick={() => { setConfirmTeam(editTeam); setEditTeam(null); }}
               >
                 <Trash2 className="h-4 w-4" />
                 {t.common.delete}
               </Button>
-              <Button type="submit" className="h-11 rounded-full px-8" disabled={saving || uploadingEditPhoto || !editName.trim()}>
+              <Button type="submit" disabled={saving || uploadingEditPhoto || !editName.trim()}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t.admin.teams.saveTeam}
               </Button>
-            </div>
+            </ModalActions>
           </form>
         </ResponsiveModal>
 
