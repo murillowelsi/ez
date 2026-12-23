@@ -1,4 +1,5 @@
 import AdminLayout from "@/components/AdminLayout";
+import AthleteRecord from "@/components/admin/AthleteRecord";
 import ActivityCard from "@/components/athlete/ActivityCard";
 import { ProgressSummaryChart } from "@/components/athlete/ProgressSummaryChart";
 import { TrainingLogCalendar } from "@/components/athlete/TrainingLogCalendar";
@@ -130,10 +131,11 @@ const AdminAthleteHistory = () => {
         </div>
 
         <Tabs defaultValue="progress" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 h-11 bg-muted/40">
+          <TabsList className="grid w-full grid-cols-4 h-11 bg-muted/40">
             <TabsTrigger value="progress" className="font-semibold">{tp.tabs.progress}</TabsTrigger>
             <TabsTrigger value="activities" className="font-semibold">{tp.tabs.activities}</TabsTrigger>
             <TabsTrigger value="events" className="font-semibold">{tp.tabs.events}</TabsTrigger>
+            <TabsTrigger value="record" className="font-semibold">{ta.record.tab}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="progress" className="space-y-4 mt-5">
@@ -245,6 +247,10 @@ const AdminAthleteHistory = () => {
             ) : (
               upcomingEvents.map((e) => <EventCard key={e.id} event={e} />)
             )}
+          </TabsContent>
+
+          <TabsContent value="record" className="mt-5">
+            <AthleteRecord key={athlete.id} athleteId={athlete.id} />
           </TabsContent>
         </Tabs>
       </div>

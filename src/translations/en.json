@@ -641,7 +641,27 @@
       "backToList": "Back to users",
       "tabAthletes": "Athletes",
       "tabTeam": "Team",
-      "noTeamMembers": "No admins or editors."
+      "noTeamMembers": "No admins or editors.",
+      "record": {
+        "tab": "Record",
+        "private": "Visible to administrators only. The athlete cannot see this.",
+        "notesTitle": "Notes and observations",
+        "notesPlaceholder": "Notes about the athlete…",
+        "saveNotes": "Save notes",
+        "notesSaved": "Notes saved",
+        "painTitle": "Pain history",
+        "addPain": "Log pain",
+        "date": "Date",
+        "location": "Where it hurts",
+        "locationPlaceholder": "E.g. right knee",
+        "intensity": "Intensity (0 to 10)",
+        "details": "Observations",
+        "noPain": "No pain entries yet.",
+        "deletePain": "Delete entry",
+        "deleteConfirm": "Delete this pain entry? This cannot be undone.",
+        "loadError": "Could not load the record.",
+        "saveError": "Could not save."
+      }
     },
     "dashboard": {
       "attention": {

@@ -641,7 +641,27 @@
       "backToList": "Voltar para usuários",
       "tabAthletes": "Atletas",
       "tabTeam": "Equipe",
-      "noTeamMembers": "Nenhum admin ou editor."
+      "noTeamMembers": "Nenhum admin ou editor.",
+      "record": {
+        "tab": "Ficha",
+        "private": "Visível apenas para administradores. O atleta não vê estas informações.",
+        "notesTitle": "Notas e observações",
+        "notesPlaceholder": "Anotações sobre o atleta…",
+        "saveNotes": "Salvar notas",
+        "notesSaved": "Notas salvas",
+        "painTitle": "Histórico de dores",
+        "addPain": "Registrar dor",
+        "date": "Data",
+        "location": "Local da dor",
+        "locationPlaceholder": "Ex.: joelho direito",
+        "intensity": "Intensidade (0 a 10)",
+        "details": "Observações",
+        "noPain": "Nenhum registro de dor.",
+        "deletePain": "Excluir registro",
+        "deleteConfirm": "Excluir este registro de dor? Não é possível desfazer.",
+        "loadError": "Não foi possível carregar a ficha.",
+        "saveError": "Não foi possível salvar."
+      }
     },
     "dashboard": {
       "attention": {

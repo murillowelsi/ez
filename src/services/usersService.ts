@@ -12,6 +12,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db, secondaryAuth } from "../lib/firebase";
+import { deleteAthleteRecord } from "./athleteRecordsService";
 import type {
   PublicProfile,
   User,
@@ -287,6 +288,7 @@ export const updateUser = async (
 // Delete user (Firestore documents only - Auth user remains)
 // Note: To fully delete a user, you'd need Firebase Admin SDK
 export const deleteUser = async (id: string): Promise<void> => {
+  await deleteAthleteRecord(id);
   const batch = writeBatch(db);
   batch.delete(doc(db, USERS_COLLECTION, id));
   batch.delete(doc(db, PUBLIC_PROFILES_COLLECTION, id));

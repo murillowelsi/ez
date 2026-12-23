@@ -140,6 +140,16 @@ service cloud.firestore {
                                     "athleteNotes", "updatedAt"]));
     }
 
+    // Coach's private record of an athlete (notes and pain history, health data):
+    // admins only; the athlete and other users cannot read it.
+    match /athleteRecords/{athleteId} {
+      allow read, write: if isAdmin();
+
+      match /painEntries/{entryId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
     // Athlete events: athlete owns their events; admins can read all
     match /athleteEvents/{eventId} {
       allow read: if request.auth != null &&

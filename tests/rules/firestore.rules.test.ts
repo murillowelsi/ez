@@ -345,3 +345,24 @@ describe("security holes (FAIL today on purpose; green once firestore.rules is f
     );
   });
 });
+
+describe("athlete records (coach only)", () => {
+  const record = (uid: string) => doc(env.authenticatedContext(uid).firestore(), "athleteRecords", ANA);
+  const pain = (uid: string) => doc(env.authenticatedContext(uid).firestore(), "athleteRecords", ANA, "painEntries", "p1");
+
+  it("lets the coach write and read notes and pain entries", async () => {
+    await assertSucceeds(setDoc(record(COACH), { notes: "x" }));
+    await assertSucceeds(getDoc(record(COACH)));
+    await assertSucceeds(setDoc(pain(COACH), { location: "knee", intensity: 3 }));
+    await assertSucceeds(getDoc(pain(COACH)));
+  });
+
+  it("hides them from the athlete and other users", async () => {
+    for (const uid of [ANA, BRUNO]) {
+      await assertFails(getDoc(record(uid)));
+      await assertFails(setDoc(record(uid), { notes: "x" }));
+      await assertFails(getDoc(pain(uid)));
+      await assertFails(setDoc(pain(uid), { location: "knee" }));
+    }
+  });
+});
