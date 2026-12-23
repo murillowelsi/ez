@@ -656,7 +656,6 @@ const AdminCalendar = () => {
     try {
       const copyId = await duplicateWorkoutForAthlete(
         selectedAssignment.workout,
-        selectedAssignment.athlete.displayName,
         currentUser.uid
       );
       await setAssignmentWorkout(selectedAssignment.id, copyId);

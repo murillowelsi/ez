@@ -23,6 +23,10 @@ describe("libraryTitle", () => {
     expect(libraryTitle(wk("Cycling Workout (1 hour 15 minutes Z2)", []), "")).toBe("1 h 15 min Z2");
     expect(libraryTitle(wk("Running Workout (2 minutes Z5 + 1 minutes 30 seconds Z2 x 7)", []), "")).toBe("2 min Z5 + 1 min 30 s Z2\u00a0×\u00a07");
   });
+  it("drops the sport of an automatic name, but not of a typed one", () => {
+    expect(libraryTitle(wk("Run 7 km · Z2", []), "")).toBe("7 km · Z2");
+    expect(libraryTitle(wk("Run with hills", []), "")).toBe("Run with hills");
+  });
   it("shows the content of a workout that was never named, and leaves real names alone", () => {
     expect(libraryTitle(wk("Running Workout", []), "6 km Z2")).toBe("6 km Z2");
     expect(libraryTitle(wk("Running Workout", []), "")).toBe("Running Workout");

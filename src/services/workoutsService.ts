@@ -213,12 +213,11 @@ export const updateWorkout = async (
  */
 export const duplicateWorkoutForAthlete = async (
   workout: Workout,
-  athleteName: string,
   authorId: string
 ): Promise<string> =>
   createWorkout(
     {
-      name: normalizeWorkoutName(`${workout.name} · ${athleteName.split(" ")[0]}`),
+      name: normalizeWorkoutName(workout.name),
       type: workout.type,
       stages: workout.stages,
       exercises: workout.exercises,

@@ -65,7 +65,7 @@ function Tile({ item, showSport, small, ...actions }: RowActions & { item: Libra
     ? count === 1 ? tw.exercisesCountOne : tw.exercisesCount.replace("{{count}}", String(count))
     : item.total;
   // "7 km Z2" over "7 km" says nothing new
-  const squeeze = (text: string) => text.replace(/[()\s]/g, "").toLowerCase();
+  const squeeze = (text: string) => text.replace(/[()·\s]/g, "").toLowerCase();
   const repeats = (text: string) => [title, spanUnits(title)].some((v) => squeeze(v).includes(squeeze(text)));
   const line = summary && !repeats(summary) ? summary : "";
   const showTotal = !!total && !repeats(total) && !summary.startsWith(total);

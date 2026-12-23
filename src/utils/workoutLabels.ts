@@ -32,5 +32,12 @@ export type WorkoutLabels = ReturnType<typeof workoutLabels>;
 /** Display form of a stored duration unit: seconds use the SI symbol "s" in every language. */
 export const durationUnitLabel = (unit: string | undefined): string => (unit === "sec" ? "s" : unit || "");
 
-/** The words that `describeWorkout` puts between the numbers */
-export const libraryLabels = (t: Translations) => ({ stage: workoutLabels(t).stage, lap: t.admin.workouts.untilLap });
+/** The words that `describeWorkout` and `autoName` put between the numbers */
+export const libraryLabels = (t: Translations) => ({
+  stage: workoutLabels(t).stage,
+  lap: t.admin.workouts.untilLap,
+  sport: (v: WorkoutType) => t.admin.quick.nameWords[v],
+  at: t.admin.quick.nameWords.at,
+  easy: t.admin.quick.nameWords.easy,
+  rest: t.admin.quick.nameWords.rest,
+});

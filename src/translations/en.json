@@ -1193,6 +1193,7 @@
       "clockInvalid": "Use mm:ss (e.g. 4:30)"
     },
     "quick": {
+      "nameWords": {"running": "Run", "cycling": "Bike", "swimming": "Swim", "strength": "Strength", "at": "at", "easy": "easy", "rest": "rest"},
       "tabQuick": "Quick",
       "tabLibrary": "From the library",
       "tabsLabel": "Where the workout comes from",

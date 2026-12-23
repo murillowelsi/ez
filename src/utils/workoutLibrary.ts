@@ -7,7 +7,15 @@ export interface LibraryLabels {
   lap: string;
 }
 
-const REST: WorkoutStage["type"][] = ["warmup", "cooldown", "recovery", "rest"];
+/** The words of an automatic name: "Run 6 × 5 min at 5:30–5:45 /km, 2 min easy" */
+export interface NameLabels extends LibraryLabels {
+  sport: (type: WorkoutType) => string;
+  at: string;
+  easy: string;
+  rest: string;
+}
+
+export const REST: WorkoutStage["type"][] = ["warmup", "cooldown", "recovery", "rest"];
 
 /** "1 h 15 min", "1 min 30 s": the same in every language */
 export const formatSpan = (sec: number): string => {
@@ -18,10 +26,10 @@ export const formatSpan = (sec: number): string => {
   return [h && `${h} h`, m && `${m} min`, s && `${s} s`].filter(Boolean).join(" ") || "0 min";
 };
 
-const stageSeconds = ({ duration: d }: WorkoutStage) =>
+export const stageSeconds = ({ duration: d }: WorkoutStage) =>
   d?.type === "time" && typeof d.value === "number" ? (d.unit === "sec" ? d.value : d.value * 60) : 0;
 
-const stageMeters = ({ duration: d }: WorkoutStage) => {
+export const stageMeters = ({ duration: d }: WorkoutStage) => {
   if (d?.type !== "distance" || typeof d.value !== "number") return 0;
   return d.unit === "m" ? d.value : d.unit === "mi" ? d.value * 1609.34 : d.value * 1000;
 };
@@ -49,19 +57,19 @@ export const stageTarget = ({ intensity: i }: WorkoutStage): string => {
   return value && `${value} ${unit}`.trim();
 };
 
+/** "5 min", "800 m" or "until lap button" */
+export const stageSize = (s: WorkoutStage, L: LibraryLabels, locale: string): string => {
+  if (stageSeconds(s)) return formatSpan(stageSeconds(s));
+  if (stageMeters(s)) return formatMeters(stageMeters(s), locale);
+  return typeof s.duration?.value === "number" ? `${s.duration.value} ${s.duration.unit ?? ""}`.trim() : L.lap;
+};
+
 const describeStage = (s: WorkoutStage, L: LibraryLabels, locale: string): string => {
   if (s.type === "repeat") {
     const inner = (s.stages ?? []).map((x) => describeStage(x, L, locale)).join(" + ");
     return `${s.repeatCount ?? 1} × ${(s.stages?.length ?? 0) > 1 ? `(${inner})` : inner}`;
   }
-  const d = s.duration;
-  const size = stageSeconds(s)
-    ? formatSpan(stageSeconds(s))
-    : stageMeters(s)
-      ? formatMeters(stageMeters(s), locale)
-      : typeof d?.value === "number"
-        ? `${d.value} ${d.unit ?? ""}`.trim()
-        : L.lap;
+  const size = stageSize(s, L, locale);
   const goal = stageTarget(s);
   // The easy parts are named unless their target already tells them apart
   const name = s.type === "warmup" || s.type === "cooldown" || (REST.includes(s.type) && !goal) ? L.stage(s.type).toLowerCase() : "";
@@ -75,6 +83,9 @@ export const describeWorkout = (w: Workout, L: LibraryLabels, locale = "en"): st
     : (w.stages ?? []).map((s) => describeStage(s, L, locale)).join(" · ");
 
 const DEFAULT_NAME = /^(?:(?:running|cycling|swimming|strength)\s+workout|treino de (?:corrida|ciclismo|natação|força))\s*/i;
+
+// "Run 6 km · Z2": the sport of an automatic name, which the icon already says
+const AUTO_SPORT = /^(?:run|bike|swim|corrida|natação)\s+(?=\d)/i;
 
 const shorten = (text: string) =>
   text
@@ -94,7 +105,7 @@ export const spanUnits = (text: string) =>
  * The saved name never changes.
  */
 export const libraryTitle = (w: Workout, summary: string): string => {
-  const rest = w.name.replace(DEFAULT_NAME, "").trim();
+  const rest = w.name.replace(DEFAULT_NAME, "").replace(AUTO_SPORT, "").trim();
   if (rest === w.name.trim()) return shorten(w.name);
   if (!rest) return (w.type !== "strength" && summary) || w.name;
   const inside = /^\(([^()]*)\)$/.exec(rest);
