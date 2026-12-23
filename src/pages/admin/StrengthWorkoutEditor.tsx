@@ -22,10 +22,9 @@ import { Button } from "@/components/ui/button";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
-import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { EDITOR_SPLIT, useEditorSplit } from "@/hooks/use-editor-split";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { Textarea } from "@/components/ui/textarea";
 import { ToastAction } from "@/components/ui/toast";
 import ExerciseCatalogBrowser from "@/components/workout/ExerciseCatalogBrowser";
 import MyLibraryBrowser from "@/components/workout/MyLibraryBrowser";
@@ -53,9 +52,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MuscleIcon } from "@/components/workout/MuscleIcon";
 import { WorkoutPreview } from "@/components/workout/WorkoutPreview";
-import { BackButton } from "@/components/BackButton";
 import type { Workout } from "@/types/workout";
-import { EditorActions, EditorTabs, LeaveConfirm, SaveState, TwinConfirm } from "@/components/workout/EditorChrome";
+import { EditorHeader, EditorNotes, EditorTabs, LeaveConfirm, TwinConfirm } from "@/components/workout/EditorChrome";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
@@ -85,14 +83,14 @@ const snapshot = (name: string, notes: string, items: WorkoutExercise[]) =>
 // ── One exercise: everything about it is edited right on the card ────────────
 
 const CELL =
-  "h-10 w-full min-w-0 rounded-full bg-foreground/[0.08] text-center text-base font-semibold tabular-nums outline-hidden transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
+  "h-10 @sm:h-9 w-full min-w-0 rounded-full bg-foreground/[0.08] text-center text-base font-semibold tabular-nums outline-hidden transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
 /** Sets, reps, load and rest; the list's heading uses the same columns */
 const COLUMNS = "grid-cols-[1.5fr_1fr_1fr_1fr] gap-2";
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="min-w-0">
-    <p className="mb-1 truncate text-center text-[11px] text-muted-foreground @2xl:hidden">{label}</p>
+    <p className="mb-1 truncate text-center text-[11px] text-muted-foreground @sm:hidden">{label}</p>
     {children}
   </div>
 );
@@ -177,7 +175,7 @@ const ExerciseCard = ({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 @2xl:py-2",
+        "flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 @sm:gap-y-1 @sm:py-1.5",
         isDragging && "relative z-10 shadow-xl ring-2 ring-primary/40"
       )}
     >
@@ -185,18 +183,18 @@ const ExerciseCard = ({
         <button
           type="button"
           aria-label={`${te.dragHint}: ${name}`}
-          className="-ml-1 flex h-11 shrink-0 cursor-grab touch-none items-center gap-1 text-muted-foreground hover:text-foreground active:cursor-grabbing"
+          className="-ml-1 flex h-11 shrink-0 @sm:h-10 cursor-grab touch-none items-center gap-1 text-muted-foreground hover:text-foreground active:cursor-grabbing"
           {...attributes}
           {...listeners}
         >
           <GripVertical className="h-4 w-4 opacity-60" />
           <span className="w-4 text-center text-xs font-semibold tabular-nums">{index + 1}</span>
         </button>
-        <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-sport-strength/10">
+        <div className="grid h-11 w-11 shrink-0 @sm:h-9 @sm:w-9 place-items-center overflow-hidden rounded-full bg-sport-strength/10">
           {thumb ? (
             <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
           ) : (
-            <MuscleIcon muscles={muscles.slice(0, 2)} className="h-8 w-8" />
+            <MuscleIcon muscles={muscles.slice(0, 2)} className="h-8 w-8 @sm:h-7 @sm:w-7" />
           )}
         </div>
         <div className="min-w-0 flex-1 pl-1">
@@ -264,23 +262,6 @@ const ExerciseCard = ({
   );
 };
 
-/** The workout, and the library beside it */
-const SPLIT = "grid grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]";
-
-const WIDE = "(min-width: 900px)";
-
-/** Room for the library beside the workout */
-const useWide = () => {
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
-  useEffect(() => {
-    const query = window.matchMedia(WIDE);
-    const update = () => setWide(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return wide;
-};
-
 // ── Page ────────────────────────────────────────────────────────────────────
 
 const StrengthWorkoutEditor = () => {
@@ -307,7 +288,7 @@ const StrengthWorkoutEditor = () => {
   // What the side column shows on wide screens
   const [side, setSide] = useState<"library" | "browse" | "preview">("library");
   const isMobile = useIsMobile();
-  const split = useWide();
+  const split = useEditorSplit();
   const nameRef = useRef<HTMLInputElement>(null);
   const listEnd = useRef<HTMLDivElement>(null);
   const justAdded = useRef(false);
@@ -547,21 +528,6 @@ const StrengthWorkoutEditor = () => {
   const openLibrary = () => setLibraryOpen(true);
 
   const saveState = { dirty: dirty || !isEditing, isNew: !isEditing };
-  const nameField = (
-    <GlassInput
-      ref={nameRef}
-      size="lg"
-      clearable={false}
-      className="w-full min-w-0 md:w-auto md:flex-1"
-      inputClassName="font-semibold"
-      value={name}
-      onChange={(e) => setName(e.target.value)}
-      placeholder={te.workoutNamePlaceholder}
-      aria-label={te.workoutName}
-      end={isMobile ? undefined : <SaveState {...saveState} />}
-    />
-  );
-
   // The library is always at hand on wide screens; on phones it opens as a sheet
   const libraryTabs = [
     { value: "library", label: t.workout.library.myLibrary },
@@ -578,36 +544,24 @@ const StrengthWorkoutEditor = () => {
   return (
     <AdminLayout fullHeight>
       <div className="flex h-full min-h-0 flex-col gap-3 p-4 pb-0 md:p-5 md:pb-0">
-        {/* Wide screens: the same two columns as below, so every edge lines up */}
-        <div className={cn("shrink-0", split ? SPLIT : "flex items-center gap-3")}>
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <BackButton onClick={() => guard.leave("/admin/workouts")} label={t.admin.nav.workouts} className="!h-12 w-12 shrink-0" />
-            {isMobile ? <SaveState {...saveState} /> : nameField}
-          </div>
-          <div className={cn("flex items-center gap-2", split && "pl-4")}>
-            <EditorActions
-              dirty={saveState.dirty}
-              saving={saving}
-              onAssign={isEditing && id ? () => navigate(`/admin/workouts?assign=${id}`) : undefined}
-              onSave={() => handleSave()}
-              buttonClassName={cn("!h-12 max-sm:min-w-12", split && "flex-1")}
-            />
-          </div>
-        </div>
-        {isMobile && nameField}
+        <EditorHeader
+          {...saveState}
+          saving={saving}
+          split={split}
+          nameRef={nameRef}
+          name={name}
+          onName={setName}
+          namePlaceholder={te.workoutNamePlaceholder}
+          onBack={() => guard.leave("/admin/workouts")}
+          onAssign={isEditing && id ? () => navigate(`/admin/workouts?assign=${id}`) : undefined}
+          onSave={() => handleSave()}
+        />
         {!split && <EditorTabs tab={tab} onTab={setTab} />}
 
-        <div className={cn("min-h-0 flex-1", split && SPLIT)}>
+        <div className={cn("min-h-0 flex-1", split && EDITOR_SPLIT)}>
           {(split || tab === "edit") && (
             <div className="@container h-full min-h-0 space-y-3 overflow-y-auto pb-40 md:pb-5">
-              <Textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                aria-label={te.instructionsForAthlete}
-                placeholder={te.instructionsForAthlete}
-                rows={1}
-                className="field-sizing-content min-h-12 resize-none !border-foreground/20 !bg-foreground/[0.13] focus-visible:ring-inset focus-visible:ring-offset-0"
-              />
+              <EditorNotes value={notes} onChange={setNotes} />
 
               {items.length === 0 ? (
                 <div className="flex flex-col items-center px-6 py-14 text-center">
@@ -624,14 +578,14 @@ const StrengthWorkoutEditor = () => {
                 </div>
               ) : (
                 <>
-                  <div className="flex items-end gap-3 px-3 text-xs text-muted-foreground">
-                    <p className="min-w-0 flex-1 tabular-nums">
+                  <div className="flex flex-wrap items-end gap-x-3 gap-y-1 px-3 text-xs text-muted-foreground">
+                    <p className="min-w-0 flex-1 basis-full tabular-nums @2xl:basis-0">
                       {te.summary
                         .replace("{{n}}", String(items.length))
                         .replace("{{sets}}", String(totalSets))
                         .replace("{{min}}", String(estimatedMin))}
                     </p>
-                    <div aria-hidden className={cn("hidden basis-[25rem] text-center @2xl:grid", COLUMNS)}>
+                    <div aria-hidden className={cn("hidden basis-full text-center @sm:grid @2xl:basis-[25rem]", COLUMNS)}>
                       {[te.sets, te.repsShort, `${te.loadShort} (kg)`, te.rest].map((label) => (
                         <span key={label}>{label}</span>
                       ))}

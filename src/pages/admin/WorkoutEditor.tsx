@@ -13,7 +13,6 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { Textarea } from "@/components/ui/textarea";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { WorkoutLoadError } from "@/components/admin/WorkoutLoadError";
 import {
@@ -25,7 +24,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GlassTabs } from "@/components/liquid-glass";
+import { EDITOR_SPLIT, EDITOR_SPLIT_WIDE, useEditorSplit, useEditorWide } from "@/hooks/use-editor-split";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -60,7 +60,7 @@ import { formatTotalTime } from "@/hooks/useAthleteStats";
 import { WorkoutPreview } from "@/components/workout/WorkoutPreview";
 import { findLibraryTwin } from "@/services/libraryTwin";
 import { autoName } from "@/utils/quickWorkout";
-import { EditorBar, EditorTabs, IssuesBanner, LeaveConfirm, TwinConfirm } from "@/components/workout/EditorChrome";
+import { EditorHeader, EditorNotes, EditorTabs, IssuesBanner, LeaveConfirm, TwinConfirm } from "@/components/workout/EditorChrome";
 import { durationText, targetChip } from "@/components/workout/stageText";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { hasBlockingIssue, validateWorkout } from "@/lib/validateWorkout";
@@ -115,8 +115,8 @@ const StageRow = ({
 
   return (
     <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}>
-      <div className={cn("rounded-xl border bg-card transition-colors", selected && "border-primary/60 ring-1 ring-primary/60", isNested && "bg-background")}>
-        <div className="flex items-center gap-2 py-1.5 pl-1.5 pr-1">
+      <div className={cn("rounded-xl border bg-card transition-colors", selected && "!border-primary/60 ring-1 ring-primary/60", isNested && "bg-background")}>
+        <div className="flex items-center gap-2 py-0.5 pl-1.5 pr-1">
           <button
             type="button"
             {...attributes}
@@ -129,10 +129,10 @@ const StageRow = ({
           </button>
           <button type="button" onClick={onSelect} aria-expanded={selected} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left">
             <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: `hsl(var(--sport-${sport}) / ${easy ? 0.4 : 1})` }} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{L.stage(stage.type)}</span>
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-0.5">
+              <span className="truncate text-sm font-semibold">{L.stage(stage.type)}</span>
               {chip && (
-                <span className="mt-0.5 inline-flex items-center gap-1 rounded-md border border-foreground/10 bg-foreground/5 px-1.5 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-md border border-foreground/10 bg-foreground/5 px-1.5 text-xs">
                   <b className="font-semibold">{chip.kind}</b>
                   {chip.value && <span className="tabular-nums text-muted-foreground">{chip.value}</span>}
                 </span>
@@ -317,6 +317,15 @@ const WorkoutEditor = () => {
   const issues = useMemo(() => validateWorkout(form), [form]);
   const blocked = hasBlockingIssue(issues);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
+  // Wide screens: the open step (the first one until another is chosen) sits beside the list
+  const split = useEditorSplit();
+  const wide = useEditorWide();
+  const [side, setSide] = useState<"step" | "preview">("step");
+  const openStageId = editingStageId ?? (split ? formData.stages[0]?.id ?? null : null);
+  const selectStage = (stageId: string) => {
+    setSide("step");
+    setEditingStageId((cur) => (cur === stageId && !split ? null : stageId));
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -440,6 +449,7 @@ const WorkoutEditor = () => {
       ...prev,
       stages: [...prev.stages, newStage],
     }));
+    setSide("step");
     setEditingStageId(newStage.id);
   };
 
@@ -449,6 +459,7 @@ const WorkoutEditor = () => {
       ...prev,
       stages: [...prev.stages, newRepeat],
     }));
+    setSide("step");
     setEditingStageId(newRepeat.id);
   };
 
@@ -543,16 +554,16 @@ const WorkoutEditor = () => {
 
   // Resolve which stage is being edited and its onChange handler
   const getEditingInfo = (): { stage: WorkoutStage; onChange: (s: WorkoutStage) => void; parent?: WorkoutStage } | null => {
-    if (!editingStageId) return null;
+    if (!openStageId) return null;
 
-    const topLevel = formData.stages.find((s) => s.id === editingStageId);
+    const topLevel = formData.stages.find((s) => s.id === openStageId);
     if (topLevel) {
       return { stage: topLevel, onChange: handleStageChange };
     }
 
     for (const repeatStage of formData.stages) {
       if (repeatStage.type === "repeat" && repeatStage.stages) {
-        const nested = repeatStage.stages.find((s) => s.id === editingStageId);
+        const nested = repeatStage.stages.find((s) => s.id === openStageId);
         if (nested) {
           return {
             stage: nested,
@@ -768,22 +779,22 @@ const WorkoutEditor = () => {
 
   const stageEditor = editingInfo ? (
     <>
-      {editingInfo.parent && (
+      {editingInfo.parent && !split && (
         <BackButton className="mb-2" onClick={() => setEditingStageId(editingInfo.parent!.id)} label={te.backToBlock} />
       )}
       <StageEditor
         key={editingInfo.stage.id}
         stage={editingInfo.stage}
         onChange={editingInfo.onChange}
-        onDone={() => setEditingStageId(null)}
+        onDone={split ? undefined : () => setEditingStageId(null)}
         workoutType={formData.type}
-        onEditNested={setEditingStageId}
+        onEditNested={selectStage}
         describe={(st) => [targetChip(st, t)?.kind, durationText(st, t)].filter(Boolean).join(" · ")}
       />
     </>
   ) : null;
-  // Desktop: the form opens right under the step; phones: in a drawer
-  const renderEditor = (stageId: string) => (!isMobile && editingStageId === stageId ? stageEditor : null);
+  // Wide: beside the list; narrower: right under the step; phones: in a drawer
+  const renderEditor = (stageId: string) => (!isMobile && !split && editingStageId === stageId ? stageEditor : null);
 
   const totals = planTotals({ ...formData, id: "x" } as unknown as Parameters<typeof planTotals>[0]);
   const totalsLine = [
@@ -793,39 +804,36 @@ const WorkoutEditor = () => {
     .filter(Boolean)
     .join(" · ");
 
+  const preview = <WorkoutPreview form={form} highlightId={openStageId} />;
+
   return (
     <AdminLayout fullHeight>
-      <div className="flex h-full flex-col">
-        {/* Above the scrolling part, so it needs no background of its own */}
-        <div className="mx-auto w-full max-w-6xl shrink-0 px-4 md:px-6">
-          <EditorBar
-            dirty={dirty}
-            isNew={!isEditing}
-            saving={saving}
-            blocked={blocked}
-            onBack={() => guard.leave("/admin/workouts")}
-            onAssign={isEditing && id ? () => navigate(`/admin/workouts?assign=${id}`) : undefined}
-            onSave={() => handleSubmit()}
-          />
-        </div>
-        <div className="min-h-0 flex-1 overflow-auto">
-        <div className="mx-auto w-full max-w-6xl px-4 pb-24 md:px-6">
-          <div className="mt-2 lg:hidden">
-            <EditorTabs tab={tab} onTab={setTab} />
-          </div>
+      <div className="flex h-full min-h-0 flex-col gap-3 p-4 pb-0 md:p-5 md:pb-0">
+        <EditorHeader
+          dirty={dirty}
+          isNew={!isEditing}
+          saving={saving}
+          blocked={blocked}
+          split={split}
+          name={formData.name}
+          onName={(name) => setFormData((prev) => ({ ...prev, name }))}
+          namePlaceholder={suggestedName}
+          onBack={() => guard.leave("/admin/workouts")}
+          onAssign={isEditing && id ? () => navigate(`/admin/workouts?assign=${id}`) : undefined}
+          onSave={() => handleSubmit()}
+        />
+        {!split && <EditorTabs tab={tab} onTab={setTab} />}
 
-          <div className="mt-4 grid gap-6 lg:mt-2 lg:grid-cols-[minmax(0,1fr)_420px]">
-            {/* Edit */}
-            <div className={cn("min-w-0 space-y-5", tab === "preview" && "max-lg:hidden")}>
-              <div className="space-y-2">
-                <Input
-                  value={formData.name}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  placeholder={suggestedName}
-                  aria-label={t.workout.editor.workoutName}
-                  className="h-auto border-0 bg-transparent px-0 font-display text-2xl font-extrabold shadow-none placeholder:text-muted-foreground/40 focus-visible:ring-0 md:text-3xl"
-                />
-                <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <div className={cn("min-h-0 flex-1", split && (wide ? EDITOR_SPLIT_WIDE : EDITOR_SPLIT))}>
+          {(split || tab === "edit") && (
+            <div className="h-full min-h-0 space-y-3 overflow-y-auto pb-40 md:pb-5">
+              <EditorNotes value={formData.notes ?? ""} onChange={(notes) => setFormData((prev) => ({ ...prev, notes }))} />
+              <IssuesBanner issues={issues} onOpen={selectStage} />
+
+              <section className="space-y-2" aria-labelledby="stages-title">
+                <div className="flex min-h-7 items-center gap-2 px-1 text-sm text-muted-foreground">
+                  <h2 id="stages-title" className="mr-auto text-base font-bold text-foreground">{te.stagesTitle}</h2>
+                  {totalsLine && <span className="tabular-nums">{totalsLine}</span>}
                   <span
                     className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold"
                     style={{ backgroundColor: `hsl(var(--sport-${sport}) / 0.15)`, color: `hsl(var(--sport-${sport}))` }}
@@ -833,26 +841,7 @@ const WorkoutEditor = () => {
                     <SportIcon type={formData.type} className="h-3.5 w-3.5" aria-hidden />
                     {t.workoutMeta.types[formData.type]}
                   </span>
-                  {totalsLine && <span className="tabular-nums">{totalsLine}</span>}
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="workout-notes" className="text-sm font-medium">{t.workout.editor.instructionsForAthlete}</label>
-                <Textarea
-                  id="workout-notes"
-                  value={formData.notes ?? ""}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
-                  placeholder={t.workout.editor.instructionsPlaceholder}
-                  rows={2}
-                  className="resize-none rounded-2xl"
-                />
-              </div>
-
-              <IssuesBanner issues={issues} onOpen={(sid) => setEditingStageId(sid)} />
-
-              <section className="space-y-2" aria-labelledby="stages-title">
-                <h2 id="stages-title" className="text-base font-bold">{te.stagesTitle}</h2>
+                </div>
                 <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
                   <SortableContext items={getAllSortableIds()} strategy={verticalListSortingStrategy}>
                     <div className="space-y-1.5">
@@ -862,8 +851,8 @@ const WorkoutEditor = () => {
                             key={stage.id}
                             stage={stage}
                             sport={sport}
-                            selectedId={editingStageId}
-                            onSelect={(sid) => setEditingStageId((cur) => (cur === sid ? null : sid))}
+                            selectedId={openStageId}
+                            onSelect={selectStage}
                             onDuplicate={() => handleDuplicateStage(stage.id)}
                             onDelete={() => handleDeleteStage(stage.id)}
                             onDuplicateNested={handleDuplicateStage}
@@ -875,8 +864,8 @@ const WorkoutEditor = () => {
                             key={stage.id}
                             stage={stage}
                             sport={sport}
-                            selected={editingStageId === stage.id}
-                            onSelect={() => setEditingStageId((cur) => (cur === stage.id ? null : stage.id))}
+                            selected={openStageId === stage.id}
+                            onSelect={() => selectStage(stage.id)}
                             onDuplicate={() => handleDuplicateStage(stage.id)}
                             onDelete={() => handleDeleteStage(stage.id)}
                             editor={renderEditor(stage.id)}
@@ -907,13 +896,33 @@ const WorkoutEditor = () => {
                 </div>
               </section>
             </div>
+          )}
 
-            {/* Live preview */}
-            <aside className={cn("min-w-0 lg:sticky lg:top-2 lg:self-start", tab === "edit" && "max-lg:hidden")}>
-              <WorkoutPreview form={form} highlightId={editingStageId} />
+          {!split && tab === "preview" && <div className="h-full overflow-y-auto pb-40 md:pb-5">{preview}</div>}
+
+          {split && (
+            <aside className={cn("flex min-h-0 flex-col gap-3", !wide && "-mr-4")} aria-label={te.editStage}>
+              {editingInfo && !wide && (
+                <div className="shrink-0 px-4">
+                  <GlassTabs<"step" | "preview">
+                    size="lg"
+                    aria-label={te.editStage}
+                    value={side}
+                    onValueChange={setSide}
+                    options={[
+                      { value: "step", label: te.editStage },
+                      { value: "preview", label: te.tabPreview },
+                    ]}
+                    className="!flex w-full [&>:not(canvas):not(svg)]:flex-1"
+                  />
+                </div>
+              )}
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5">
+                {editingInfo && (wide || side === "step") ? <div className="rounded-2xl border bg-card p-4">{stageEditor}</div> : !wide && preview}
+              </div>
             </aside>
-          </div>
-        </div>
+          )}
+          {wide && <div className="-mr-4 min-h-0 overflow-y-auto pl-4 pr-4 pb-5">{preview}</div>}
         </div>
 
         {/* Phones: the step form in a drawer (outside DndContext so drag-and-drop is never disrupted) */}

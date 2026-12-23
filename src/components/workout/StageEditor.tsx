@@ -38,7 +38,8 @@ import { ChevronRight, Minus, Plus, Trash2 } from "lucide-react";
 interface StageEditorProps {
   stage: WorkoutStage;
   onChange: (stage: WorkoutStage) => void;
-  onDone: () => void;
+  /** Closes the form; not needed where it stays open beside the list */
+  onDone?: () => void;
   workoutType?: WorkoutType;
   /** Repeat blocks: open one of the block's stages in the editor */
   onEditNested?: (stageId: string) => void;
@@ -201,10 +202,10 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4">
       {/* Stage type — a block is created with "Add repetition", never by switching type */}
       {!isRepeat && (
-        <div className="space-y-1.5">
+        <div className="col-span-2 space-y-1.5">
           <Label>{te.type}</Label>
           <Select value={stage.type} onValueChange={handleTypeChange}>
             <SelectTrigger>
@@ -222,7 +223,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
       )}
 
       {isRepeat && (
-        <div className="flex items-center justify-between">
+        <div className="col-span-2 flex items-center justify-between">
           <Label className="text-base">{te.repeatCount}</Label>
           <div className="flex items-center gap-1">
             <Button
@@ -252,11 +253,9 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
 
       {/* Duration — non-repeat only */}
       {!isRepeat && (
-        <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{se.duration}</p>
-
+        <>
           <div className="space-y-1.5">
-            <Label>{te.type}</Label>
+            <Label>{se.duration}</Label>
             <Select value={stage.duration.type} onValueChange={handleDurationTypeChange}>
               <SelectTrigger>
                 <SelectValue />
@@ -334,7 +333,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
                     value={stage.duration.unit || "km"}
                     onValueChange={(v) => handleDurationUnitChange(v as DurationUnit)}
                   >
-                    <SelectTrigger className="w-20">
+                    <SelectTrigger className="w-[4.5rem] shrink-0 px-2.5">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -348,17 +347,18 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
                   <span className="flex items-center text-sm text-muted-foreground px-2">W</span>
                 )}
               </div>
-              <TimeHint stage={stage} onFix={(duration) => onChange({ ...stage, duration })} />
             </div>
           )}
-        </div>
+          {/* Its own line, across both columns */}
+          <div className="col-span-2 -mt-4 empty:hidden">
+            <TimeHint stage={stage} onFix={(duration) => onChange({ ...stage, duration })} />
+          </div>
+        </>
       )}
 
       {/* Swimming fields — non-repeat only */}
       {isSwimming && !isRepeat && (
-        <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{se.swimming}</p>
-
+        <>
           <div className="space-y-1.5">
             <Label>{se.strokeType}</Label>
             <Select
@@ -415,16 +415,14 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
               </SelectContent>
             </Select>
           </div>
-        </div>
+        </>
       )}
 
       {/* Intensity goal — non-repeat only */}
       {!isRepeat && (
-        <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{se.intensityGoal}</p>
-
+        <>
           <div className="space-y-1.5">
-            <Label>{te.type}</Label>
+            <Label>{se.intensityGoal}</Label>
             <Select value={stage.intensity.type} onValueChange={handleIntensityTypeChange}>
               <SelectTrigger>
                 <SelectValue />
@@ -440,7 +438,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
           </div>
 
           {needsRangeInput && isPaceIntensity && (
-            <div className="space-y-1.5">
+            <div className="col-span-2 space-y-1.5">
               <Label>{getIntensityLabel()}</Label>
               {/* mm:ss on screen; stored as the same "m.ss" decimal in min / max */}
               <div className="flex items-start gap-2">
@@ -471,7 +469,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
           )}
 
           {needsRangeInput && !isPaceIntensity && (
-            <div className="space-y-1.5">
+            <div className="col-span-2 space-y-1.5">
               <Label>{getIntensityLabel()}</Label>
               <div className="flex items-center gap-2">
                 <Input
@@ -539,12 +537,12 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
               </Select>
             </div>
           )}
-        </div>
+        </>
       )}
 
       {/* Nested stages — repeat only: each row opens that stage's full editor */}
       {isRepeat && (
-        <div className="space-y-2">
+        <div className="col-span-2 space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{te.stagesToRepeat}</p>
           {(stage.stages || []).map((nestedStage, index) => {
             return (
@@ -581,24 +579,27 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
       )}
 
       {/* Notes */}
-      <div className="space-y-1.5">
-        <Label>{se.notes}</Label>
+      <div className="col-span-2 space-y-1.5">
+        <div className="flex items-baseline justify-between">
+          <Label htmlFor="stage-notes">{se.notes}</Label>
+          <span className="text-xs tabular-nums text-muted-foreground">{(stage.notes || "").length}/200</span>
+        </div>
         <Textarea
+          id="stage-notes"
           placeholder={se.notesPlaceholder}
           value={stage.notes || ""}
           onChange={(e) => handleNotesChange(e.target.value)}
-          rows={3}
+          rows={2}
           maxLength={200}
+          className="field-sizing-content min-h-16 resize-none"
         />
-        <p className="text-xs text-muted-foreground text-right">
-          {(stage.notes || "").length}/200
-        </p>
       </div>
 
-      {/* Done */}
-      <Button onClick={onDone} className="w-full">
-        {se.done}
-      </Button>
+      {onDone && (
+        <Button onClick={onDone} className="col-span-2 w-full">
+          {se.done}
+        </Button>
+      )}
     </div>
   );
 };

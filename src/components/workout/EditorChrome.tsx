@@ -1,6 +1,11 @@
 import { BackButton } from "@/components/BackButton";
 import { AlertTriangle, CalendarPlus, Loader2 } from "lucide-react";
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { Textarea } from "@/components/ui/textarea";
+import { EDITOR_SPLIT } from "@/hooks/use-editor-split";
+import { useIsMobile } from "@/hooks/use-mobile";
+import type { Ref } from "react";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -65,15 +70,60 @@ export function EditorActions({ dirty, saving, blocked = false, onAssign, onSave
   );
 }
 
-/** The step editor's bar (WE-2): ← Workouts · save state · Assign · Save */
-export function EditorBar({ isNew, onBack, ...actions }: SaveProps & ActionProps & { onBack: () => void }) {
+/** Back, name, save state, Assign and Save: the top of both editors. Wide screens line it up with the two columns below. */
+export function EditorHeader({ isNew, onBack, name, onName, namePlaceholder, nameRef, split, ...actions }: SaveProps & ActionProps & {
+  onBack: () => void;
+  name: string;
+  onName: (name: string) => void;
+  namePlaceholder: string;
+  nameRef?: Ref<HTMLInputElement>;
+  split: boolean;
+}) {
   const { t } = useLanguage();
+  const isMobile = useIsMobile();
+  const state = <SaveState dirty={actions.dirty} isNew={isNew} />;
+  const nameField = (
+    <GlassInput
+      ref={nameRef}
+      size="lg"
+      clearable={false}
+      className="w-full min-w-0 md:w-auto md:flex-1"
+      inputClassName="font-semibold"
+      value={name}
+      onChange={(e) => onName(e.target.value)}
+      placeholder={namePlaceholder}
+      aria-label={t.workout.editor.workoutName}
+      end={isMobile ? undefined : state}
+    />
+  );
   return (
-    <div className="flex h-16 items-center gap-2">
-      <BackButton onClick={onBack} label={t.admin.nav.workouts} className="mr-auto" />
-      <SaveState dirty={actions.dirty} isNew={isNew} className="mr-1 hidden sm:block" />
-      <EditorActions {...actions} />
-    </div>
+    <>
+      <div className={cn("shrink-0", split ? EDITOR_SPLIT : "flex items-center gap-3")}>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <BackButton onClick={onBack} label={t.admin.nav.workouts} className="!h-12 w-12 shrink-0" />
+          {isMobile ? state : nameField}
+        </div>
+        <div className={cn("flex items-center gap-2", split && "pl-4")}>
+          <EditorActions {...actions} buttonClassName={cn("!h-12 max-sm:min-w-12", split && "flex-1")} />
+        </div>
+      </div>
+      {isMobile && nameField}
+    </>
+  );
+}
+
+/** The workout's note for the athlete: one line that grows with the text */
+export function EditorNotes({ value, onChange }: { value: string; onChange: (notes: string) => void }) {
+  const te = useLanguage().t.workout.editor;
+  return (
+    <Textarea
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={te.instructionsForAthlete}
+      placeholder={te.instructionsForAthlete}
+      rows={1}
+      className="field-sizing-content min-h-12 resize-none !border-foreground/20 !bg-foreground/[0.13] focus-visible:ring-inset focus-visible:ring-offset-0"
+    />
   );
 }
 
