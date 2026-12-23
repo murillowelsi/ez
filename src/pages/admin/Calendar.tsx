@@ -1,4 +1,4 @@
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassTabs } from "@/components/liquid-glass";
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { SOFT_BUTTON } from "@/components/admin/dashboard/styles";
@@ -8,7 +8,7 @@ import AdminLayout from "@/components/AdminLayout";
 import UpcomingEventsBanner from "@/components/admin/UpcomingEventsBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { GlassFab } from "@/components/glass/GlassFab";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import {
@@ -42,7 +42,7 @@ import type { User } from "@/types/user";
 import type { WorkoutType } from "@/types/workout";
 import type { AssignmentWithDetails } from "@/types/workoutAssignment";
 import { SessionResults } from "@/components/workout/SessionResults";
-import { addDays, addMonths, startOfDay, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, isTomorrow, isWeekend, startOfMonth, startOfWeek, subMonths } from "date-fns";
+import { addDays, addMonths, startOfDay, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, isWeekend, startOfMonth, startOfWeek, subMonths } from "date-fns";
 import { GrSwim, GrBike, GrRun } from "react-icons/gr";
 import {
   Ban,
@@ -59,7 +59,7 @@ import {
   Trash2,
   MessageSquareText,
 } from "lucide-react";
-import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useMemo, useState } from "react";
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { toDayString } from "@/utils/scheduledDay";
 import { createPortal } from "react-dom";
@@ -180,6 +180,144 @@ const DayChip = forwardRef<HTMLButtonElement, {
     </button>
   );
 });
+
+interface PhoneMonthProps {
+  days: Date[];
+  month: Date;
+  label: string;
+  onPrevious: () => void;
+  onToday: () => void;
+  onNext: () => void;
+  selected: Date;
+  onSelect: (day: Date) => void;
+  assignments: AssignmentWithDetails[];
+  athleteColors: Map<string, AthleteColor>;
+  onAssignmentClick: (assignment: AssignmentWithDetails) => void;
+}
+
+/** The phone's calendar: the whole month with a dot per athlete, and the tapped day's workouts below it */
+function PhoneMonth({ days, month, label, onPrevious, onToday, onNext, selected, onSelect, assignments, athleteColors, onAssignmentClick }: PhoneMonthProps) {
+  const { t, language } = useLanguage();
+  const tc = t.admin.calendar;
+  const on = (day: Date) => assignments.filter((a) => isSameDay(a.scheduledDate, day));
+  const listed = on(selected);
+  const count = (n: number) => `${n} ${n === 1 ? tc.workout : tc.workouts}`;
+
+  return (
+    <div className="space-y-5 px-4 pb-16 md:hidden">
+      <GlassCard tint={1} className="rounded-3xl p-3">
+        <div className="mb-3 flex items-center justify-between gap-2 pl-2">
+          <h2 className="truncate text-xl font-bold capitalize tracking-tight" aria-live="polite">{label}</h2>
+          <GlassButtonGroup material="clear" size="md" className="shrink-0 !p-0.5">
+            <GlassButtonGroupItem className="!px-2.5" aria-label={tc.previous} onClick={onPrevious}>
+              <ChevronLeft />
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem className="!px-2" onClick={onToday}>{tc.today}</GlassButtonGroupItem>
+            <GlassButtonGroupItem className="!px-2.5" aria-label={tc.next} onClick={onNext}>
+              <ChevronRight />
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
+        </div>
+        <div aria-hidden className="grid grid-cols-7 pb-1 text-center text-xs font-medium text-muted-foreground">
+          {tc.days.map((day) => (
+            <span key={day}>{day}</span>
+          ))}
+        </div>
+        <div className="grid grid-cols-7">
+          {days.map((day) => {
+            const workouts = on(day);
+            const isSelected = isSameDay(day, selected);
+            return (
+              <button
+                key={day.toISOString()}
+                type="button"
+                onClick={() => onSelect(startOfDay(day))}
+                aria-pressed={isSelected}
+                aria-current={isToday(day) ? "date" : undefined}
+                aria-label={[formatDate(day, "weekdayLong", language), workouts.length ? count(workouts.length) : tc.noWorkouts].join(" · ")}
+                className={cn(
+                  "flex h-[52px] flex-col items-center gap-1 pt-1 focus-visible:rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                  !isSameMonth(day, month) && "opacity-35"
+                )}
+              >
+                <span
+                  className={cn(
+                    "grid h-8 w-8 place-items-center rounded-full text-[15px] font-medium tabular-nums transition-colors",
+                    isToday(day) && "font-bold text-primary-ink",
+                    isSelected && (isToday(day) ? "bg-primary !text-primary-foreground" : "bg-foreground text-background")
+                  )}
+                >
+                  {day.getDate()}
+                </span>
+                <span aria-hidden className="flex h-1.5 items-center gap-[3px]">
+                  {workouts.slice(0, workouts.length > 4 ? 3 : 4).map((a) => (
+                    <i
+                      key={a.id}
+                      style={athleteColorVars(athleteColors.get(a.athleteId))}
+                      className={cn("h-1.5 w-1.5 rounded-full", athleteDotClass, statusOf(a) === "done" && "opacity-45")}
+                    />
+                  ))}
+                  {workouts.length > 4 && <span className="text-[10px] font-semibold leading-none text-muted-foreground">+{workouts.length - 3}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </GlassCard>
+
+      <section aria-live="polite">
+        <div className="flex items-baseline justify-between gap-3 px-1">
+          <h3 className="text-lg font-bold first-letter:uppercase">
+            {isToday(selected) ? `${tc.today} · ${formatDate(selected, "short", language)}` : formatDate(selected, "weekdayLong", language)}
+          </h3>
+          {listed.length > 0 && <span className="shrink-0 text-sm text-muted-foreground">{count(listed.length)}</span>}
+        </div>
+
+        {listed.length === 0 ? (
+          <p className="mt-3 rounded-3xl border border-dashed border-foreground/15 px-4 py-8 text-center text-sm text-muted-foreground">{tc.noWorkouts}</p>
+        ) : (
+          <GlassCard tint={1} className="mt-3 rounded-3xl px-4">
+            {/* The glass draws in a child of the card, so the dividers go on a box of their own */}
+            <div className="divide-y divide-foreground/10">
+            {listed.map((a) => {
+              const status = statusOf(a);
+              return (
+                <button key={a.id} type="button" onClick={() => onAssignmentClick(a)} className="flex w-full items-center gap-3 py-3 text-left">
+                  <SportMark type={a.workout.type} size="lg" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-[15px] font-semibold">
+                      <i aria-hidden style={athleteColorVars(athleteColors.get(a.athleteId))} className={cn("h-2 w-2 shrink-0 rounded-full", athleteDotClass)} />
+                      <span className="truncate">{a.athlete.displayName}</span>
+                    </span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {a.workout.name}
+                      {a.selfLogged && ` · ${tc.extra}`}
+                      {a.rpe !== undefined && ` · ${t.admin.results.effort} ${t.admin.results.effortValue.replace("{{n}}", String(a.rpe))}`}
+                    </span>
+                    {a.athleteNotes && (
+                      <span className="mt-0.5 flex items-center gap-1 text-xs text-primary-ink">
+                        <MessageSquareText className="h-3 w-3 shrink-0" aria-hidden />
+                        <span className="truncate italic">{a.athleteNotes}</span>
+                      </span>
+                    )}
+                  </span>
+                  {status === "planned" ? (
+                    <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+                  ) : (
+                    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", STATUS_PILL[status])}>
+                      <StatusIcon status={status} className="h-4 w-4 text-current" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            </div>
+          </GlassCard>
+        )}
+      </section>
+    </div>
+  );
+}
 
 interface CalendarDayProps {
   /** Week view: every workout, with its name */
@@ -387,28 +525,9 @@ const AdminCalendar = () => {
     useState<AssignmentWithDetails | null>(null);
   const [deletingAssignment, setDeletingAssignment] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-  const todayRef = useRef<HTMLDivElement>(null);
-  const stickyHeaderRef = useRef<HTMLDivElement>(null);
+  // The day whose workouts the phone lists under the month
+  const [phoneDay, setPhoneDay] = useState(() => startOfDay(focusDate ?? new Date()));
   const isMobile = useIsMobile();
-
-  const formatDateLabel = (date: Date) => {
-    if (isToday(date)) return t.admin.calendar.today;
-    if (isTomorrow(date)) return t.admin.calendar.tomorrow;
-    return formatDate(date, "dayName", language);
-  };
-
-  const scrollToToday = (behavior: ScrollBehavior = "smooth") => {
-    const el = todayRef.current;
-    const header = stickyHeaderRef.current;
-    if (!el) return;
-    // If sub-header is hidden (mobile), fall back to AdminTopBar height (73px)
-    const headerBottom =
-      header && header.getBoundingClientRect().height > 0
-        ? header.getBoundingClientRect().bottom
-        : 73;
-    const diff = el.getBoundingClientRect().top - headerBottom;
-    window.scrollBy({ top: diff, behavior });
-  };
 
   // Generate calendar days for current month view
   const monthStart = startOfMonth(currentMonth);
@@ -432,8 +551,6 @@ const AdminCalendar = () => {
     weeks.push(calendarDays.slice(i, i + 7));
   }
 
-  // Phones list the month day by day
-  const mobileDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
   const periodLabel = byWeek
     ? `${format(weekDays[0], "d")} – ${formatDate(weekDays[6], "short", language)}`
     : format(currentMonth, "LLLL yyyy", { locale: dateFnsLocale });
@@ -463,19 +580,11 @@ const AdminCalendar = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (!loading) {
-      setTimeout(() => scrollToToday("instant"), 0);
-    }
-  }, [loading]);
-
-  useEffect(() => {
-    if (focusDate ? isSameMonth(currentMonth, focusDate) : isSameMonth(currentMonth, new Date())) {
-      setTimeout(() => scrollToToday("instant"), 0);
-    } else if (isMobile) {
-      window.scrollTo(0, 0);
-    }
-  }, [currentMonth, focusDate]);
+  /** Shows that month; the phone lands on today, or on the month's first day */
+  const goTo = (date: Date) => {
+    setCurrentMonth(date);
+    setPhoneDay(isSameMonth(date, new Date()) ? startOfDay(new Date()) : startOfMonth(date));
+  };
 
   // Check for return from workout editor with new workout
   useEffect(() => {
@@ -489,7 +598,7 @@ const AdminCalendar = () => {
           if (date) {
             const restoredDate = new Date(date);
             setSelectedDate(restoredDate);
-            setCurrentMonth(restoredDate); // Navigate calendar to that month
+            goTo(restoredDate); // Navigate calendar to that month
             setPreSelectedWorkoutId(newWorkoutId);
             setAssignDialogOpen(true);
           }
@@ -505,15 +614,16 @@ const AdminCalendar = () => {
   }, [searchParams, setSearchParams]);
 
   const handlePrevMonth = () => {
-    setCurrentMonth((prev) => (byWeek ? addDays(prev, -7) : subMonths(prev, 1)));
+    goTo(byWeek ? addDays(currentMonth, -7) : subMonths(currentMonth, 1));
   };
 
   const handleNextMonth = () => {
-    setCurrentMonth((prev) => (byWeek ? addDays(prev, 7) : addMonths(prev, 1)));
+    goTo(byWeek ? addDays(currentMonth, 7) : addMonths(currentMonth, 1));
   };
 
   const handleToday = () => {
-    setCurrentMonth(new Date());
+    goTo(new Date());
+    setPhoneDay(startOfDay(new Date()));
   };
 
 
@@ -665,19 +775,18 @@ const AdminCalendar = () => {
   return (
     <AdminLayout>
       <div className="flex flex-col md:h-full">
-        {isMobile && <UpcomingEventsBanner athleteIdFilter={selectedAthleteId} />}
         {/* Header */}
-        <div ref={stickyHeaderRef} className="@container sticky top-[73px] md:top-0 px-4 py-3 border-b bg-background z-10">
+        <div className="@container z-10 px-4 pb-3 pt-2 md:sticky md:top-0 md:border-b md:bg-background md:py-3">
           {/* Where you are on the left, what you're looking at on the right.
               One line from md up: when it gets tight, words go before anything wraps */}
-          <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-1.5 @3xl:md:gap-2">
+          <div className="flex items-center gap-2 md:gap-1.5 @3xl:md:gap-2">
             <h1 className="sr-only">{t.admin.calendar.title}</h1>
-            <h2 className="min-w-0 mr-auto text-xl font-bold capitalize tracking-tight md:mr-0 md:shrink-0 md:whitespace-nowrap @3xl:md:mr-2 md:text-lg @4xl:md:text-xl @5xl:md:min-w-52 @5xl:md:text-2xl" aria-live="polite">
-              <span className="md:hidden @3xl:md:inline">{periodLabel}</span>
-              <span className="hidden md:inline @3xl:md:hidden">{byWeek ? periodLabel : format(currentMonth, "LLL yy", { locale: dateFnsLocale })}</span>
+            <h2 className="hidden text-xl font-bold capitalize tracking-tight md:mr-0 md:block md:shrink-0 md:whitespace-nowrap @3xl:md:mr-2 md:text-lg @4xl:md:text-xl @5xl:md:min-w-52 @5xl:md:text-2xl" aria-live="polite">
+              <span className="hidden @3xl:inline">{periodLabel}</span>
+              <span className="@3xl:hidden">{byWeek ? periodLabel : format(currentMonth, "LLL yy", { locale: dateFnsLocale })}</span>
             </h2>
             {/* One control for moving through time */}
-            <GlassButtonGroup material="clear" size="lg" className="shrink-0 !p-0.5">
+            <GlassButtonGroup material="clear" size="lg" className="!hidden shrink-0 !p-0.5 md:!inline-flex">
               <GlassButtonGroupItem className="md:!px-2 @4xl:md:!px-4" aria-label={t.admin.calendar.previous} onClick={handlePrevMonth}>
                 <ChevronLeft />
               </GlassButtonGroupItem>
@@ -686,11 +795,11 @@ const AdminCalendar = () => {
                 <ChevronRight />
               </GlassButtonGroupItem>
             </GlassButtonGroup>
-            <div className="hidden shrink-0 md:mr-auto md:block">
-              {!isMobile && <UpcomingEventsBanner compact athleteIdFilter={selectedAthleteId} />}
+            <div className="order-last shrink-0 md:order-none md:mr-auto">
+              <UpcomingEventsBanner compact athleteIdFilter={selectedAthleteId} />
             </div>
-            {/* What you're looking at, then the one action; a line of its own on phones */}
-            <div className="flex w-full items-center gap-2 md:w-auto md:min-w-0">
+            {/* What you're looking at, then the one action. Phones have the month and its arrows in the card below */}
+            <div className="flex min-w-0 flex-1 items-center gap-2 md:flex-initial">
             {!isMobile && (
               <GlassTabs<"month" | "week">
                 aria-label={t.admin.calendar.title}
@@ -723,8 +832,8 @@ const AdminCalendar = () => {
                 ))}
               </SelectContent>
             </Select>
-            <GlassButton material="tinted" aria-label={t.admin.dashboard.assign} className="!h-11 shrink-0 bg-primary text-primary-foreground" icon={<Plus />} iconPosition="start" onClick={() => handleEmptyCellClick(startOfDay(new Date()))}>
-              <span className="md:hidden @3xl:md:inline">{t.admin.dashboard.assign}</span>
+            <GlassButton material="tinted" aria-label={t.admin.dashboard.assign} className="!hidden !h-11 shrink-0 bg-primary text-primary-foreground md:!inline-flex" icon={<Plus />} iconPosition="start" onClick={() => handleEmptyCellClick(startOfDay(new Date()))}>
+              <span className="hidden @3xl:inline">{t.admin.dashboard.assign}</span>
             </GlassButton>
             </div>
           </div>
@@ -786,146 +895,27 @@ const AdminCalendar = () => {
         )}
         </DndContext>
 
-        {/* Mobile List View — visible below md breakpoint */}
-        <div className="md:hidden flex-1 overflow-auto divide-y divide-border/50">
-          {mobileDays.map((day) => {
-              const dayAssignments = filteredAssignments.filter((a) =>
-                isSameDay(a.scheduledDate, day)
-              );
-              const isTodayDate = isToday(day);
-              const hasWorkouts = dayAssignments.length > 0;
-
-              return (
-                <div
-                  key={day.toISOString()}
-                  ref={(focusDate ? isSameDay(day, focusDate) : isTodayDate) ? todayRef : undefined}
-                  className={cn(
-                    "transition-colors",
-                    isTodayDate && "bg-primary/5"
-                  )}
-                >
-                  {/* Date Header */}
-                  <div className="px-4 py-3 flex items-center gap-3">
-                    {isTodayDate && (
-                      <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                    )}
-                    <div className="flex-1">
-                      <span
-                        className={cn(
-                          "font-semibold",
-                          isTodayDate ? "text-primary" : "text-foreground"
-                        )}
-                      >
-                        {formatDateLabel(day)}
-                      </span>
-                      <span className="text-muted-foreground ml-2">
-                        {formatDate(day, "short", language)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {hasWorkouts && (
-                        <Badge
-                          variant={isTodayDate ? "default" : "secondary"}
-                          className="text-xs"
-                        >
-                          {dayAssignments.length}{" "}
-                          {dayAssignments.length > 1
-                            ? t.admin.calendar.workouts
-                            : t.admin.calendar.workout}
-                        </Badge>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground"
-                        onClick={() => handleEmptyCellClick(day)}
-                      >
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Assignments for this day */}
-                  {hasWorkouts && (
-                    <div className="px-4 pb-3">
-                      {dayAssignments.map((assignment) => {
-                        const isCompleted = !!assignment.completedAt;
-
-                        return (
-                          <button
-                            key={assignment.id}
-                            onClick={() => handleAssignmentClick(assignment)}
-                            className="w-full mb-2 text-left"
-                          >
-                            <Card
-                              className={cn(
-                                "transition-all hover:shadow-md",
-                                isCompleted
-                                  ? "bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800"
-                                  : "hover:border-primary/50"
-                              )}
-                            >
-                              <CardContent className="p-3">
-                                <div className="flex items-center gap-3">
-                                  <div
-                                    style={athleteColorVars(athleteColors.get(assignment.athleteId))}
-                                    className="rounded-full p-0.5 ring-2 ring-[hsl(var(--ah)_var(--as)_var(--al))]"
-                                  >
-                                    <SportMark type={assignment.workout.type} size="lg" />
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <p
-                                      className={cn(
-                                        "font-medium truncate",
-                                        isCompleted &&
-                                          "line-through text-muted-foreground"
-                                      )}
-                                    >
-                                      {assignment.workout.name}
-                                      {assignment.selfLogged && (
-                                        <Badge variant="outline" className="ml-1.5 text-[10px] px-1.5 py-0">{t.admin.calendar.extra}</Badge>
-                                      )}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground truncate">
-                                      {assignment.athlete.displayName} · {workoutLabels(t).type(assignment.workout.type)}
-                                      {assignment.rpe !== undefined &&
-                                        ` · ${t.admin.results.effort} ${t.admin.results.effortValue.replace("{{n}}", String(assignment.rpe))}`}
-                                    </p>
-                                    {assignment.athleteNotes && (
-                                      <p className="text-xs text-primary truncate flex items-center gap-1 mt-0.5">
-                                        <MessageSquareText className="h-3 w-3 shrink-0" />
-                                        <span className="truncate italic">{assignment.athleteNotes}</span>
-                                      </p>
-                                    )}
-                                  </div>
-                                  {(statusOf(assignment) === "skipped" || statusOf(assignment) === "late") && (
-                                    <StatusIcon status={statusOf(assignment)} className="h-5 w-5" />
-                                  )}
-                                  {isCompleted ? (
-                                    <Badge
-                                      variant="secondary"
-                                      className="bg-green-100 text-green-700 dark:bg-green-900/50 shrink-0"
-                                    >
-                                      {t.admin.calendar.done}
-                                    </Badge>
-                                  ) : (
-                                    <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0" />
-                                  )}
-                                </div>
-                              </CardContent>
-                            </Card>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-        </div>
+        {/* Phones: the month at a glance, then the day you tap */}
+        <PhoneMonth
+          days={calendarDays}
+          month={currentMonth}
+          label={periodLabel}
+          onPrevious={handlePrevMonth}
+          onToday={handleToday}
+          onNext={handleNextMonth}
+          selected={phoneDay}
+          onSelect={(day) => {
+            setPhoneDay(day);
+            if (!isSameMonth(day, currentMonth)) setCurrentMonth(day);
+          }}
+          assignments={filteredAssignments}
+          athleteColors={athleteColors}
+          onAssignmentClick={handleAssignmentClick}
+        />
+        <GlassFab hideFrom="md" label={t.admin.dashboard.assign} onClick={() => handleEmptyCellClick(phoneDay)} />
 
         {/* Legend: the chip says who, the dot says which sport */}
-        <div className="p-4 border-t bg-background md:shrink-0 md:px-4 md:py-2">
+        <div className="hidden border-t bg-background px-4 py-2 md:block md:shrink-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm md:text-xs">
             {(["swimming", "cycling", "running", "strength"] as WorkoutType[]).map((type) => (
               <span key={type} className="flex items-center gap-1.5">
@@ -973,23 +963,23 @@ const AdminCalendar = () => {
         footer={
           selectedAssignment && (
             <div className="flex flex-col gap-2">
-              <div className="flex flex-col-reverse gap-2 md:flex-row md:items-center">
+              <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
                 <Button
                   variant="ghost"
                   onClick={() => setConfirmDeleteOpen(true)}
-                  className="h-11 rounded-full text-destructive-ink hover:bg-destructive/10 hover:text-destructive-ink md:mr-auto"
+                  className="order-3 h-11 rounded-full text-destructive-ink hover:bg-destructive/10 hover:text-destructive-ink md:order-none md:mr-auto"
                 >
                   <Trash2 />
                   {t.common.delete}
                 </Button>
-                <Button variant="ghost" className={SOFT_BUTTON} onClick={handleMessageAthlete}>
+                <Button variant="ghost" className={cn(SOFT_BUTTON, "order-4 md:order-none")} onClick={handleMessageAthlete}>
                   <MessageCircle />
                   {t.admin.calendar.message}
                 </Button>
-                <Button variant="ghost" className={SOFT_BUTTON} onClick={handleEditWorkout} title={t.admin.calendar.editForAllHint}>
+                <Button variant="ghost" className={cn(SOFT_BUTTON, "order-2 col-span-2 md:order-none")} onClick={handleEditWorkout} title={t.admin.calendar.editForAllHint}>
                   {t.admin.calendar.editForAll}
                 </Button>
-                <Button className="h-11 rounded-full px-5" onClick={handleEditForAthlete} disabled={copyingWorkout}>
+                <Button className="order-1 col-span-2 h-11 rounded-full px-5 md:order-none" onClick={handleEditForAthlete} disabled={copyingWorkout}>
                   {copyingWorkout ? <Loader2 className="animate-spin" /> : <Pencil />}
                   {t.admin.calendar.editForAthlete.replace("{{name}}", selectedAssignment.athlete.displayName.split(" ")[0])}
                 </Button>

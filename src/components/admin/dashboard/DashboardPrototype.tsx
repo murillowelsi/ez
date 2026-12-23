@@ -134,13 +134,14 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 p-4 pb-28 antialiased md:flex md:h-full md:flex-col md:p-5 md:[&>*]:shrink-0" style={{ fontFamily: SYSTEM_FONT }}>
-      <header className="flex flex-wrap items-end justify-between gap-3 px-1">
-        <div className="mr-auto min-w-0">
+      {/* Phones: the greeting on one line, then search and actions side by side */}
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-3 px-1 md:items-end md:gap-3">
+        <div className="mr-auto min-w-0 basis-full md:basis-auto">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{formatDate(new Date(), "weekdayLong", language)}</p>
-          <h1 className="text-[34px] font-bold leading-tight tracking-tight" style={{ fontFamily: SYSTEM_FONT }}>{greeting}</h1>
+          <h1 className="truncate text-[clamp(1.375rem,7vw,2.125rem)] font-bold leading-tight tracking-tight" style={{ fontFamily: SYSTEM_FONT }}>{greeting}</h1>
         </div>
         <GlassSearch
-          className="w-full md:!w-72"
+          className="!w-auto min-w-0 flex-1 md:!w-72 md:flex-none"
           // Lighter than the kit's near-black, to sit with the panels around it
           optics={{ dark: { tintColor: "#48484c", tint: 0.45 } }}
           tint={0.45}

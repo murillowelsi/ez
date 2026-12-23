@@ -77,9 +77,8 @@ const AdminLogin = () => {
       </div>
 
       <div className="relative mx-auto w-full max-w-[26rem] px-6 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] pt-[38dvh] md:px-8 md:py-10">
-        <h1 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-tighter md:text-6xl">
-          <span className="block text-primary">EZ</span>
-          Training Hub
+        <h1 className="whitespace-nowrap font-display text-[clamp(1.75rem,9vw,2.375rem)] font-extrabold leading-none tracking-tight">
+          <span className="text-primary">EZ</span> Training Hub
         </h1>
         <p className="mt-3 text-base text-muted-foreground">{t.auth.signInDescription}</p>
 

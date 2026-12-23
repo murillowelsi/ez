@@ -178,7 +178,7 @@ export default function AdminTeamStats() {
           {team.photoURL && (
             <img src={team.photoURL} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
           )}
-          <div className="mr-auto min-w-0">
+          <div className="min-w-0 flex-1 basis-0">
             <h1 className="truncate text-xl font-bold md:text-2xl">{team.name}</h1>
             <p className="truncate text-sm text-muted-foreground">{t.admin.teamStats.description}</p>
           </div>

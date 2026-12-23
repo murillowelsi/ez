@@ -1,7 +1,7 @@
 import { GlassRow } from "@/components/glass/GlassRow";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarPlus, ChevronDown, Link2, MessagesSquare, Plus } from "lucide-react";
+import { CalendarPlus, ChevronDown, Ellipsis, Link2, MessagesSquare, Plus } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import {
   GlassDropdownMenu,
@@ -85,9 +85,7 @@ export function QuickActions({ teams, onAssign }: { teams: Team[]; onAssign: () 
       </div>
 
       {/* Phone: Actions opens a sheet */}
-      <GlassButton className="!h-11 md:hidden" icon={<ChevronDown />} onClick={() => setSheet(true)}>
-        {tv.actions}
-      </GlassButton>
+      <GlassButton className="!h-11 w-11 !px-0 md:!hidden" aria-label={tv.actions} icon={<Ellipsis />} onClick={() => setSheet(true)} />
       <Drawer open={sheet} onOpenChange={setSheet}>
         <DrawerContent>
           <DrawerHeader>

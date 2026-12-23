@@ -95,7 +95,7 @@ export const AthleteNotes = ({ athleteId }: { athleteId: string }) => {
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) add();
           }}
-          className="block w-full resize-none bg-transparent px-1 text-base leading-relaxed outline-hidden placeholder:text-muted-foreground md:text-sm"
+          className="block w-full resize-none border-0 bg-transparent px-1 text-base leading-relaxed outline-hidden placeholder:text-muted-foreground md:text-sm"
         />
         {text && (
           <div className="mt-2 flex items-center gap-2">
@@ -144,7 +144,7 @@ export const AthleteNotes = ({ athleteId }: { athleteId: string }) => {
                 maxLength={MAX_CHARS}
                 aria-label={tr.editNote}
                 onChange={(e) => setEditing({ ...editing, text: e.target.value })}
-                className="block w-full resize-none bg-transparent px-1 text-base leading-relaxed outline-hidden"
+                className="block w-full resize-none border-0 bg-transparent px-1 text-base leading-relaxed outline-hidden"
               />
               <div className="mt-2 flex items-center gap-2">
                 <ColorDots value={editing.color} onChange={(next) => setEditing({ ...editing, color: next })} />

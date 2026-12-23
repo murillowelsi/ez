@@ -140,21 +140,25 @@ function TeamFields({
 
 function ColorPicker({ value, onChange }: { value: string; onChange: (key: string) => void }) {
   return (
-    <div className="flex flex-wrap justify-between gap-2 px-1">
+    <div className="grid grid-cols-9">
       {TEAM_COLORS.map((c) => (
         <button
           key={c.key}
           type="button"
           onClick={() => onChange(c.key)}
-          className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-background transition-transform hover:scale-105 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-            value === c.key && "ring-2 ring-foreground"
-          )}
-          style={{ backgroundColor: c.color }}
+          className="grid h-11 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={c.key}
           aria-pressed={value === c.key}
         >
-          {value === c.key && <Check className="h-4 w-4 text-white" strokeWidth={3} />}
+          <span
+            className={cn(
+              "grid h-7 w-7 place-items-center rounded-full ring-offset-2 ring-offset-background sm:h-9 sm:w-9",
+              value === c.key && "ring-2 ring-foreground"
+            )}
+            style={{ backgroundColor: c.color }}
+          >
+            {value === c.key && <Check className="h-4 w-4 text-white" strokeWidth={3} />}
+          </span>
         </button>
       ))}
     </div>

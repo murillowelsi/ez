@@ -48,7 +48,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
 
   const currentTitle = pageTitle ?? navItems.find((item) =>
     item.exact ? location.pathname === item.href : location.pathname.startsWith(item.href)
-  )?.label ?? "";
+  )?.label ?? (location.pathname.startsWith("/admin/athletes") ? t.admin.nav.users : "");
 
   const getInitials = (email?: string | null) => {
     if (!email) return "A";

@@ -205,7 +205,7 @@ const AdminWorkouts = () => {
                     right={
                       <Badge
                         variant="outline"
-                        className="text-xs font-normal border-transparent"
+                        className="hidden border-transparent text-xs font-normal sm:inline-flex"
                         style={{ backgroundColor: `${color}18`, color }}
                       >
                         {t.workoutMeta.types[workout.type] ?? workout.type}

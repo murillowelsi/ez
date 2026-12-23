@@ -217,18 +217,18 @@ export default function AdminTeamDetail() {
   return (
     <AdminLayout>
       <div className="p-4 md:p-8 space-y-6">
-        {/* Header — back button + centered name + action buttons */}
-        <div className="relative flex items-center md:mb-8">
+        {/* Header: back, who, then the actions; same order as the athlete and stats pages */}
+        <div className="flex items-center gap-3 md:mb-8">
           <BackButton onClick={() => navigate("/admin/teams")} />
-          <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 max-w-[60%]">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             {team.photoURL && (
-              <img src={team.photoURL} alt={team.name} className="h-8 w-8 object-cover rounded-full shrink-0" />
+              <img src={team.photoURL} alt={team.name} className="h-11 w-11 object-cover rounded-full shrink-0" />
             )}
-            <h1 className="text-lg md:text-xl font-bold truncate text-center">
+            <h1 className="truncate text-xl font-bold md:text-2xl">
               {team.name}
             </h1>
           </div>
-          <div className="hidden sm:flex items-center gap-2 shrink-0 ml-auto">
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             <Button variant="outline" onClick={handleOpenGroupChat} disabled={openingChat}>
               {openingChat
                 ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -256,7 +256,7 @@ export default function AdminTeamDetail() {
 
         {/* Members */}
         <section>
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3 hidden items-center justify-between sm:flex">
             <Button size="sm" variant="outline" className="hidden sm:flex h-7 gap-1.5 text-xs" onClick={handleOpenAddAthlete}>
               <UserPlus className="h-3.5 w-3.5" />
               {t.admin.teamDetail.addAthlete}

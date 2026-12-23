@@ -71,8 +71,8 @@ const UpcomingEventsBanner = ({ athleteIdFilter, compact = false }: { athleteIdF
     return (
       <GlassPopover>
         <GlassPopoverTrigger data-glass-fill="" className="!h-11 dark:!bg-[#343436]" aria-label={`${t.admin.calendar.upcomingAthleteEvents} (${filtered.length})`}>
-          <Target className="hidden text-primary @2xl:block" />
-          <span className="tabular-nums">{filtered.length}</span> <span className="hidden @5xl:inline">{t.admin.calendar.eventsShort}</span>
+          <Target className="text-primary md:hidden @2xl:md:block" />
+          <span className="tabular-nums">{filtered.length}</span> <span className="md:hidden @5xl:md:inline">{t.admin.calendar.eventsShort}</span>
         </GlassPopoverTrigger>
         <GlassPopoverContent over="edge" align="start" className="w-80">
           <p className="font-semibold">{t.admin.calendar.upcomingAthleteEvents}</p>

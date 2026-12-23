@@ -137,19 +137,17 @@ const ActivityDetail = () => {
   return (
     <Layout showHeader={false}>
       <div className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border/50">
-        <div className="flex items-center justify-between px-3 py-3">
+        <div className="flex items-center gap-3 px-4 py-3">
           <BackButton onClick={() => navigate(-1)} />
-          <h1 className="font-display font-bold text-lg flex items-center gap-2">
-            <Icon className="h-5 w-5" style={{ color }} />
-            {assignment.workout.name}
+          <h1 className="flex min-w-0 flex-1 items-center gap-2 font-display text-base font-bold md:text-lg">
+            <Icon className="h-5 w-5 shrink-0" style={{ color }} />
+            <span className="line-clamp-2 leading-tight">{assignment.workout.name}</span>
           </h1>
-          <div className={cn("flex items-center gap-2", isCoachView && "invisible")}>
-            {!isStrength && (
-              <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)}>
-                <Pencil className="h-4 w-4" />
-              </Button>
-            )}
-            <ActionMenu items={[{ icon: Trash2, label: ta.remove, destructive: true, onClick: () => setDeleteOpen(true) }]}>
+          <div className={cn("flex items-center gap-2", isCoachView && "hidden")}>
+            <ActionMenu items={[
+              ...(isStrength ? [] : [{ icon: Pencil, label: t.common.edit, onClick: () => setEditOpen(true) }]),
+              { icon: Trash2, label: ta.remove, destructive: true, onClick: () => setDeleteOpen(true) },
+            ]}>
               <Button variant="ghost" size="icon" aria-label={t.common.actions}>
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
@@ -173,13 +171,9 @@ const ActivityDetail = () => {
           </div>
         </div>
 
-        <div>
-          <h2 className="font-display text-3xl font-extrabold leading-tight">{assignment.workout.name}</h2>
-        </div>
-
         <div className="grid grid-cols-2 gap-3">
           {metrics.map((m, i) => (
-            <Card key={i} className="border-border/50">
+            <Card key={i} className="border-border/50 last:odd:col-span-2">
               <CardContent className="p-4 space-y-1">
                 <div className="flex items-center gap-1.5 text-muted-foreground">
                   <m.icon className="h-3.5 w-3.5" />
