@@ -1,23 +1,22 @@
 import { GlassRow } from "@/components/glass/GlassRow";
-import { Badge } from "@/components/ui/badge";
-import { ActionMenu } from "@/components/ui/action-menu";
-import { Button } from "@/components/ui/button";
+import { WorkoutLibrarySection } from "@/components/admin/WorkoutLibrarySection";
+import { GlassTabs } from "@/components/liquid-glass";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { useToast } from "@/hooks/use-toast";
 import { deleteAssignmentsByWorkout, deletePendingAssignmentsByWorkout, getAssignmentCountsForWorkout } from "@/services/workoutAssignmentsService";
 import { archiveWorkout, deleteWorkout, getAllWorkouts } from "@/services/workoutsService";
-import { getWorkoutEditPath } from "@/utils/workoutPaths";
+import { libraryItems, librarySections, matchesSearch } from "@/utils/workoutLibrary";
+import { libraryLabels } from "@/utils/workoutLabels";
 import type { Workout } from "@/types/workout";
 import { GrSwim, GrBike, GrRun } from "react-icons/gr";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { Dumbbell, Edit, EllipsisVertical, Loader2, Plus, Search, Trash2, UserPlus } from "lucide-react";
+import { Dumbbell, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
 import { AdminEmptyState } from "../../components/admin/AdminEmptyState";
 import { WorkoutTypeTabs } from "@/components/admin/WorkoutTypeTabs";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
-import { ListItemCard } from "../../components/shared/ListItemCard";
 import { AssignWorkoutDialog } from "../../components/workout/AssignWorkoutDialog";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { Input } from "@/components/ui/input";
@@ -29,14 +28,6 @@ const workoutTypeColors: Record<string, string> = {
   swimming: "#06b6d4",
   strength: "#f59e0b",
 };
-
-function WorkoutIcon({ type }: { type: string }) {
-  const cls = "h-5 w-5";
-  if (type === "running") return <GrRun className={cls} />;
-  if (type === "cycling") return <GrBike className={cls} />;
-  if (type === "swimming") return <GrSwim className={cls} />;
-  return <Dumbbell className={cls} />;
-}
 
 const AdminWorkouts = () => {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -59,11 +50,16 @@ const AdminWorkouts = () => {
   const [newWorkoutDrawerOpen, setNewWorkoutDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<"all" | "running" | "cycling" | "swimming" | "strength">("all");
-  const filteredWorkouts = useMemo(() => {
-    let list = activeTab === "all" ? workouts : workouts.filter((w) => w.type === activeTab);
-    if (search.trim()) list = list.filter((w) => w.name.toLowerCase().includes(search.toLowerCase()));
-    return list;
-  }, [workouts, activeTab, search]);
+  const [view, setView] = useState<"grouped" | "newest">("grouped");
+  const { t, language } = useLanguage();
+  const items = useMemo(() => {
+    return libraryItems(workouts, libraryLabels(t), language === "pt" ? "pt-BR" : "en");
+  }, [workouts, t, language]);
+  const shown = useMemo(
+    () => items.filter((i) => (activeTab === "all" || i.workout.type === activeTab) && matchesSearch(i, search)),
+    [items, activeTab, search]
+  );
+  const sections = useMemo(() => librarySections(shown), [shown]);
 
   const tabCounts = useMemo(
     () => ({
@@ -77,7 +73,6 @@ const AdminWorkouts = () => {
   );
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { t } = useLanguage();
 
   useEffect(() => {
     loadWorkouts();
@@ -148,6 +143,22 @@ const AdminWorkouts = () => {
     setAssignDialogOpen(true);
   };
 
+  const rowActions = { deletingId: deleting, onAssign: handleAssignClick, onDelete: setConfirmWorkout };
+
+  const orderSwitch = (
+    <GlassTabs<"grouped" | "newest">
+      size="sm"
+      aria-label={t.admin.workouts.view.label}
+      value={view}
+      onValueChange={setView}
+      className="shrink-0"
+      options={[
+        { value: "grouped" as const, label: t.admin.workouts.view.grouped },
+        { value: "newest" as const, label: t.admin.workouts.view.newest },
+      ]}
+    />
+  );
+
   return (
     <AdminLayout>
       <div className="p-4 md:p-5 pb-24 md:pb-5">
@@ -181,55 +192,19 @@ const AdminWorkouts = () => {
 
           {loading ? (
             <ListSkeleton />
-          ) : filteredWorkouts.length === 0 ? (
+          ) : shown.length === 0 ? (
             <AdminEmptyState
               icon={Dumbbell}
-              title={t.admin.workouts.empty.title}
-              description={t.admin.workouts.empty.description}
+              title={workouts.length ? t.admin.workouts.noResults.title : t.admin.workouts.empty.title}
+              description={workouts.length ? t.admin.workouts.noResults.description : t.admin.workouts.empty.description}
             />
+          ) : view === "newest" ? (
+            <WorkoutLibrarySection items={shown} aside={orderSwitch} {...rowActions} />
           ) : (
-            <div className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
-              {filteredWorkouts.map((workout) => {
-                const color = workoutTypeColors[workout.type] ?? "#8b5cf6";
-                const stagesLabel = workout.type === "strength"
-                  ? t.admin.workouts.exercisesCount.replace("{{count}}", String(workout.exercises?.length || 0))
-                  : t.admin.workouts.stagesCount.replace("{{count}}", String(workout.stages.length));
-                return (
-                  <ListItemCard
-                    key={workout.id}
-                    to={getWorkoutEditPath(workout)}
-                    icon={<WorkoutIcon type={workout.type} />}
-                    iconStyle={{ backgroundColor: `${color}1a`, color }}
-                    title={workout.name}
-                    subtitle={stagesLabel}
-                    right={
-                      <Badge
-                        variant="outline"
-                        className="hidden border-transparent text-xs font-normal sm:inline-flex"
-                        style={{ backgroundColor: `${color}18`, color }}
-                      >
-                        {t.workoutMeta.types[workout.type] ?? workout.type}
-                      </Badge>
-                    }
-                    actions={
-                      <ActionMenu
-                        title={workout.name}
-                        items={[
-                          { icon: UserPlus, label: t.admin.workouts.assignToAthletes, onClick: () => handleAssignClick(workout) },
-                          { icon: Edit, label: t.common.edit, onClick: () => navigate(getWorkoutEditPath(workout)) },
-                          { icon: Trash2, label: t.common.delete, destructive: true, onClick: () => setConfirmWorkout(workout) },
-                        ]}
-                      >
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 shrink-0" aria-label={t.common.actions}>
-                          {deleting === workout.id
-                            ? <Loader2 className="h-4 w-4 animate-spin" />
-                            : <EllipsisVertical className="h-4 w-4" />}
-                        </Button>
-                      </ActionMenu>
-                    }
-                  />
-                );
-              })}
+            <div className="space-y-5">
+              {sections.map((s, i) => (
+                <WorkoutLibrarySection key={s.key} type={s.type} kind={s.kind} items={s.items} aside={i === 0 && orderSwitch} {...rowActions} />
+              ))}
             </div>
           )}
         </div>

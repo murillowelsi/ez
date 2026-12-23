@@ -14,7 +14,6 @@ import { getUsersByRole } from "@/services/usersService";
 import { assignWorkoutToMany, type AssignResult } from "@/services/workoutAssignmentsService";
 import type { Team } from "@/types/team";
 import type { User } from "@/types/user";
-import type { Workout } from "@/types/workout";
 import { toDayString } from "@/utils/scheduledDay";
 import { addDays, isBefore, startOfDay } from "date-fns";
 import { enUS, ptBR } from "date-fns/locale";
@@ -24,7 +23,8 @@ import { formatDate } from "@/lib/dates";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 
 interface Props {
-  workout: Workout;
+  /** Its id, or how to create it: a quick workout is only saved when it is assigned */
+  workoutId: string | (() => Promise<string>);
   initialDates?: Date[];
   /** Pre-ticked athletes (e.g. assigning from an athlete's page) */
   preSelectedAthleteIds?: string[];
@@ -36,7 +36,7 @@ interface Props {
  * search) or a team, one or more days, optional weekly repeat. Used by every
  * assign entry point so they all behave the same.
  */
-export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, onDone }: Props) {
+export function AssignmentForm({ workoutId: source, initialDates, preSelectedAthleteIds, onDone }: Props) {
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const ta = t.admin.assign;
@@ -113,10 +113,11 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
     }
     setSubmitting(true);
     try {
-      const result = await assignWorkoutToMany({ workoutId: workout.id, athleteIds, dates: allDays }, user.uid);
+      const workoutId = typeof source === "string" ? source : await source();
+      const result = await assignWorkoutToMany({ workoutId, athleteIds, dates: allDays }, user.uid);
       // Team-level record so athletes who join later get these days too
       if (tab === "team" && team && result.created > 0) {
-        await Promise.all(allDays.map((d) => addTeamWorkoutAssignment(team.id, workout.id, d)));
+        await Promise.all(allDays.map((d) => addTeamWorkoutAssignment(team.id, workoutId, d)));
       }
       if (result.created === 0) {
         toast({ title: ta.resultTitle, description: ta.resultNothing, variant: "destructive" });
@@ -165,13 +166,13 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
       ) : tab === "athletes" ? (
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={ta.searchAthletes}
-                className="pl-9 h-10"
+                className="pl-9 h-10 min-w-0"
               />
             </div>
             <Button variant="ghost" size="sm" onClick={toggleAllVisible} className="shrink-0">
@@ -253,7 +254,7 @@ export function AssignmentForm({ workout, initialDates, preSelectedAthleteIds, o
             locale={locale}
             weekStartsOn={1}
             defaultMonth={dates[0]}
-            className="rounded-xl border self-start md:flex md:w-full md:justify-center"
+            className="rounded-xl border flex w-full justify-center sm:w-auto sm:self-start md:w-full"
           />
           <div className="flex-1 min-w-0 space-y-3">
             <label className="flex items-center justify-between gap-3 rounded-xl border p-3">

@@ -882,7 +882,25 @@
         "deleted": "Workout deleted",
         "deletedDescription": "The workout and its assignments have been permanently deleted.",
         "deleteError": "Failed to delete workout."
-      }
+      },
+      "untilLap": "until lap button",
+      "view": {
+        "label": "Order",
+        "grouped": "Grouped",
+        "newest": "Newest"
+      },
+      "kinds": {
+        "steady": "Steady",
+        "intervals": "Intervals"
+      },
+      "identical": "{{count}} identical",
+      "copyFrom": "Created {{date}}",
+      "exercisesCountOne": "1 exercise",
+      "noResults": {
+        "title": "Nothing found",
+        "description": "Try another word or another sport."
+      },
+      "identicalHint": "Same name and same content. Keep one and delete the rest."
     },
     "userForm": {
       "createTitle": "Create New User",
@@ -1173,6 +1191,37 @@
       "notesPlaceholder": "Add notes about this stage",
       "done": "Done",
       "clockInvalid": "Use mm:ss (e.g. 4:30)"
+    },
+    "quick": {
+      "tabQuick": "Quick",
+      "tabLibrary": "From the library",
+      "tabsLabel": "Where the workout comes from",
+      "sport": "Sport",
+      "shape": "Kind of workout",
+      "amount": "how much",
+      "unit": "unit",
+      "zone": "zone",
+      "noZone": "Any",
+      "times": "times",
+      "blockHint": "The indented steps repeat",
+      "name": "Name",
+      "notes": "Note for the athlete",
+      "notesPlaceholder": "Optional",
+      "saveToLibrary": "Save to the library",
+      "oneOffHint": "Off: it goes to the athlete's calendar only.",
+      "savedHint": "On: every coach can use it again.",
+      "exists": "Already in the library: “{{name}}”.",
+      "useExisting": "Use that one",
+      "fullEditor": "Need more? Open the full editor",
+      "strengthHint": "Strength workouts are built from exercises, sets and reps.",
+      "chooseExercises": "Choose exercises",
+      "continue": "Choose athletes",
+      "adjust": "Adjust",
+      "adjustTitle": "Adjust the workout",
+      "adjustHint": "Only for the athletes you choose. “{{name}}” stays as it is.",
+      "twinTitle": "Already in the library?",
+      "twinDescription": "“{{name}}” is in the library with the same name or the same content. Use it, or create this one anyway.",
+      "createAnyway": "Create anyway"
     }
   },
   "athlete": {

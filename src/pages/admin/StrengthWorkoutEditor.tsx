@@ -34,6 +34,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatRest } from "@/lib/formatRest";
 import { cn } from "@/lib/utils";
 import { getAllExercises } from "@/services/exercisesService";
+import { findLibraryTwin } from "@/services/libraryTwin";
 import { createWorkout, getWorkoutById, updateWorkout } from "@/services/workoutsService";
 import type { Exercise, MuscleGroup, WorkoutExercise } from "@/types/exercise";
 import { generateExerciseId, muscleGroupLabels, getYouTubeThumbnail, getYouTubeVideoId } from "@/types/exercise";
@@ -53,7 +54,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MuscleIcon } from "@/components/workout/MuscleIcon";
 import { WorkoutPreview } from "@/components/workout/WorkoutPreview";
 import { BackButton } from "@/components/BackButton";
-import { EditorActions, EditorTabs, LeaveConfirm, SaveState } from "@/components/workout/EditorChrome";
+import type { Workout } from "@/types/workout";
+import { EditorActions, EditorTabs, LeaveConfirm, SaveState, TwinConfirm } from "@/components/workout/EditorChrome";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
@@ -295,6 +297,7 @@ const StrengthWorkoutEditor = () => {
   // Editing and the workout couldn't be loaded — never show a saveable empty form
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [twin, setTwin] = useState<Workout | null>(null);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<WorkoutExercise[]>([]);
@@ -460,7 +463,8 @@ const StrengthWorkoutEditor = () => {
     );
   };
 
-  const handleSave = async () => {
+  const handleSave = async ({ evenIfRepeated = false } = {}) => {
+    setTwin(null);
     if (!user || loadFailed || saving) return;
     if (!name.trim()) {
       toast({ title: te.needName, variant: "destructive" });
@@ -488,7 +492,13 @@ const StrengthWorkoutEditor = () => {
         savedSnapshot.current = snapshot(name, notes, items);
         toast({ title: t.workout.toast.workoutUpdated });
       } else {
-        const newWorkoutId = await createWorkout(workoutData, user.uid);
+        const oneOff = searchParams.get("oneOff") === "true";
+        const repeated = evenIfRepeated || oneOff ? undefined : await findLibraryTwin(workoutData);
+        if (repeated) {
+          setTwin(repeated);
+          return;
+        }
+        const newWorkoutId = await createWorkout({ ...workoutData, oneOff }, user.uid);
         savedSnapshot.current = snapshot(name, notes, items);
         toast({ title: t.workout.toast.workoutCreated });
         // Back to the calendar with the new workout; else keep editing it (Assign in the bar)
@@ -508,6 +518,15 @@ const StrengthWorkoutEditor = () => {
   };
 
   const leave = () => navigate("/admin/workouts");
+  const openTwin = () => {
+    if (!twin) return;
+    savedSnapshot.current = snapshot(name, notes, items);
+    navigate(
+      searchParams.get("fromCalendar") === "true" ? `/admin/calendar?newWorkoutId=${twin.id}` : `/admin/workouts/strength/${twin.id}/edit`,
+      { replace: true }
+    );
+    setTwin(null);
+  };
 
   if (loading) {
     return (
@@ -570,7 +589,7 @@ const StrengthWorkoutEditor = () => {
               dirty={saveState.dirty}
               saving={saving}
               onAssign={isEditing && id ? () => navigate(`/admin/workouts?assign=${id}`) : undefined}
-              onSave={handleSave}
+              onSave={() => handleSave()}
               buttonClassName={cn("!h-12 max-sm:min-w-12", split && "flex-1")}
             />
           </div>
@@ -706,6 +725,7 @@ const StrengthWorkoutEditor = () => {
           <div className="min-h-0 flex-1">{browser}</div>
         </ResponsiveModal>
 
+        <TwinConfirm twin={twin} onCancel={() => setTwin(null)} onUse={openTwin} onCreate={() => handleSave({ evenIfRepeated: true })} />
         <LeaveConfirm open={guard.confirmOpen} onLeave={guard.confirmLeave} onStay={guard.cancelLeave} />
       </div>
     </AdminLayout>

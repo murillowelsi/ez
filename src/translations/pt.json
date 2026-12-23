@@ -882,7 +882,25 @@
         "deleted": "Treino excluído",
         "deletedDescription": "O treino e suas atribuições foram excluídos permanentemente.",
         "deleteError": "Erro ao excluir treino."
-      }
+      },
+      "untilLap": "até o botão de volta",
+      "view": {
+        "label": "Ordem",
+        "grouped": "Agrupados",
+        "newest": "Recentes"
+      },
+      "kinds": {
+        "steady": "Contínuo",
+        "intervals": "Intervalado"
+      },
+      "identical": "{{count}} iguais",
+      "copyFrom": "Criado em {{date}}",
+      "exercisesCountOne": "1 exercício",
+      "noResults": {
+        "title": "Nada encontrado",
+        "description": "Tente outra palavra ou outro esporte."
+      },
+      "identicalHint": "Mesmo nome e mesmo conteúdo. Fique com um e exclua os outros."
     },
     "userForm": {
       "createTitle": "Criar Novo Usuário",
@@ -1173,6 +1191,37 @@
       "notesPlaceholder": "Adicione observações sobre esta etapa",
       "done": "Concluir",
       "clockInvalid": "Use mm:ss (ex.: 4:30)"
+    },
+    "quick": {
+      "tabQuick": "Rápido",
+      "tabLibrary": "Da biblioteca",
+      "tabsLabel": "De onde vem o treino",
+      "sport": "Esporte",
+      "shape": "Tipo de treino",
+      "amount": "quanto",
+      "unit": "unidade",
+      "zone": "zona",
+      "noZone": "Livre",
+      "times": "vezes",
+      "blockHint": "As etapas recuadas se repetem",
+      "name": "Nome",
+      "notes": "Nota para o atleta",
+      "notesPlaceholder": "Opcional",
+      "saveToLibrary": "Salvar na biblioteca",
+      "oneOffHint": "Desligado: vai só para o calendário do atleta.",
+      "savedHint": "Ligado: todos os treinadores podem usar de novo.",
+      "exists": "Já está na biblioteca: “{{name}}”.",
+      "useExisting": "Usar esse",
+      "fullEditor": "Precisa de mais? Abrir o editor completo",
+      "strengthHint": "Treinos de força são montados com exercícios, séries e repetições.",
+      "chooseExercises": "Escolher exercícios",
+      "continue": "Escolher atletas",
+      "adjust": "Ajustar",
+      "adjustTitle": "Ajustar o treino",
+      "adjustHint": "Só para os atletas que você escolher. “{{name}}” continua igual.",
+      "twinTitle": "Já está na biblioteca?",
+      "twinDescription": "“{{name}}” está na biblioteca com o mesmo nome ou o mesmo conteúdo. Use esse, ou crie este assim mesmo.",
+      "createAnyway": "Criar mesmo assim"
     }
   },
   "athlete": {

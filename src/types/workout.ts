@@ -205,6 +205,8 @@ export interface Workout {
   authorId: string;
   /** Removed from the library but kept so athletes' completed sessions stay in their history */
   archived?: boolean;
+  /** Made for one day or one athlete: works everywhere, but stays out of the coach's library */
+  oneOff?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -216,6 +218,8 @@ export interface WorkoutFormData {
   stages: WorkoutStage[];
   exercises?: WorkoutExercise[]; // For strength workouts
   notes?: string;
+  /** Only read when creating */
+  oneOff?: boolean;
 }
 
 // Firestore document structure
@@ -227,6 +231,8 @@ export interface WorkoutDocument {
   notes?: string;
   authorId: string;
   archived?: boolean;
+  /** Made for one day or one athlete: works everywhere, but stays out of the coach's library */
+  oneOff?: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

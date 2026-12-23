@@ -25,7 +25,7 @@ export const AssignWorkoutDialog = ({ workout, open, onOpenChange, onSuccess }: 
     >
       {workout && open && (
         <AssignmentForm
-          workout={workout}
+          workoutId={workout.id}
           onDone={(result) => {
             if (result.created > 0) {
               onOpenChange(false);

@@ -108,19 +108,20 @@ const docToWorkout = (id: string, data: WorkoutDocument): Workout => ({
   notes: data.notes,
   authorId: data.authorId,
   archived: data.archived ?? false,
+  oneOff: data.oneOff ?? false,
   createdAt: data.createdAt?.toDate() || new Date(),
   updatedAt: data.updatedAt?.toDate() || new Date(),
 });
 
 // Get all workouts
-// Library workouts. Archived ones are hidden unless asked for (e.g. to show
+// Library workouts. Archived and one-off ones are hidden unless asked for (e.g. to show
 // the history of assignments that point to them).
 export const getAllWorkouts = async (
   options: { includeArchived?: boolean } = {}
 ): Promise<Workout[]> => {
   const visible = (list: Workout[]) =>
     // The app's own suggestions back athletes' extra sessions, but are not in the coach's library
-    options.includeArchived ? [...list, ...getAllSuggestedWorkouts()] : list.filter((w) => !w.archived);
+    options.includeArchived ? [...list, ...getAllSuggestedWorkouts()] : list.filter((w) => !w.archived && !w.oneOff);
   if (allWorkoutsCache && Date.now() - allWorkoutsCache.ts < CACHE_TTL) {
     return visible(allWorkoutsCache.data);
   }
@@ -166,6 +167,7 @@ export const createWorkout = async (
     stages: cleanStagesForFirestore(data.stages),
     notes: data.notes || "",
     authorId,
+    ...(data.oneOff ? { oneOff: true } : {}),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
@@ -221,6 +223,7 @@ export const duplicateWorkoutForAthlete = async (
       stages: workout.stages,
       exercises: workout.exercises,
       notes: workout.notes,
+      oneOff: true,
     },
     authorId
   );

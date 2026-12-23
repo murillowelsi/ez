@@ -69,7 +69,7 @@ export function EditorActions({ dirty, saving, blocked = false, onAssign, onSave
 export function EditorBar({ isNew, onBack, ...actions }: SaveProps & ActionProps & { onBack: () => void }) {
   const { t } = useLanguage();
   return (
-    <div className="sticky top-0 z-30 -mx-4 flex h-16 items-center gap-2 bg-background/90 px-4 backdrop-blur-md md:-mx-6 md:px-6">
+    <div className="flex h-16 items-center gap-2">
       <BackButton onClick={onBack} label={t.admin.nav.workouts} className="mr-auto" />
       <SaveState dirty={actions.dirty} isNew={isNew} className="mr-1 hidden sm:block" />
       <EditorActions {...actions} />
@@ -141,6 +141,28 @@ export function EditorTabs({ tab, onTab }: { tab: "edit" | "preview"; onTab: (t:
         { value: "preview", label: te.tabPreview },
       ]}
       className="!flex w-full [&>:not(canvas):not(svg)]:flex-1"
+    />
+  );
+}
+
+/** Creating a workout the library already has: use that one, or create it anyway */
+export function TwinConfirm({ twin, onCancel, onUse, onCreate }: {
+  twin: { name: string } | null;
+  onCancel: () => void;
+  onUse: () => void;
+  onCreate: () => void;
+}) {
+  const { t } = useLanguage();
+  const tq = t.admin.quick;
+  return (
+    <ResponsiveConfirm
+      open={!!twin}
+      onOpenChange={(open) => !open && onCancel()}
+      title={tq.twinTitle}
+      description={tq.twinDescription.replace("{{name}}", twin?.name ?? "")}
+      confirmLabel={tq.useExisting}
+      alternative={{ label: tq.createAnyway, onClick: onCreate }}
+      onConfirm={onUse}
     />
   );
 }

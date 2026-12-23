@@ -34,7 +34,7 @@ import {
   getWorkoutById,
   updateWorkout,
 } from "@/services/workoutsService";
-import type { StageType, WorkoutFormData, WorkoutStage, WorkoutType } from "@/types/workout";
+import type { StageType, Workout, WorkoutFormData, WorkoutStage, WorkoutType } from "@/types/workout";
 import {
   createDefaultStage,
   createRepeatBlock,
@@ -51,14 +51,16 @@ import StageEditor from "../../components/workout/StageEditor";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
-import { workoutLabels } from "@/utils/workoutLabels";
+import { libraryLabels, workoutLabels } from "@/utils/workoutLabels";
 import { FormSkeleton } from "@/components/feedback/skeletons";
 import { SportIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
 import { planTotals } from "@/components/timeline/workout-viz/planModel";
 import { formatTotalTime } from "@/hooks/useAthleteStats";
 import { WorkoutPreview } from "@/components/workout/WorkoutPreview";
-import { EditorBar, EditorTabs, IssuesBanner, LeaveConfirm } from "@/components/workout/EditorChrome";
+import { findLibraryTwin } from "@/services/libraryTwin";
+import { autoName } from "@/utils/quickWorkout";
+import { EditorBar, EditorTabs, IssuesBanner, LeaveConfirm, TwinConfirm } from "@/components/workout/EditorChrome";
 import { durationText, targetChip } from "@/components/workout/stageText";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { hasBlockingIssue, validateWorkout } from "@/lib/validateWorkout";
@@ -268,7 +270,7 @@ const StageOverlay = ({ stage }: { stage: WorkoutStage }) => {
 };
 
 const WorkoutEditor = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const L = workoutLabels(t);
   const isMobile = useIsMobile();
   const { id } = useParams<{ id: string }>();
@@ -288,16 +290,31 @@ const WorkoutEditor = () => {
   const [saving, setSaving] = useState(false);
   const [editingStageId, setEditingStageId] = useState<string | null>(null);
   const [activeStage, setActiveStage] = useState<WorkoutStage | null>(null);
-  const [formData, setFormData] = useState<WorkoutFormData>({
-    name: t.admin.workoutEditor.defaultName.replace("{{type}}", t.workoutMeta.types[urlWorkoutType]),
-    type: urlWorkoutType,
-    stages: [],
+  // Made for one day in the calendar: it stays out of the library
+  const oneOff = searchParams.get("oneOff") === "true";
+  const [formData, setFormData] = useState<WorkoutFormData>(() => {
+    const empty: WorkoutFormData = { name: "", type: urlWorkoutType, stages: [] };
+    if (id || !fromCalendar) return empty;
+    try {
+      // Started as a quick workout: go on from there
+      const draft = JSON.parse(sessionStorage.getItem("quickWorkoutDraft") ?? "null") as WorkoutFormData | null;
+      return draft?.type === urlWorkoutType ? { ...empty, ...draft } : empty;
+    } catch {
+      return empty;
+    }
   });
+  useEffect(() => sessionStorage.removeItem("quickWorkoutDraft"), []);
+  // Without a typed name the workout is called by its content
+  const suggestedName =
+    autoName(formData.type, formData.stages, libraryLabels(t), language === "pt" ? "pt-BR" : "en") ||
+    t.admin.workoutEditor.defaultName.replace("{{type}}", t.workoutMeta.types[formData.type]);
+  const form = useMemo(() => ({ ...formData, name: formData.name.trim() || suggestedName }), [formData, suggestedName]);
+  const [twin, setTwin] = useState<Workout | null>(null);
   // What is saved in Firestore; differs from the form = unsaved changes. A new workout starts dirty.
   const [saved, setSaved] = useState<string | null>(null);
   const dirty = saved === null ? !loading : JSON.stringify(formData) !== saved;
   const guard = useUnsavedChangesGuard(dirty && !loadFailed);
-  const issues = useMemo(() => validateWorkout(formData), [formData]);
+  const issues = useMemo(() => validateWorkout(form), [form]);
   const blocked = hasBlockingIssue(issues);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
 
@@ -359,23 +376,16 @@ const WorkoutEditor = () => {
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async ({ evenIfRepeated = false } = {}) => {
     if (loadFailed) return;
-    if (!formData.name.trim()) {
-      toast({
-        title: t.common.error,
-        description: t.admin.workoutEditor.toast.nameRequired,
-        variant: "destructive",
-      });
-      return;
-    }
+    setTwin(null);
     if (blocked) return;
 
     setSaving(true);
 
     try {
       if (isEditing && id) {
-        await updateWorkout(id, formData);
+        await updateWorkout(id, form);
         // Stay on the page: the bar now says "Saved" and Assign is one tap away
         setSaved(JSON.stringify(formData));
         toast({
@@ -383,7 +393,12 @@ const WorkoutEditor = () => {
           description: t.admin.workoutEditor.toast.updatedDescription,
         });
       } else {
-        const newWorkoutId = await createWorkout(formData, user?.uid || "");
+        const repeated = evenIfRepeated || oneOff ? undefined : await findLibraryTwin(form);
+        if (repeated) {
+          setTwin(repeated);
+          return;
+        }
+        const newWorkoutId = await createWorkout({ ...form, oneOff }, user?.uid || "");
         toast({
           title: t.admin.workoutEditor.toast.created,
           description: t.admin.workoutEditor.toast.createdDescription,
@@ -409,6 +424,14 @@ const WorkoutEditor = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const openTwin = () => {
+    if (!twin) return;
+    // What was typed is dropped on purpose
+    setSaved(JSON.stringify(formData));
+    navigate(fromCalendar ? `/admin/calendar?newWorkoutId=${twin.id}` : `/admin/workouts/${twin.id}/edit`, { replace: true });
+    setTwin(null);
   };
 
   const handleAddStage = () => {
@@ -772,8 +795,9 @@ const WorkoutEditor = () => {
 
   return (
     <AdminLayout fullHeight>
-      <div className="h-full overflow-auto">
-        <div className="mx-auto w-full max-w-6xl px-4 pb-24 md:px-6">
+      <div className="flex h-full flex-col">
+        {/* Above the scrolling part, so it needs no background of its own */}
+        <div className="mx-auto w-full max-w-6xl shrink-0 px-4 md:px-6">
           <EditorBar
             dirty={dirty}
             isNew={!isEditing}
@@ -781,21 +805,23 @@ const WorkoutEditor = () => {
             blocked={blocked}
             onBack={() => guard.leave("/admin/workouts")}
             onAssign={isEditing && id ? () => navigate(`/admin/workouts?assign=${id}`) : undefined}
-            onSave={handleSubmit}
+            onSave={() => handleSubmit()}
           />
-
-          <div className="mt-4 lg:hidden">
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="mx-auto w-full max-w-6xl px-4 pb-24 md:px-6">
+          <div className="mt-2 lg:hidden">
             <EditorTabs tab={tab} onTab={setTab} />
           </div>
 
-          <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="mt-4 grid gap-6 lg:mt-2 lg:grid-cols-[minmax(0,1fr)_420px]">
             {/* Edit */}
             <div className={cn("min-w-0 space-y-5", tab === "preview" && "max-lg:hidden")}>
               <div className="space-y-2">
                 <Input
                   value={formData.name}
                   onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  placeholder={t.workout.editor.workoutNamePlaceholder}
+                  placeholder={suggestedName}
                   aria-label={t.workout.editor.workoutName}
                   className="h-auto border-0 bg-transparent px-0 font-display text-2xl font-extrabold shadow-none placeholder:text-muted-foreground/40 focus-visible:ring-0 md:text-3xl"
                 />
@@ -883,10 +909,11 @@ const WorkoutEditor = () => {
             </div>
 
             {/* Live preview */}
-            <aside className={cn("min-w-0 lg:sticky lg:top-16 lg:self-start", tab === "edit" && "max-lg:hidden")}>
-              <WorkoutPreview form={formData} highlightId={editingStageId} />
+            <aside className={cn("min-w-0 lg:sticky lg:top-2 lg:self-start", tab === "edit" && "max-lg:hidden")}>
+              <WorkoutPreview form={form} highlightId={editingStageId} />
             </aside>
           </div>
+        </div>
         </div>
 
         {/* Phones: the step form in a drawer (outside DndContext so drag-and-drop is never disrupted) */}
@@ -906,6 +933,7 @@ const WorkoutEditor = () => {
           {isMobile && stageEditor}
         </ResponsiveModal>
 
+        <TwinConfirm twin={twin} onCancel={() => setTwin(null)} onUse={openTwin} onCreate={() => handleSubmit({ evenIfRepeated: true })} />
         <LeaveConfirm open={guard.confirmOpen} onLeave={guard.confirmLeave} onStay={guard.cancelLeave} />
       </div>
     </AdminLayout>
