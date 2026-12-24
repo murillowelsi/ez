@@ -11,7 +11,7 @@ const AthleteRecord = ({ athleteId }: { athleteId: string }) => {
 
   return (
     <div className="grid gap-4 md:h-full md:min-h-0 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-3">
-      <Card className="border-border/50 md:min-h-0">
+      <Card className="md:min-h-0">
         <CardContent className="space-y-3 p-4 md:flex md:h-full md:flex-col">
           <div>
             <h3 className="text-base font-semibold">{tr.notesTitle}</h3>

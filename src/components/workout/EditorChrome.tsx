@@ -46,7 +46,7 @@ export function EditorActions({ dirty, saving, blocked = false, onAssign, onSave
     <>
       {onAssign && (
         <GlassButton
-          className={cn("!h-11 max-sm:w-11 max-sm:!px-0", buttonClassName)}
+          className={cn("max-sm:w-11 max-sm:!px-0", buttonClassName)}
           icon={<CalendarPlus />}
           iconPosition="start"
           aria-label={te.assign}
@@ -58,7 +58,7 @@ export function EditorActions({ dirty, saving, blocked = false, onAssign, onSave
       )}
       <GlassButton
         material="tinted"
-        className={cn("!h-11 bg-primary text-primary-foreground", buttonClassName)}
+        className={cn("bg-primary text-primary-foreground", buttonClassName)}
         onClick={onSave}
         disabled={saving || blocked || !dirty}
         title={blocked ? te.fixToSave : undefined}
@@ -122,7 +122,7 @@ export function EditorNotes({ value, onChange }: { value: string; onChange: (not
       aria-label={te.instructionsForAthlete}
       placeholder={te.instructionsForAthlete}
       rows={1}
-      className="field-sizing-content min-h-12 resize-none !border-foreground/20 !bg-foreground/[0.13] focus-visible:ring-inset focus-visible:ring-offset-0"
+      className="field-sizing-content min-h-12 resize-none"
     />
   );
 }

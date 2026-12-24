@@ -18,7 +18,7 @@ import type { WorkoutType } from "@/types/workout";
 import { actualDurationSec, estimateWorkoutDurationSec } from "@/utils/workoutDuration";
 import AthleteOverviewCard, { type AthleteAggregate } from "@/components/admin/AthleteOverviewCard";
 import { isThisWeek } from "date-fns";
-import { EllipsisVertical, Loader2, Pencil, Plus, Save, Search, Trash2, Users } from "lucide-react";
+import { Ellipsis, Loader2, Pencil, Plus, Save, Search, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminLayout from "../../components/AdminLayout";
 import { AdminEmptyState } from "../../components/admin/AdminEmptyState";
@@ -50,8 +50,8 @@ function UserMenu({ name, label, busy, editLabel, deleteLabel, onEdit, onDelete 
         { icon: Trash2, label: deleteLabel, onClick: () => onDelete?.(), destructive: true, hidden: !onDelete },
       ]}
     >
-      <Button type="button" variant="outline" size="icon" className="!h-9 w-9 shrink-0" aria-label={label}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <EllipsisVertical className="h-4 w-4" />}
+      <Button type="button" variant="outline" size="icon" className="shrink-0" aria-label={label}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ellipsis className="h-4 w-4" />}
       </Button>
     </ActionMenu>
   );

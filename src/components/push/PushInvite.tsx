@@ -51,7 +51,7 @@ export function PushInvite({
 
   if (compact) {
     return (
-      <div className={cn("flex items-center gap-2.5 rounded-2xl border bg-card py-1.5 pl-3 pr-1", className)}>
+      <div className={cn("flex items-center gap-2.5 glass-panel py-1.5 pl-3 pr-1", className)}>
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-ink">
           <Bell className="h-4 w-4" aria-hidden />
         </span>
@@ -74,7 +74,7 @@ export function PushInvite({
   }
 
   return (
-    <div className={cn("relative flex items-start gap-3 rounded-2xl border bg-card p-3.5 pr-10", className)}>
+    <div className={cn("relative flex items-start gap-3 glass-panel p-3.5 pr-10", className)}>
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-ink">
         <Bell className="h-4 w-4" aria-hidden />
       </span>

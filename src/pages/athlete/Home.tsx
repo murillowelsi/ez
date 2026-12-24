@@ -118,7 +118,7 @@ const AthleteHome = () => {
           <div>
             <p className="flex items-center gap-1 text-sm text-muted-foreground font-medium">
               {t.athlete.role}
-              <Flame className="h-3 w-3 fill-orange-400 text-orange-500" />
+              <Flame className="h-3 w-3 fill-sport-strength text-sport-strength" />
             </p>
             <h1 className="text-2xl font-bold font-display">{displayName}</h1>
           </div>

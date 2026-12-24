@@ -21,7 +21,7 @@ export function AdminPageHeader({ title, description, action, actions, toolbar, 
 
   return (
     <>
-      <div className={cn("flex items-center justify-between gap-3", (description || action || actions || toolbar) && "mb-3 md:mb-4")}>
+      <div className={cn("flex items-center justify-between gap-3", (description || action || actions || toolbar) && "mb-3 md:mb-4", !toolbar && "max-sm:hidden")}>
         <div className={cn("hidden md:block", toolbar && "md:contents md:[&>p]:hidden")}>
           {/* The top bar already shows the title; kept here for screen readers */}
           <h1 className="sr-only">{title}</h1>
@@ -35,7 +35,7 @@ export function AdminPageHeader({ title, description, action, actions, toolbar, 
           <GlassButton
             material="tinted"
             onClick={action.onClick}
-            className="ml-auto !hidden !h-11 bg-primary text-primary-foreground sm:!inline-flex"
+            className="ml-auto !hidden bg-primary text-primary-foreground sm:!inline-flex"
             icon={ActionIcon && <ActionIcon />}
             iconPosition="start"
           >

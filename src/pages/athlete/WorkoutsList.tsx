@@ -223,7 +223,7 @@ const AthleteWorkoutsList = () => {
               return (
                 <Fragment key={assignment.id}>
                 {assignment.id === firstOverdueId && (
-                  <p className="pt-3 pb-1 px-1 text-xs font-semibold uppercase tracking-wide text-red-500">
+                  <p className="pt-3 pb-1 px-1 text-xs font-semibold uppercase tracking-wide text-destructive-ink">
                     {t.athlete.workouts.overdue}
                   </p>
                 )}
@@ -236,7 +236,7 @@ const AthleteWorkoutsList = () => {
                   subtitle={
                     <div className="mt-0.5 text-xs text-muted-foreground">
                       <div className="flex items-center gap-2">
-                        <span className={cn(isOverdue(assignment) && "text-red-500 font-medium")}>
+                        <span className={cn(isOverdue(assignment) && "text-destructive-ink font-medium")}>
                           {formatDate(assignment.scheduledDate, "short", language)}
                         </span>
                         {assignment.selfLogged && (

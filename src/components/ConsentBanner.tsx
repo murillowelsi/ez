@@ -55,7 +55,7 @@ const ConsentBanner = () => {
     <section
       role="region"
       aria-labelledby="consent-title"
-      className={cn("fixed inset-x-3 z-60 mx-auto max-w-lg rounded-2xl border bg-card p-4 text-card-foreground shadow-lg md:p-5", position)}
+      className={cn("fixed inset-x-3 z-60 mx-auto max-w-lg rounded-[28px] border !bg-card p-4 text-card-foreground shadow-lg md:p-5", position)}
     >
       <h2 id="consent-title" className="font-semibold">
         {t.consent.title}

@@ -32,7 +32,7 @@ export function PushToggle() {
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm">
+    <div className="flex items-center gap-3 rounded-3xl bg-foreground/5 px-4 py-3 text-sm">
       {state === "on" ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden className="text-muted-foreground" />}
       <div className="min-w-0 flex-1">
         <p id="push-toggle-label" className="font-medium">

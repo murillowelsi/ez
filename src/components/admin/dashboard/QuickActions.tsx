@@ -51,7 +51,7 @@ export function QuickActions({ onAssign }: { onAssign: () => void }) {
       </div>
 
       {/* Phone: Actions opens a sheet */}
-      <GlassButton className="!h-11 w-11 !px-0 md:!hidden" aria-label={tv.actions} icon={<Ellipsis />} onClick={() => setSheet(true)} />
+      <GlassButton className="w-10 !px-0 md:!hidden" aria-label={tv.actions} icon={<Ellipsis />} onClick={() => setSheet(true)} />
       <ResponsiveModal open={sheet} onOpenChange={setSheet} title={tv.actions} size="sm">
           <div className="space-y-4">
             <div>
@@ -68,17 +68,13 @@ export function QuickActions({ onAssign }: { onAssign: () => void }) {
           </div>
       </ResponsiveModal>
 
-      {/* The one primary action; on phones it floats */}
+      {/* The one primary action; on phones a round button beside the search, clear of the list below */}
       <div className="hidden md:block">
-        <GlassButton material="tinted" className="!h-11 bg-primary text-primary-foreground" icon={<CalendarPlus />} iconPosition="start" onClick={onAssign}>
+        <GlassButton material="tinted" className="bg-primary text-primary-foreground" icon={<CalendarPlus />} iconPosition="start" onClick={onAssign}>
           {t.admin.dashboard.quickAssign}
         </GlassButton>
       </div>
-      <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-40 md:hidden">
-        <GlassButton size="xl" material="tinted" className="!h-14 !px-6 !text-base bg-primary text-primary-foreground shadow-lg" icon={<CalendarPlus />} iconPosition="start" onClick={onAssign}>
-          {t.admin.dashboard.assign}
-        </GlassButton>
-      </div>
+      <GlassButton material="tinted" className="w-10 !px-0 bg-primary text-primary-foreground md:!hidden" aria-label={t.admin.dashboard.assign} icon={<CalendarPlus />} onClick={onAssign} />
     </div>
   );
 }

@@ -27,7 +27,7 @@ interface Props {
 }
 
 const effortColor = (rpe: number) =>
-  rpe >= 9 ? "bg-red-500/15 text-red-500" : rpe >= 7 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400" : "bg-green-500/15 text-green-600 dark:text-green-400";
+  rpe >= 9 ? "bg-destructive-ink/15 text-destructive-ink" : rpe >= 7 ? "bg-warning-ink/15 text-warning-ink" : "bg-success-ink/15 text-success-ink";
 
 /**
  * What the athlete actually did: effort (RPE), their note for the coach,

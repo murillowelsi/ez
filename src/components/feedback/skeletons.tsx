@@ -62,7 +62,7 @@ export const ListSkeleton = ({
   <SkeletonFrame className={className} label={label}>
     <div className="space-y-2">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-lg border bg-card p-3">
+        <div key={i} className="flex items-center gap-3 glass-panel p-4">
           {avatar && <Skeleton className="h-10 w-10 shrink-0 rounded-full" />}
           <div className="flex-1 space-y-2">
             <Line className="w-3/5" />
@@ -79,7 +79,7 @@ export const FeedSkeleton = ({ posts = 2, className, label }: PresetProps & { po
   <SkeletonFrame className={className} label={label}>
     <div className="mx-auto max-w-[600px] space-y-3 px-2 md:space-y-4 md:px-0">
       {Array.from({ length: posts }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-2xl border bg-card pb-3 shadow-xs dark:shadow-none">
+        <div key={i} className="glass-panel overflow-hidden pb-3">
           <div className="flex items-center gap-2.5 py-3 pl-3.5 pr-3">
             <Skeleton className="h-10 w-10 rounded-full" />
             <div className="flex-1 space-y-2">
@@ -104,12 +104,12 @@ export const TodaySkeleton = ({ className, label }: PresetProps) => (
     <div className="space-y-4">
       <div className="flex justify-between gap-2">
         {Array.from({ length: 7 }, (_, i) => (
-          <Skeleton key={i} className="h-16 flex-1 rounded-lg" />
+          <Skeleton key={i} className="h-16 flex-1 rounded-[28px]" />
         ))}
       </div>
-      <Skeleton className="h-40 w-full rounded-2xl" />
-      <Skeleton className="h-24 w-full rounded-lg" />
-      <Skeleton className="h-24 w-full rounded-lg" />
+      <Skeleton className="h-40 w-full rounded-[28px]" />
+      <Skeleton className="h-24 w-full rounded-[28px]" />
+      <Skeleton className="h-24 w-full rounded-[28px]" />
     </div>
   </SkeletonFrame>
 );
@@ -118,10 +118,10 @@ export const TodaySkeleton = ({ className, label }: PresetProps) => (
 export const DetailSkeleton = ({ className, label }: PresetProps) => (
   <SkeletonFrame className={className} label={label}>
     <div className="space-y-5">
-      <Skeleton className="h-[120px] w-full rounded-2xl" />
+      <Skeleton className="h-[120px] w-full rounded-[28px]" />
       <div className="grid grid-cols-3 gap-3">
         {Array.from({ length: 3 }, (_, i) => (
-          <Skeleton key={i} className="h-16 rounded-lg" />
+          <Skeleton key={i} className="h-16 rounded-[28px]" />
         ))}
       </div>
       <div className="space-y-3">
@@ -140,10 +140,10 @@ export const StatsSkeleton = ({ className, label }: PresetProps) => (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-24 rounded-lg" />
+          <Skeleton key={i} className="h-24 rounded-[28px]" />
         ))}
       </div>
-      <Skeleton className="h-[200px] w-full rounded-lg" />
+      <Skeleton className="h-[200px] w-full rounded-[28px]" />
     </div>
   </SkeletonFrame>
 );
@@ -156,7 +156,7 @@ export const TableSkeleton = ({
   label,
 }: PresetProps & { rows?: number; cols?: number }) => (
   <SkeletonFrame className={className} label={label}>
-    <div className="hidden overflow-hidden rounded-lg border bg-card md:block">
+    <div className="hidden glass-panel overflow-hidden md:block">
       <div className="flex gap-4 border-b bg-muted/50 px-4 py-4">
         {Array.from({ length: cols }, (_, c) => (
           <Skeleton key={c} className="h-4 flex-1" />

@@ -23,7 +23,6 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { GlassUIContext } from "@/hooks/use-glass-ui";
 import { Loader2 } from "lucide-react";
 import { ReactNode } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -67,7 +66,7 @@ export function ResponsiveConfirm({
         <Button
           type="button"
           variant="outline"
-          className={alternative.destructive ? "!text-destructive dark:!text-red-400" : undefined}
+          className={alternative.destructive ? "!text-destructive-ink" : undefined}
           onClick={alternative.onClick}
           disabled={loading}
         >
@@ -93,16 +92,14 @@ export function ResponsiveConfirm({
     return (
       <Drawer open={open} onOpenChange={onOpenChange} onAnimationEnd={onAnimationEnd} shouldScaleBackground={false}>
         <DrawerContent>
-          <GlassUIContext.Provider value={true}>
-            <div className="p-4 pb-5">
-              <div className="flex items-center justify-between gap-3">
-                <DrawerTitle className="leading-snug">{title}</DrawerTitle>
-                {close}
-              </div>
-              <DrawerDescription className="mt-1.5">{description}</DrawerDescription>
-              {actions}
+          <div className="p-4 pb-5">
+            <div className="flex items-center justify-between gap-3">
+              <DrawerTitle className="leading-snug">{title}</DrawerTitle>
+              {close}
             </div>
-          </GlassUIContext.Provider>
+            <DrawerDescription className="mt-1.5">{description}</DrawerDescription>
+            {actions}
+          </div>
         </DrawerContent>
       </Drawer>
     );
@@ -116,16 +113,14 @@ export function ResponsiveConfirm({
           data-glass-skip=""
           className="fixed inset-0 z-50 m-auto h-fit w-[min(28rem,calc(100%-2rem))] outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
-          <GlassUIContext.Provider value={true}>
-            <GlassCard tint={0.92} blur={24} className="rounded-[28px] p-5">
-              <div className="flex items-center justify-between gap-3">
-                <AlertDialog.Title className="text-lg font-semibold leading-snug tracking-tight">{title}</AlertDialog.Title>
-                {close}
-              </div>
-              <AlertDialog.Description className="mt-1.5 text-sm text-muted-foreground">{description}</AlertDialog.Description>
-              {actions}
-            </GlassCard>
-          </GlassUIContext.Provider>
+          <GlassCard tint={0.97} blur={24} className="rounded-[28px] p-5">
+            <div className="flex items-center justify-between gap-3">
+              <AlertDialog.Title className="text-lg font-semibold leading-snug tracking-tight">{title}</AlertDialog.Title>
+              {close}
+            </div>
+            <AlertDialog.Description className="mt-1.5 text-sm text-muted-foreground">{description}</AlertDialog.Description>
+            {actions}
+          </GlassCard>
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>

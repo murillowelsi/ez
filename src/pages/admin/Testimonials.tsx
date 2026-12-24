@@ -1,3 +1,4 @@
+import { GlassTabs } from "@/components/liquid-glass";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -166,34 +167,16 @@ const AdminTestimonials = () => {
           action={{ label: tt.addAction, onClick: openNew, icon: Plus }}
         />
 
-        <div className="flex items-center gap-2 flex-wrap">
-          {(["all", "pending", "approved"] as const).map((k) => (
-            <button
-              key={k}
-              onClick={() => setFilter(k)}
-              className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-semibold border transition",
-                filter === k
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card border-border hover:border-primary/50 text-muted-foreground",
-              )}
-            >
-              {tt.filters[k]}
-              {k === "pending" && pendingCount > 0 && (
-                <span
-                  className={cn(
-                    "ml-1.5 rounded-full px-1.5 text-[10px]",
-                    filter === k
-                      ? "bg-primary-foreground/20"
-                      : "bg-amber-500/20 text-amber-700",
-                  )}
-                >
-                  {pendingCount}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+        <GlassTabs<"all" | "pending" | "approved">
+          aria-label={tt.title}
+          value={filter}
+          onValueChange={setFilter}
+          options={(["all", "pending", "approved"] as const).map((k) => ({
+            value: k,
+            label: k === "pending" && pendingCount > 0 ? `${tt.filters[k]} ${pendingCount}` : tt.filters[k],
+          }))}
+          className="max-md:!flex max-md:w-full max-md:[&>:not(canvas):not(svg)]:flex-1 max-md:[&>:not(canvas):not(svg)]:!px-0"
+        />
 
         {loading ? (
           <ListSkeleton rows={4} />
@@ -206,7 +189,7 @@ const AdminTestimonials = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filtered.map((item) => (
-              <Card key={item.id} className="border-border/60">
+              <Card key={item.id} className="">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-3">
                     <CachedAvatar
@@ -219,19 +202,11 @@ const AdminTestimonials = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-semibold truncate">{item.name}</p>
-                        <Badge
-                          variant="secondary"
-                          className={cn(
-                            "text-[10px] uppercase tracking-wide",
-                            item.source === "athlete"
-                              ? "bg-blue-500/10 text-blue-700"
-                              : "bg-muted",
-                          )}
-                        >
+                        <Badge variant="secondary">
                           {item.source === "athlete" ? tt.fromAthlete : tt.manual}
                         </Badge>
                         {!item.approved && (
-                          <Badge variant="outline" className="text-[10px] border-amber-500/50 text-amber-700">
+                          <Badge variant="outline" className="border-warning/50 text-warning-ink">
                             {tt.pending}
                           </Badge>
                         )}
@@ -240,7 +215,7 @@ const AdminTestimonials = () => {
                     </div>
                     <div className="flex shrink-0">
                       {Array.from({ length: item.stars }).map((_, i) => (
-                        <Star key={i} className="h-3.5 w-3.5 text-yellow-400 fill-yellow-400" />
+                        <Star key={i} className="h-3.5 w-3.5 fill-primary text-primary" />
                       ))}
                     </div>
                   </div>
@@ -283,7 +258,8 @@ const AdminTestimonials = () => {
                       size="sm"
                       variant="outline"
                       onClick={() => setConfirmDelete(item)}
-                      className="gap-1.5 text-destructive hover:bg-destructive/10 ml-auto"
+                      aria-label={tt.delete}
+                      className="ml-auto w-8 !px-0"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -347,19 +323,10 @@ const AdminTestimonials = () => {
                 </Button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => document.getElementById("testimonial-photo-input")?.click()}
-                disabled={uploadingPhoto}
-                className="mt-1 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-dashed border-border hover:border-primary/50 hover:bg-muted/40 transition disabled:opacity-50"
-              >
-                {uploadingPhoto ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Upload className="h-4 w-4" />
-                )}
-                <span className="text-sm">{tt.fields.uploadPhoto}</span>
-              </button>
+              <Button type="button" variant="outline" className="mt-1 w-full" onClick={() => document.getElementById("testimonial-photo-input")?.click()} disabled={uploadingPhoto}>
+                {uploadingPhoto ? <Loader2 className="animate-spin" /> : <Upload />}
+                {tt.fields.uploadPhoto}
+              </Button>
             )}
             <input
               id="testimonial-photo-input"
@@ -388,7 +355,7 @@ const AdminTestimonials = () => {
                     className={cn(
                       "h-6 w-6 transition",
                       n <= form.stars
-                        ? "text-yellow-400 fill-yellow-400"
+                        ? "fill-primary text-primary"
                         : "text-muted-foreground/40",
                     )}
                   />

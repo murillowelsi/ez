@@ -2,13 +2,7 @@ import { ModalActions } from "@/components/ui/modal-actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -215,18 +209,7 @@ export const EventChecklistDrawer = ({
             ) : needsPreset ? (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">{tec.templateHint}</p>
-                <Select onValueChange={(v) => applyPreset(v as EventChecklistPreset)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={tec.templatePlaceholder} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {presetOrder.map((p) => (
-                      <SelectItem key={p} value={p}>
-                        {tec.presets[p]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Select onValueChange={(v) => applyPreset(v as EventChecklistPreset)} label={tec.template} placeholder={tec.templatePlaceholder} options={presetOrder.map((p) => ({ value: p, label: tec.presets[p] }))} />
               </div>
             ) : (
               <>

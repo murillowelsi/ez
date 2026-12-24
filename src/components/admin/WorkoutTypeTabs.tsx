@@ -16,13 +16,14 @@ export function WorkoutTypeTabs({ value, onChange, counts, allLabel, typeLabel, 
   typeLabel: (type: WorkoutType) => string;
   label: string;
 }) {
-  const count = (v: Value) => <span className="tabular-nums opacity-60">{counts[v]}</span>;
+  const count = (v: Value) => <span className="tabular-nums opacity-60 max-md:hidden">{counts[v]}</span>;
   return (
-    // Five tabs don't fit a narrow phone: they scroll sideways
-    <div className="max-w-full overflow-x-auto scrollbar-hide">
+    <div className="max-w-full max-md:w-full">
       <GlassTabs
         size="sm"
         aria-label={label}
+        // A phone fits the five names, without icon and count
+        className="max-md:!flex max-md:w-full max-md:[&>:not(canvas):not(svg)]:min-w-0 max-md:[&>:not(canvas):not(svg)]:flex-1 max-md:[&>:not(canvas):not(svg)]:!px-0 max-md:[&>:not(canvas):not(svg)]:!text-xs"
         value={value}
         onValueChange={onChange}
         options={[
@@ -31,7 +32,7 @@ export function WorkoutTypeTabs({ value, onChange, counts, allLabel, typeLabel, 
             value: type as Value,
             label: (
               <span className="flex items-center gap-1.5">
-                <SportIcon type={type} className="h-3.5 w-3.5" style={{ color: modalityColors[type] }} aria-hidden />
+                <SportIcon type={type} className="h-3.5 w-3.5 max-md:hidden" style={{ color: modalityColors[type] }} aria-hidden />
                 {typeLabel(type)} {count(type)}
               </span>
             ),

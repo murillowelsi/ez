@@ -142,7 +142,7 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
                 <div
                   key={item.id}
                   onClick={() => setPreview(item)}
-                  className="flex items-center gap-3 p-3 rounded-2xl border bg-card hover:border-primary/50 transition-colors cursor-pointer"
+                  className="flex items-center gap-3 glass-panel p-3 hover:border-primary/50 transition-colors cursor-pointer"
                 >
                   <img
                     src={animation ? openRepsStill(animation) : item.images[0]}

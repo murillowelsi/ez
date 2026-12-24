@@ -1,28 +1,24 @@
-import * as React from "react"
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-import { Check } from "lucide-react"
+import { useEffect, useRef } from "react";
 
-import { cn } from "@/lib/utils"
+import { Checkbox as GlassCheckbox } from "@/components/liquid-glass/controls/Checkbox";
+import { ACCENT } from "@/components/glass/accent";
 
-const Checkbox = React.forwardRef<
-  React.ElementRef<typeof CheckboxPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
->(({ className, ...props }, ref) => (
-  <CheckboxPrimitive.Root
-    ref={ref}
-    className={cn(
-      "ui-glass-knob peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
-      className
-    )}
-    {...props}
-  >
-    <CheckboxPrimitive.Indicator
-      className={cn("flex items-center justify-center text-current")}
-    >
-      <Check className="h-4 w-4" />
-    </CheckboxPrimitive.Indicator>
-  </CheckboxPrimitive.Root>
-))
-Checkbox.displayName = CheckboxPrimitive.Root.displayName
+interface CheckboxProps {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  /** Not needed inside a <label> */
+  "aria-label"?: string;
+}
 
-export { Checkbox }
+/** The library's checkbox, in the brand's gold. A tap on it stays here: the row around it may toggle too */
+export function Checkbox({ checked, onCheckedChange, "aria-label": name }: CheckboxProps) {
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (name) box.current?.querySelector('[role="checkbox"]')?.setAttribute("aria-label", name);
+  }, [name]);
+  return (
+    <span ref={box} className="inline-flex shrink-0" onClick={(e) => e.stopPropagation()}>
+      <GlassCheckbox label="" color={ACCENT} checked={checked} onChange={onCheckedChange} />
+    </span>
+  );
+}

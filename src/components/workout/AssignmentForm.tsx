@@ -148,7 +148,7 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
               {allVisibleSelected ? ta.clearAll : ta.selectAll}
             </Button>
           </div>
-          <div className="max-h-56 overflow-y-auto rounded-xl border divide-y divide-border/60 md:max-h-[min(22rem,calc(100dvh-26rem))] md:min-h-32">
+          <div className="max-h-56 overflow-y-auto rounded-2xl bg-foreground/5 divide-y divide-border/60 md:max-h-[min(22rem,calc(100dvh-26rem))] md:min-h-32">
             {visibleAthletes.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-6">{ta.noAthletes}</p>
             ) : (
@@ -200,10 +200,10 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
             locale={locale}
             weekStartsOn={1}
             defaultMonth={dates[0]}
-            className="rounded-xl border flex w-full justify-center sm:w-auto sm:self-start md:w-full"
+            className="rounded-2xl bg-foreground/5 flex w-full justify-center sm:w-auto sm:self-start md:w-full"
           />
           <div className="flex-1 min-w-0 space-y-3">
-            <label className="flex items-center justify-between gap-3 rounded-xl border p-3">
+            <label className="flex items-center justify-between gap-3 rounded-2xl bg-foreground/5 p-3">
               <span className="text-sm font-medium">{ta.repeat}</span>
               <Switch checked={repeat} onCheckedChange={setRepeat} />
             </label>
@@ -253,7 +253,7 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
                 .replace("{{athletes}}", String(selected.length))
                 .replace("{{days}}", String(allDays.length))
             : ""}
-          {hasPastDay && <span className="text-amber-500"> · {ta.pastDate}</span>}
+          {hasPastDay && <span className="text-warning-ink"> · {ta.pastDate}</span>}
         </p>
         <Button className="h-11 px-8 max-sm:w-full" onClick={handleSubmit} disabled={!canSubmit}>
           {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

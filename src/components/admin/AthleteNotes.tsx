@@ -156,7 +156,7 @@ export const AthleteNotes = ({ athleteId }: { athleteId: string }) => {
               <GlassButton
                 icon={<Trash2 />}
                 iconPosition="start"
-                className="!text-destructive dark:!text-red-400"
+                className="!text-destructive-ink"
                 disabled={saving}
                 onClick={() => run(() => deleteAthleteNote(athleteId, editing.id), () => setEditing(null))}
               >

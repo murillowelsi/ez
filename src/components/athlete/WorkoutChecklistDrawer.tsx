@@ -191,7 +191,6 @@ export const WorkoutChecklistDrawer = ({
                   <Checkbox
                     checked={!!item.checked}
                     onCheckedChange={() => toggle(item.id)}
-                    onClick={(e) => e.stopPropagation()}
                   />
                 )}
                 {editMode ? (

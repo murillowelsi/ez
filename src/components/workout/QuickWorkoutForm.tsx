@@ -86,7 +86,7 @@ export function QuickWorkoutForm({ draft, onChange, suggestedName, library, onUs
       )}
 
       {draft.type === "strength" ? (
-        <div className="flex flex-col items-center gap-4 rounded-2xl border px-4 py-10 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-2xl bg-foreground/5 px-4 py-10 text-center">
           <p className="max-w-sm text-sm text-muted-foreground">{tq.strengthHint}</p>
           <Button onClick={onFullEditor}>
             <Dumbbell className="mr-2 h-4 w-4" />
@@ -108,7 +108,7 @@ export function QuickWorkoutForm({ draft, onChange, suggestedName, library, onUs
             </div>
           </div>
 
-          <div className="rounded-2xl border p-3">
+          <div className="rounded-2xl bg-foreground/5 p-3">
             <label className="flex items-center justify-between gap-3">
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{tq.saveToLibrary}</span>

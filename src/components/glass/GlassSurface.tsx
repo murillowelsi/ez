@@ -2,9 +2,10 @@ import * as React from "react";
 import { useLocation } from "react-router-dom";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { isAppPath } from "@/hooks/use-glass-ui";
 import { cn } from "@/lib/utils";
 
-/** How the card looks where it is not glass (the coach's portal): the library's shape, drawn in CSS */
+/** How the card looks on the public site, which is not glass */
 const PANEL = "ui-glass rounded-[28px] border bg-card text-card-foreground";
 
 interface Props extends React.HTMLAttributes<HTMLDivElement> {
@@ -13,15 +14,15 @@ interface Props extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * A card surface. In the athlete app it is the Liquid Glass card, on every
- * screen size; elsewhere a panel of the same shape. `className` holds layout
+ * A card surface. In the app (coach and athlete) it is the Liquid Glass card,
+ * on every screen size; on the public site a plain panel. `className` holds layout
  * and padding only: corners, border, fill and shadow belong to the card, and a
  * card never sits inside another card.
  */
 export const GlassSurface = React.forwardRef<HTMLDivElement, Props>(({ className, panelClassName, children, style, ...props }, ref) => {
   const { pathname } = useLocation();
 
-  if (!pathname.startsWith("/athlete")) {
+  if (!isAppPath(pathname)) {
     return (
       <div ref={ref} className={cn(PANEL, panelClassName, className)} style={style} {...props}>
         {children}

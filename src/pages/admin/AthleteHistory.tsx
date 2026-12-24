@@ -134,13 +134,13 @@ const AdminAthleteHistory = () => {
   );
   const activeSports = modalityStats.filter((m) => m.planned > 0 || m.completed > 0);
   const empty = (text: string) => (
-    <div className="rounded-2xl border border-dashed border-border/60 bg-muted/20 px-4 py-12 text-center">
+    <div className="rounded-[28px] border border-dashed px-4 py-12 text-center">
       <p className="text-sm text-muted-foreground">{text}</p>
     </div>
   );
 
   const week = (
-    <Card className="border-border/50">
+    <Card>
       <CardContent className="space-y-4 p-4">
         <div className="flex items-center gap-4">
           <ComplianceRing value={compliance} label={`${tp.stats.compliance}: ${compliance}%`} />
@@ -205,7 +205,7 @@ const AdminAthleteHistory = () => {
             onClick={() => setAssignOpen(true)}
             aria-label={t.admin.assign.title}
             title={t.admin.assign.title}
-            className="!h-11 w-11 bg-primary !px-0 text-primary-foreground xl:w-auto xl:!px-5"
+            className="w-11 bg-primary !px-0 text-primary-foreground xl:w-auto xl:!px-5"
           >
             <Plus />
             <span className="hidden xl:inline">{t.admin.assign.title}</span>
@@ -336,7 +336,7 @@ const ComplianceRing = ({ value, label }: { value: number; label: string }) => (
 
 /** A small list card; the title opens the tab with everything */
 const Panel = ({ title, count, onOpen, children }: { title: string; count: number; onOpen: () => void; children: ReactNode }) => (
-  <Card className="h-full min-h-0 border-border/50">
+  <Card className="h-full min-h-0">
     <CardContent className="flex h-full min-h-0 flex-col gap-1.5 p-4">
       <button type="button" onClick={onOpen} className="flex items-center gap-2 text-left">
         <h3 className="font-display font-bold">{title}</h3>

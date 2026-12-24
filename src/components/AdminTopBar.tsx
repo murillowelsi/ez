@@ -177,7 +177,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
               </GlassRow>
 
               {/* Logout */}
-              <GlassRow onClick={handleLogout} className="!text-destructive dark:!text-red-400">
+              <GlassRow onClick={handleLogout} className="!text-destructive-ink">
                 <LogOut size={18} />
                 {t.athlete.logout}
               </GlassRow>

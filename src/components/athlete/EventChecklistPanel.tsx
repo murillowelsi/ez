@@ -5,13 +5,7 @@ import { GrBike, GrRun, GrSwim } from "react-icons/gr";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -66,12 +60,12 @@ const categoryIcon: Record<EventChecklistCategory, React.ElementType> = {
 };
 
 const categoryColor: Record<EventChecklistCategory, string> = {
-  docs: "text-amber-600 bg-amber-50 dark:bg-amber-950/30",
-  running: "text-blue-600 bg-blue-50 dark:bg-blue-950/30",
-  cycling: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30",
-  swimming: "text-cyan-600 bg-cyan-50 dark:bg-cyan-950/30",
-  transition: "text-purple-600 bg-purple-50 dark:bg-purple-950/30",
-  post: "text-pink-600 bg-pink-50 dark:bg-pink-950/30",
+  docs: "text-warning-ink bg-warning-ink/10",
+  running: "text-sport-run bg-sport-run/10",
+  cycling: "text-sport-bike bg-sport-bike/10",
+  swimming: "text-sport-swim bg-sport-swim/10",
+  transition: "text-sport-other bg-sport-other/10",
+  post: "text-primary-ink bg-primary/10",
   custom: "text-muted-foreground bg-muted",
 };
 
@@ -248,18 +242,7 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
           <h3 className="font-semibold">{tec.title}</h3>
         </div>
         <p className="text-sm text-muted-foreground">{tec.templateHint}</p>
-        <Select onValueChange={(v) => applyPreset(v as EventChecklistPreset)}>
-          <SelectTrigger>
-            <SelectValue placeholder={tec.templatePlaceholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {presetOrder.map((p) => (
-              <SelectItem key={p} value={p}>
-                {tec.presets[p]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select onValueChange={(v) => applyPreset(v as EventChecklistPreset)} label={tec.template} placeholder={tec.templatePlaceholder} options={presetOrder.map((p) => ({ value: p, label: tec.presets[p] }))} />
       </Card>
     );
   }
@@ -360,7 +343,6 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
                   <Checkbox
                     checked={!!item.checked}
                     onCheckedChange={() => toggleItem(section.id, item.id)}
-                    onClick={(e) => e.stopPropagation()}
                   />
                 )}
                 {editMode ? (

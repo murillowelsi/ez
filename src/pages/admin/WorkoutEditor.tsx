@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { BackButton } from "@/components/BackButton";
 import {
   DndContext,
@@ -42,7 +43,7 @@ import {
   intensityTypesByWorkout,
 } from "@/types/workout";
 import { cn } from "@/lib/utils";
-import { Copy, GripVertical, LayoutTemplate, MoreVertical, Plus, Repeat, Trash2 } from "lucide-react";
+import { Copy, GripVertical, LayoutTemplate, Ellipsis, Plus, Repeat, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
@@ -114,7 +115,7 @@ const StageRow = ({
 
   return (
     <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}>
-      <div className={cn("rounded-xl border bg-card transition-colors", selected && "!border-primary/60 ring-1 ring-primary/60", isNested && "bg-background")}>
+      <div className={cn("glass-panel transition-colors", selected && "!border-primary/60 ring-1 ring-primary/60", isNested && "bg-background")}>
         <div className="flex items-center gap-2 py-0.5 pl-1.5 pr-1">
           <button
             type="button"
@@ -147,7 +148,7 @@ const StageRow = ({
             ]}
           >
             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground" aria-label={t.common.actions}>
-              <MoreVertical className="h-4 w-4" />
+              <Ellipsis className="h-4 w-4" />
             </Button>
           </ActionMenu>
         </div>
@@ -202,7 +203,7 @@ const RepeatBlock = ({
 
   return (
     <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}>
-      <div className={cn("rounded-2xl border border-dashed border-foreground/25 p-1.5", selectedId === stage.id && "border-primary/60")}>
+      <div className={cn("rounded-[34px] border border-dashed border-foreground/25 p-1.5", selectedId === stage.id && "border-primary/60")}>
         <div className="flex items-center gap-2 pr-1">
           <button
             type="button"
@@ -226,11 +227,11 @@ const RepeatBlock = ({
             ]}
           >
             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground" aria-label={t.common.actions}>
-              <MoreVertical className="h-4 w-4" />
+              <Ellipsis className="h-4 w-4" />
             </Button>
           </ActionMenu>
         </div>
-        {renderEditor(stage.id) && <div className="mb-2 rounded-xl border bg-card p-3">{renderEditor(stage.id)}</div>}
+        {renderEditor(stage.id) && <div className="mb-2 rounded-2xl bg-foreground/5 p-3">{renderEditor(stage.id)}</div>}
         <div className="space-y-1.5">
           <SortableContext items={nested.map((s) => s.id)} strategy={verticalListSortingStrategy}>
             {nested.map((ns) => (
@@ -258,7 +259,7 @@ const StageOverlay = ({ stage }: { stage: WorkoutStage }) => {
   const { t } = useLanguage();
   const L = workoutLabels(t);
   return (
-    <div className="flex items-center gap-3 rounded-xl border bg-card p-3 opacity-90 shadow-lg">
+    <div className="flex items-center gap-3 glass-panel p-3 opacity-90">
       <GripVertical className="h-4 w-4 text-muted-foreground" />
       <span className="text-sm font-semibold">
         {stage.type === "repeat" ? t.admin.workoutEditor.repeatTitle.replace("{{n}}", String(stage.repeatCount || 2)) : L.stage(stage.type)}
@@ -821,7 +822,7 @@ const WorkoutEditor = () => {
 
         <div className={cn("min-h-0 flex-1", split && (wide ? EDITOR_SPLIT_WIDE : EDITOR_SPLIT))}>
           {(split || tab === "edit") && (
-            <div className="h-full min-h-0 space-y-3 overflow-y-auto pb-40 md:pb-5">
+            <div className="-mx-4 h-full min-h-0 space-y-3 overflow-y-auto px-4 pb-40 md:pb-5">
               <EditorNotes value={formData.notes ?? ""} onChange={(notes) => setFormData((prev) => ({ ...prev, notes }))} />
               <IssuesBanner issues={issues} onOpen={selectStage} />
 
@@ -872,28 +873,23 @@ const WorkoutEditor = () => {
                   <DragOverlay>{activeStage ? <StageOverlay stage={activeStage} /> : null}</DragOverlay>
                 </DndContext>
 
-                <div className="grid grid-cols-3 gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {[
                     { icon: Plus, label: te.addStage, onClick: handleAddStage },
                     { icon: Repeat, label: te.addRepetition, onClick: handleAddRepetition },
                     { icon: LayoutTemplate, label: te.addTemplate, onClick: handleAddTemplate },
                   ].map((b) => (
-                    <button
-                      key={b.label}
-                      type="button"
-                      onClick={b.onClick}
-                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed px-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                    >
-                      <b.icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{b.label}</span>
-                    </button>
+                    <Button key={b.label} type="button" variant="outline" onClick={b.onClick}>
+                      <b.icon />
+                      {b.label}
+                    </Button>
                   ))}
                 </div>
               </section>
             </div>
           )}
 
-          {!split && tab === "preview" && <div className="h-full overflow-y-auto pb-40 md:pb-5">{preview}</div>}
+          {!split && tab === "preview" && <div className="-mx-4 h-full overflow-y-auto px-4 pb-40 md:pb-5">{preview}</div>}
 
           {split && (
             <aside className={cn("flex min-h-0 flex-col gap-3", !wide && "-mr-4")} aria-label={te.editStage}>
@@ -913,7 +909,7 @@ const WorkoutEditor = () => {
                 </div>
               )}
               <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5">
-                {editingInfo && (wide || side === "step") ? <div className="rounded-2xl border bg-card p-4">{stageEditor}</div> : !wide && preview}
+                {editingInfo && (wide || side === "step") ? <Card className="p-4">{stageEditor}</Card> : !wide && preview}
               </div>
             </aside>
           )}

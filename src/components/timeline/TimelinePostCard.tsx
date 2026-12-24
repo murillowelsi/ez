@@ -151,8 +151,8 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
       {/* Each post is its own card on the feed canvas (design: docs/design/feed) */}
       <article
         className={cn(
-          "overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs dark:shadow-none",
-          isCoachPost && "border-primary/45"
+          "glass-panel overflow-hidden",
+          isCoachPost && "!border-primary/60"
         )}
       >
         {/* Header: avatar, name (+ Coach), "sport · time ago", menu */}
@@ -164,7 +164,7 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
             className={cn("h-10 w-10 shrink-0", isCoachPost && "ring-2 ring-primary ring-offset-2 ring-offset-card")}
             fallbackClassName={cn(
               "text-[15px] font-bold",
-              isCoachPost ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+              isCoachPost ? "bg-primary text-primary-foreground" : "bg-foreground/10 text-foreground"
             )}
           />
           <div className="min-w-0 flex-1">
@@ -196,7 +196,7 @@ export function TimelinePostCard({ post, onDeleted }: TimelinePostCardProps) {
             >
               <GlassButton
                 tint={1}
-                className="!h-10 w-10 !px-0 [&_svg]:!size-5"
+                className="w-10 !px-0 [&_svg]:!size-5"
                 aria-label={t.timeline.post.actionsTitle}
               >
                 <MoreHorizontal />

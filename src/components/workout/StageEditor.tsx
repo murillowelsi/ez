@@ -3,13 +3,7 @@ import { useEffect, useState } from "react";
 import { durationSeconds, formatClock, paceToText, parseClock, secondsToDuration, textToPace } from "@/utils/stageInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type {
   DurationType,
@@ -188,18 +182,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
       {!isRepeat && (
         <div className="col-span-2 space-y-1.5">
           <Label>{te.type}</Label>
-          <Select value={stage.type} onValueChange={handleTypeChange}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {availableStageTypes.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {L.stage(type)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select value={stage.type} onValueChange={handleTypeChange} label={te.type} options={availableStageTypes.map((type) => ({ value: type, label: L.stage(type) }))} />
         </div>
       )}
 
@@ -237,18 +220,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
         <>
           <div className="space-y-1.5">
             <Label>{se.duration}</Label>
-            <Select value={stage.duration.type} onValueChange={handleDurationTypeChange}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {availableDurationTypes.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {L.duration(type)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Select value={stage.duration.type} onValueChange={handleDurationTypeChange} label={se.duration} options={availableDurationTypes.map((type) => ({ value: type, label: L.duration(type) }))} />
           </div>
 
           {showDurationValue && (
@@ -266,20 +238,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
                         ? String(stage.duration.value)
                         : "custom"
                     }
-                    onValueChange={handleSwimmingDistancePreset}
-                  >
-                    <SelectTrigger className="flex-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {swimmingDistancePresets.map((dist) => (
-                        <SelectItem key={dist} value={String(dist)}>
-                          {dist} m
-                        </SelectItem>
-                      ))}
-                      <SelectItem value="custom">{se.custom}</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    onValueChange={handleSwimmingDistancePreset} label={L.duration("distance")} className="flex-1" options={[...swimmingDistancePresets.map((dist) => ({ value: String(dist), label: `${dist} m` })), { value: "custom", label: se.custom }]} />
                 ) : showTimeUnit ? (
                   // Time as mm:ss; stored as before ({ value, unit: "min" | "sec" })
                   <ClockField
@@ -312,17 +271,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
                 {showDistanceUnit && !isSwimming && (
                   <Select
                     value={stage.duration.unit || "km"}
-                    onValueChange={(v) => handleDurationUnitChange(v as DurationUnit)}
-                  >
-                    <SelectTrigger className="w-[4.5rem] shrink-0 px-2.5">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="km">km</SelectItem>
-                      <SelectItem value="m">m</SelectItem>
-                      <SelectItem value="mi">mi</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    onValueChange={(v) => handleDurationUnitChange(v as DurationUnit)} label={`${L.duration("distance")}: ${t.admin.quick.unit}`} className="w-24 shrink-0" options={[{ value: "km", label: "km" }, { value: "m", label: "m" }, { value: "mi", label: "mi" }]} />
                 )}
                 {showPowerUnit && (
                   <span className="flex items-center text-sm text-muted-foreground px-2">W</span>
@@ -344,57 +293,21 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
             <Label>{se.strokeType}</Label>
             <Select
               value={stage.strokeType || "freestyle"}
-              onValueChange={(v) => handleStrokeTypeChange(v as SwimmingStrokeType)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(t.workoutMeta.strokes) as SwimmingStrokeType[]).map((stroke) => (
-                  <SelectItem key={stroke} value={stroke}>
-                    {L.stroke(stroke)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onValueChange={(v) => handleStrokeTypeChange(v as SwimmingStrokeType)} label={se.strokeType} options={(Object.keys(t.workoutMeta.strokes) as SwimmingStrokeType[]).map((stroke) => ({ value: stroke, label: L.stroke(stroke) }))} />
           </div>
 
           <div className="space-y-1.5">
             <Label>{se.drillType}</Label>
             <Select
               value={stage.drillType || "none"}
-              onValueChange={(v) => handleDrillTypeChange(v as SwimmingDrillType)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(t.workoutMeta.drills) as SwimmingDrillType[]).map((drill) => (
-                  <SelectItem key={drill} value={drill}>
-                    {L.drill(drill)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onValueChange={(v) => handleDrillTypeChange(v as SwimmingDrillType)} label={se.drillType} options={(Object.keys(t.workoutMeta.drills) as SwimmingDrillType[]).map((drill) => ({ value: drill, label: L.drill(drill) }))} />
           </div>
 
           <div className="space-y-1.5">
             <Label>{se.equipment}</Label>
             <Select
               value={stage.equipment || "none"}
-              onValueChange={(v) => handleEquipmentChange(v as SwimmingEquipmentType)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(t.workoutMeta.swimEquipment) as SwimmingEquipmentType[]).map((equip) => (
-                  <SelectItem key={equip} value={equip}>
-                    {L.swimEquipment(equip)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onValueChange={(v) => handleEquipmentChange(v as SwimmingEquipmentType)} label={se.equipment} options={(Object.keys(t.workoutMeta.swimEquipment) as SwimmingEquipmentType[]).map((equip) => ({ value: equip, label: L.swimEquipment(equip) }))} />
           </div>
         </>
       )}
@@ -404,18 +317,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
         <>
           <div className="space-y-1.5">
             <Label>{se.intensityGoal}</Label>
-            <Select value={stage.intensity.type} onValueChange={handleIntensityTypeChange}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {availableIntensityTypes.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {L.intensity(type)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Select value={stage.intensity.type} onValueChange={handleIntensityTypeChange} label={se.intensityGoal} options={availableIntensityTypes.map((type) => ({ value: type, label: L.intensity(type) }))} />
           </div>
 
           {needsRangeInput && isPaceIntensity && (
@@ -482,19 +384,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
               <Label>{getIntensityLabel()}</Label>
               <Select
                 value={String(stage.intensity.value || 1)}
-                onValueChange={handleIntensityZoneChange}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Array.from({ length: zoneCount }, (_, i) => (
-                    <SelectItem key={i + 1} value={String(i + 1)}>
-                      {se.zone.replace("{{n}}", String(i + 1))}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onValueChange={handleIntensityZoneChange} label={getIntensityLabel()} options={Array.from({ length: zoneCount }, (_, i) => ({ value: String(i + 1), label: se.zone.replace("{{n}}", String(i + 1)) }))} />
             </div>
           )}
         </>
@@ -506,7 +396,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{te.stagesToRepeat}</p>
           {(stage.stages || []).map((nestedStage, index) => {
             return (
-              <div key={nestedStage.id} className="flex items-center gap-1 rounded-xl border bg-card pr-1">
+              <div key={nestedStage.id} className="flex items-center gap-1 rounded-2xl bg-foreground/5 pr-1">
                 <button
                   type="button"
                   onClick={() => onEditNested?.(nestedStage.id)}

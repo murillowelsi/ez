@@ -1,3 +1,4 @@
+import { ACCENT } from "@/components/glass/accent";
 import { CloseButton } from "@/components/CloseButton";
 import { GlassTabs } from "@/components/liquid-glass";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -474,7 +475,7 @@ export function CreatePostModal({
                 </div>
                 {overlayContent && (
                   <div className="space-y-1">
-                    <Switch label={tc.overlay} labelSide="left" checked={statsOnPhoto} onChange={setStatsOnPhoto} />
+                    <Switch label={tc.overlay} color={ACCENT} labelSide="left" checked={statsOnPhoto} onChange={setStatsOnPhoto} />
                     <p className="text-xs text-muted-foreground">{tc.overlayHint}</p>
                   </div>
                 )}

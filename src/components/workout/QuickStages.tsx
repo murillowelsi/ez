@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { CloseButton } from "@/components/CloseButton";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { DurationUnit, WorkoutStage, WorkoutType } from "@/types/workout";
@@ -72,15 +72,7 @@ export function QuickStages({ sport, stages, onChange }: Props) {
               />
               <Select
                 value={unit}
-                onValueChange={(v) => patch(s.id, { duration: { ...s.duration, type: v === "min" || v === "sec" ? "time" : "distance", unit: v as DurationUnit } })}
-              >
-                <SelectTrigger className="h-10 max-sm:!w-full sm:!w-20 sm:shrink-0" aria-label={`${name}: ${tq.unit}`}><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {[...new Set([...units, unit])].map((u) => (
-                    <SelectItem key={u} value={u}>{u === "sec" ? "s" : u}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onValueChange={(v) => patch(s.id, { duration: { ...s.duration, type: v === "min" || v === "sec" ? "time" : "distance", unit: v as DurationUnit } })} label={`${name}: ${tq.unit}`} compact className="sm:w-24 sm:shrink-0" options={[...new Set([...units, unit])].map((u) => ({ value: u, label: u === "sec" ? "s" : u }))} />
             </>
           ) : (
             <span className="text-sm text-muted-foreground">
@@ -94,16 +86,7 @@ export function QuickStages({ sport, stages, onChange }: Props) {
                 patch(s.id, {
                   intensity: v === "0" ? { type: "none" } : { type: s.intensity.type === "none" ? "heartRateZone" : s.intensity.type, value: Number(v) },
                 })
-              }
-            >
-              <SelectTrigger className="h-10 max-sm:!w-full sm:!w-28 sm:shrink-0" aria-label={`${name}: ${tq.zone}`}><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="0">{tq.noZone}</SelectItem>
-                {Array.from({ length: zones }, (_, i) => (
-                  <SelectItem key={i + 1} value={String(i + 1)}>Z{i + 1}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              } label={`${name}: ${tq.zone}`} compact className="sm:w-32 sm:shrink-0" options={[{ value: "0", label: tq.noZone }, ...Array.from({ length: zones }, (_, i) => ({ value: String(i + 1), label: `Z${i + 1}` }))]} />
           ) : (
             stageTarget(s) && <span className="text-sm text-muted-foreground">{stageTarget(s)}</span>
           )}
@@ -122,7 +105,7 @@ export function QuickStages({ sport, stages, onChange }: Props) {
 
   return (
     <div className="space-y-2">
-      <div className="divide-y divide-border/50 rounded-2xl border px-3">
+      <div className="divide-y divide-border/50 rounded-2xl bg-foreground/5 px-3">
         {stages.map((s) =>
           s.type === "repeat" ? (
             <div key={s.id} role="group" aria-label={L.stage("repeat")} className="py-2.5">

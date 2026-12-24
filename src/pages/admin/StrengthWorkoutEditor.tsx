@@ -43,7 +43,7 @@ import {
   Dumbbell,
   GripVertical,
   Minus,
-  MoreVertical,
+  Ellipsis,
   Plus,
   StickyNote,
   Trash2,
@@ -185,7 +185,7 @@ const ExerciseCard = ({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 @sm:gap-y-1 @sm:py-1.5",
+        "flex flex-wrap items-center gap-3 glass-panel p-3 @sm:gap-y-1 @sm:py-1.5",
         isDragging && "relative z-10 shadow-xl ring-2 ring-primary/40"
       )}
     >
@@ -227,7 +227,7 @@ const ExerciseCard = ({
           ]}
         >
           <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={`${t.common.actions}: ${name}`}>
-            <MoreVertical className="h-4 w-4" />
+            <Ellipsis className="h-4 w-4" />
           </Button>
         </ActionMenu>
       </div>
@@ -565,71 +565,73 @@ const StrengthWorkoutEditor = () => {
 
         <div className={cn("min-h-0 flex-1", split && EDITOR_SPLIT)}>
           {(split || tab === "edit") && (
-            <div className="@container h-full min-h-0 space-y-3 overflow-y-auto pb-40 md:pb-5">
-              <EditorNotes value={notes} onChange={setNotes} />
+            <div className="-mx-4 h-full min-h-0 overflow-y-auto px-4 pb-40 md:pb-5">
+              <div className="@container space-y-3">
+                <EditorNotes value={notes} onChange={setNotes} />
 
-              {items.length === 0 ? (
-                <div className="flex flex-col items-center px-6 py-14 text-center">
-                  <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-sport-strength/10">
-                    <Dumbbell className="h-6 w-6 text-sport-strength" />
-                  </span>
-                  <h2 className="text-lg font-bold">{te.emptyTitle}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{split ? te.emptyHintSide : te.emptyHint}</p>
-                  {!split && (
-                    <GlassButton material="tinted" className="mt-5 !h-11 bg-primary text-primary-foreground" icon={<Plus />} iconPosition="start" onClick={openLibrary}>
-                      {te.addExercises}
-                    </GlassButton>
-                  )}
-                </div>
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-end gap-x-3 gap-y-1 px-3 text-xs text-muted-foreground">
-                    <p className="min-w-0 flex-1 basis-full tabular-nums @2xl:basis-0">
-                      {te.summary
-                        .replace("{{n}}", String(items.length))
-                        .replace("{{sets}}", String(totalSets))
-                        .replace("{{min}}", String(estimatedMin))}
-                    </p>
-                    <div aria-hidden className={cn("hidden basis-full text-center @sm:grid @2xl:basis-[25rem]", COLUMNS)}>
-                      {[te.sets, te.repsShort, `${te.loadShort} (kg)`, te.rest].map((label) => (
-                        <span key={label}>{label}</span>
-                      ))}
-                    </div>
-                    <span className="hidden w-9 @2xl:block" />
+                {items.length === 0 ? (
+                  <div className="flex flex-col items-center px-6 py-14 text-center">
+                    <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-sport-strength/10">
+                      <Dumbbell className="h-6 w-6 text-sport-strength" />
+                    </span>
+                    <h2 className="text-lg font-bold">{te.emptyTitle}</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">{split ? te.emptyHintSide : te.emptyHint}</p>
+                    {!split && (
+                      <GlassButton material="tinted" className="mt-5 bg-primary text-primary-foreground" icon={<Plus />} iconPosition="start" onClick={openLibrary}>
+                        {te.addExercises}
+                      </GlassButton>
+                    )}
                   </div>
-                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                    <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
-                      <div className="space-y-2">
-                        {items.map((item, index) => (
-                          <ExerciseCard
-                            key={item.id}
-                            item={item}
-                            index={index}
-                            total={items.length}
-                            exercise={exerciseById.get(item.exerciseId) ?? item.exercise}
-                            onChange={(updates) => updateItem(item.id, updates)}
-                            onMove={(delta) => moveItem(item.id, delta)}
-                            onDuplicate={() => duplicateItem(item.id)}
-                            onRemove={() => removeItem(item.id)}
-                            t={t}
-                          />
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-end gap-x-3 gap-y-1 px-3 text-xs text-muted-foreground">
+                      <p className="min-w-0 flex-1 basis-full tabular-nums @2xl:basis-0">
+                        {te.summary
+                          .replace("{{n}}", String(items.length))
+                          .replace("{{sets}}", String(totalSets))
+                          .replace("{{min}}", String(estimatedMin))}
+                      </p>
+                      <div aria-hidden className={cn("hidden basis-full text-center @sm:grid @2xl:basis-[25rem]", COLUMNS)}>
+                        {[te.sets, te.repsShort, `${te.loadShort} (kg)`, te.rest].map((label) => (
+                          <span key={label}>{label}</span>
                         ))}
                       </div>
-                    </SortableContext>
-                  </DndContext>
-                  {!split && !isMobile && (
-                    <GlassButton className="!h-11 w-full" icon={<Plus />} iconPosition="start" onClick={openLibrary}>
-                      {te.addExercises}
-                    </GlassButton>
-                  )}
-                  <div ref={listEnd} />
-                </>
-              )}
+                      <span className="hidden w-9 @2xl:block" />
+                    </div>
+                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                      <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+                        <div className="space-y-2">
+                          {items.map((item, index) => (
+                            <ExerciseCard
+                              key={item.id}
+                              item={item}
+                              index={index}
+                              total={items.length}
+                              exercise={exerciseById.get(item.exerciseId) ?? item.exercise}
+                              onChange={(updates) => updateItem(item.id, updates)}
+                              onMove={(delta) => moveItem(item.id, delta)}
+                              onDuplicate={() => duplicateItem(item.id)}
+                              onRemove={() => removeItem(item.id)}
+                              t={t}
+                            />
+                          ))}
+                        </div>
+                      </SortableContext>
+                    </DndContext>
+                    {!split && !isMobile && (
+                      <GlassButton className="w-full" icon={<Plus />} iconPosition="start" onClick={openLibrary}>
+                        {te.addExercises}
+                      </GlassButton>
+                    )}
+                    <div ref={listEnd} />
+                  </>
+                )}
+              </div>
             </div>
           )}
 
           {!split && tab === "preview" && (
-            <div className="h-full overflow-y-auto pb-40 md:pb-5">
+            <div className="-mx-4 h-full overflow-y-auto px-4 pb-40 md:pb-5">
               <WorkoutPreview form={previewForm} />
             </div>
           )}
@@ -673,7 +675,7 @@ const StrengthWorkoutEditor = () => {
           bodyClassName="flex-1 flex flex-col overflow-hidden"
           fullHeight
           footer={
-            <GlassButton material="tinted" className="!h-11 w-full bg-primary text-primary-foreground" onClick={() => setLibraryOpen(false)}>
+            <GlassButton material="tinted" className="w-full bg-primary text-primary-foreground" onClick={() => setLibraryOpen(false)}>
               {te.done}
             </GlassButton>
           }

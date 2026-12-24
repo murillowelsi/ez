@@ -21,12 +21,12 @@ import { GlassSearch } from "@/components/liquid-glass/glass-search";
 import { useState } from "react";
 import type { User } from "@/types/user";
 import { formatDate } from "@/lib/dates";
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import { cn } from "@/lib/utils";
 import { ChatService } from "@/services/chat";
 import type { RaceNotice, WeekStats, WorkoutGroup } from "@/utils/coachDashboard";
 
 const SYSTEM_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
-const GROUP = "overflow-hidden rounded-[22px] bg-card";
 // Separator starts after the leading icon/avatar, as in iOS grouped lists
 const ROW = "relative flex min-h-[60px] items-center gap-3 px-4 py-2.5 not-last:after:absolute not-last:after:bottom-0 not-last:after:left-[68px] not-last:after:right-0 not-last:after:h-px not-last:after:bg-border/60";
 
@@ -70,7 +70,7 @@ function Reply({ athlete }: { athlete: User }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <GlassButton className="!h-11 w-11 !px-0" aria-label={`${tv.reply}: ${athlete.displayName}`} icon={<MessageCircle />} />
+        <GlassButton className="w-10 !px-0" aria-label={`${tv.reply}: ${athlete.displayName}`} icon={<MessageCircle />} />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 rounded-2xl">
         <p className="text-sm font-semibold">{athlete.displayName}</p>
@@ -93,7 +93,7 @@ function Ring({ value, size, stroke, done }: { value: number; size: number; stro
   const c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} className="-rotate-90" aria-hidden>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-muted" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-foreground/15" />
       {value > 0 && (
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - value)} className={done ? "stroke-success-ink" : "stroke-primary"} />
@@ -104,10 +104,10 @@ function Ring({ value, size, stroke, done }: { value: number; size: number; stro
 
 /** A titled panel that takes the height left on screen and scrolls inside */
 const Section = ({ title, badge, children }: { title: string; badge?: React.ReactNode; children: React.ReactNode }) => (
-  <section className={cn(GROUP, "flex flex-col md:min-h-0")}>
+  <GlassSurface role="region" aria-label={title} className="flex flex-col md:min-h-0">
     <h2 className="flex shrink-0 items-center gap-3 px-4 pb-1 pt-3.5 text-lg font-bold tracking-tight" style={{ fontFamily: SYSTEM_FONT }}>{title}{badge}</h2>
-    <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">{children}</div>
-  </section>
+    <div className="rounded-b-[inherit] md:min-h-0 md:flex-1 md:overflow-y-auto">{children}</div>
+  </GlassSurface>
 );
 
 export function DashboardPrototype({ greeting, athletes, actions, attention, today, week, races, pendingTestimonials, athleteName, onAssign }: Props) {
@@ -160,7 +160,7 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
 
       {/* Week: one big ring, seven small ones */}
       <div className={cn("grid gap-4", hasNotices && "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
-      <div className={cn(GROUP, "flex flex-col gap-5 p-5 sm:flex-row sm:items-center md:py-3")}>
+      <GlassSurface className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center md:py-3">
         <div className="flex items-center gap-4">
           <div className="relative grid place-items-center">
             <Ring value={pct / 100} size={92} stroke={11} done={due > 0 && doneByNow === due} />
@@ -188,10 +188,11 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
             </li>
           ))}
         </ol>
-      </div>
+      </GlassSurface>
 
       {hasNotices && (
-        <ul className={cn(GROUP, "flex max-h-44 flex-col justify-center overflow-y-auto")}>
+        <GlassSurface>
+        <ul className="flex h-full max-h-44 flex-col justify-center overflow-y-auto rounded-[inherit]">
           {races.map((r) => (
             <li key={r.eventId} className={ROW}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sport-strength/15 text-sport-strength"><Flag className="h-5 w-5" /></span>
@@ -211,6 +212,7 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
             </li>
           )}
         </ul>
+        </GlassSurface>
       )}
       </div>
 
@@ -240,7 +242,7 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
                       </span>
                     </Link>
                     {onlyNoPlan ? (
-                      <GlassButton className="!h-11 w-11 !px-0" aria-label={ta.plan} onClick={() => onAssign(item.athlete.id)} icon={<CalendarPlus />} />
+                      <GlassButton className="w-10 !px-0" aria-label={ta.plan} onClick={() => onAssign(item.athlete.id)} icon={<CalendarPlus />} />
                     ) : (
                       <Reply athlete={item.athlete} />
                     )}

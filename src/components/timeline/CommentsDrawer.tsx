@@ -262,7 +262,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
               onClick={() => handleCommentLike(comment.id)}
               aria-pressed={isLiked}
               aria-label={(isLiked ? t.timeline.comments.unlike : t.timeline.comments.like).replace("{{n}}", String(likes))}
-              className={cn("min-w-11 !px-3", isLiked && "!text-orange-500")}
+              className={cn("min-w-11 !px-3", isLiked && "!text-sport-strength")}
             >
               <Flame className={cn(isLiked && "fill-current")} aria-hidden />
               {likes > 0 && <span aria-hidden>{likes}</span>}
@@ -357,7 +357,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
             <div className="shrink-0">
               <GlassButton
               tint={1}
-                className="w-11 !h-11 !px-0 [&_svg]:!size-5"
+                className="w-10 !px-0 [&_svg]:!size-5"
                 onClick={() => setEmojiOpen((v) => !v)}
                 aria-expanded={emojiOpen}
                 aria-label={t.timeline.comments.emojis}
@@ -387,7 +387,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
               <GlassButton
               tint={1}
                 material="tinted"
-                className="w-11 !h-11 shrink-0 !px-0 bg-primary text-primary-foreground"
+                className="w-10 shrink-0 !px-0 bg-primary text-primary-foreground"
                 onClick={handleSubmit}
                 disabled={submitting}
                 aria-label={t.timeline.comments.send}

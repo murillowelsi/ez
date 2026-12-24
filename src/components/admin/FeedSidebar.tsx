@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { differenceInCalendarDays, isSameWeek, isToday } from "date-fns";
 import { Check, ChevronRight } from "lucide-react";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
+import { GlassSurface } from "@/components/glass/GlassSurface";
+import { GlassButton } from "@/components/liquid-glass";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatDate } from "@/lib/dates";
 import { getAllEvents } from "@/services/athleteEventsService";
@@ -14,17 +16,15 @@ import type { User } from "@/types/user";
 type Assignment = Awaited<ReturnType<typeof getAllAssignmentsWithDetails>>[number];
 
 const Panel = ({ title, onOpen, children }: { title: string; onOpen?: () => void; children: React.ReactNode }) => (
-  <section className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
+  <GlassSurface role="region" aria-label={title} className="p-4">
     <div className="mb-3 flex items-center justify-between gap-2">
       <h2 className="font-semibold">{title}</h2>
       {onOpen && (
-        <button type="button" onClick={onOpen} aria-label={title} className="rounded-full p-1 text-muted-foreground hover:text-foreground">
-          <ChevronRight className="h-4 w-4" aria-hidden />
-        </button>
+        <GlassButton size="sm" className="w-8 !px-0" onClick={onOpen} aria-label={title} icon={<ChevronRight />} />
       )}
     </div>
     {children}
-  </section>
+  </GlassSurface>
 );
 
 /** What the coach wants next to the feed: today, the week per athlete and what's coming */

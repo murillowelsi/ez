@@ -26,7 +26,8 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           {...(rest as Record<string, unknown>)}
           ref={ref}
           type={type}
-          size="lg"
+          // 40px where the caller asks for a low field (a toolbar), 48px in forms
+          size={/(^|\s)h-(8|9|10)(\s|$)/.test(className ?? "") ? "md" : "lg"}
           tint={1}
           clearable={false}
           className={cn("w-full min-w-0 !shrink", outer)}

@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, Image, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -206,7 +207,7 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
     <div className={cn("ez-feed flex flex-col h-full", className)}>
       {/* Create post prompt — pinned, never scrolls; a card in the same column as the posts */}
       <div className="shrink-0 px-2 pt-2 pb-1 md:px-4 md:pt-4">
-      <div className="mx-auto max-w-[600px] rounded-2xl border bg-card px-3 py-2.5 flex items-center gap-3 shadow-xs dark:shadow-none">
+      <div className="mx-auto max-w-[600px] glass-panel px-3 py-2.5 flex items-center gap-3">
         <CachedAvatar
           src={photoURL}
           alt={t.common.profilePhoto}
@@ -220,13 +221,7 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
         >
           {isAdmin ? t.timeline.coach.composerPlaceholder : t.timeline.create.placeholder}
         </button>
-        <button
-          onClick={() => setCreateOpen(true)}
-          aria-label={t.timeline.create.addPhoto}
-          className="p-2 rounded-lg hover:bg-accent transition-colors text-muted-foreground hover:text-foreground shrink-0"
-        >
-          <Image className="h-6 w-6" aria-hidden />
-        </button>
+        <GlassButton tint={1} className="w-10 shrink-0 !px-0 [&_svg]:!size-5" onClick={() => setCreateOpen(true)} aria-label={t.timeline.create.addPhoto} icon={<Image />} />
       </div>
       </div>
 
@@ -275,7 +270,7 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
         <div className={cn("max-w-[600px] mx-auto px-2 md:px-0 pt-2 pb-32", isAdmin && "md:pb-8")}>
           {toolbar && <div className="mb-3">{toolbar}</div>}
           {loadError && posts.length === 0 ? (
-            <div role="alert" className="mt-2 flex flex-col items-center rounded-2xl border bg-card px-6 py-10 text-center">
+            <div role="alert" className="mt-2 flex flex-col items-center glass-panel px-6 py-10 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-destructive/15 text-destructive-ink">
                 <AlertTriangle className="h-6 w-6" aria-hidden />
               </span>
@@ -286,7 +281,7 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
               </Button>
             </div>
           ) : posts.length === 0 ? (
-            <div className="mt-2 flex flex-col items-center rounded-2xl border-2 border-dashed bg-card/60 px-6 py-10 text-center">
+            <div className="mt-2 flex flex-col items-center rounded-[28px] border border-dashed px-6 py-10 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">
                 <Newspaper className="h-6 w-6" aria-hidden />
               </span>

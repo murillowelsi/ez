@@ -8,7 +8,7 @@ import type { Workout, WorkoutType } from "@/types/workout";
 import { modalityColors } from "@/utils/modalityColors";
 import { spanUnits, type LibraryItem, type LibraryKind, type ProfileBar } from "@/utils/workoutLibrary";
 import { getWorkoutEditPath } from "@/utils/workoutPaths";
-import { Edit, EllipsisVertical, Loader2, Trash2, UserPlus } from "lucide-react";
+import { Edit, Ellipsis, Loader2, Trash2, UserPlus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -47,7 +47,7 @@ function Menu({ workout, title, deletingId, onAssign, onDelete }: RowActions & {
       ]}
     >
       <Button variant="ghost" size="sm" className="h-8 w-8 shrink-0 p-0" aria-label={`${t.common.actions}: ${title}`}>
-        {deletingId === workout.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <EllipsisVertical className="h-4 w-4" />}
+        {deletingId === workout.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ellipsis className="h-4 w-4" />}
       </Button>
     </ActionMenu>
   );
@@ -76,7 +76,7 @@ function Tile({ item, showSport, small, ...actions }: RowActions & { item: Libra
   const identical = tw.identical.replace("{{count}}", String(copies.length + 1));
 
   return (
-    <li className="flex min-w-0 items-center gap-2 rounded-2xl border bg-card pl-4 pr-2.5 transition-colors hover:border-primary/50">
+    <li className="flex min-w-0 items-center gap-2 glass-panel pl-4 pr-2.5 transition-colors hover:border-primary/50">
       <div className="flex min-w-0 flex-1 flex-col justify-center self-stretch py-2.5">
         <Link to={getWorkoutEditPath(workout)} className="flex min-w-0 flex-1 items-center gap-3">
           {showSport && <SportIcon type={workout.type} className="h-4 w-4 shrink-0" style={{ color }} aria-hidden />}

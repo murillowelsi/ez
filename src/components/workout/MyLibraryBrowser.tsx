@@ -13,13 +13,7 @@ import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 
@@ -70,7 +64,7 @@ const LibraryExerciseCard = ({
 
   return (
     <div
-      className="flex items-center gap-3 p-3 rounded-2xl border bg-card hover:border-primary/50 transition-colors cursor-pointer"
+      className="flex items-center gap-3 glass-panel p-3 hover:border-primary/50 transition-colors cursor-pointer"
       onClick={onPreview}
     >
       <div className={cn("w-11 h-11 rounded-full overflow-hidden shrink-0 flex items-center justify-center relative", animation ? ANIMATION_BACKDROP : "bg-sport-strength/10")}>
@@ -420,23 +414,7 @@ const ExerciseFormDialog = ({
           <div className="flex gap-2">
             <Select
               value={selectedMuscleGroup}
-              onValueChange={(v) => setSelectedMuscleGroup(v as MuscleGroup)}
-            >
-              <SelectTrigger className="flex-1">
-                <SelectValue placeholder={translations.workout.exerciseForm.selectMuscleGroup} />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(muscleGroupLabels).map(([value, label]) => (
-                  <SelectItem
-                    key={value}
-                    value={value}
-                    disabled={muscleGroups.includes(value as MuscleGroup)}
-                  >
-                    {translations.workout.muscleGroups[value as MuscleGroup] || label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onValueChange={(v) => setSelectedMuscleGroup(v as MuscleGroup)} label={translations.workout.exerciseForm.muscleGroups} placeholder={translations.workout.exerciseForm.selectMuscleGroup} className="flex-1" options={Object.entries(muscleGroupLabels).map(([value, label]) => ({ value, label: translations.workout.muscleGroups[value as MuscleGroup] || label, disabled: muscleGroups.includes(value as MuscleGroup) }))} />
             <Button
               type="button"
               variant="outline"
@@ -467,23 +445,7 @@ const ExerciseFormDialog = ({
           <div className="flex gap-2">
             <Select
               value={selectedEquipment}
-              onValueChange={(v) => setSelectedEquipment(v as EquipmentType)}
-            >
-              <SelectTrigger className="flex-1">
-                <SelectValue placeholder={translations.workout.exerciseForm.selectEquipment} />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(equipmentTypeLabels).map(([value, label]) => (
-                  <SelectItem
-                    key={value}
-                    value={value}
-                    disabled={equipment.includes(value as EquipmentType)}
-                  >
-                    {translations.workout.equipmentTypes[value as EquipmentType] || label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onValueChange={(v) => setSelectedEquipment(v as EquipmentType)} label={translations.workout.exerciseForm.equipment} placeholder={translations.workout.exerciseForm.selectEquipment} className="flex-1" options={Object.entries(equipmentTypeLabels).map(([value, label]) => ({ value, label: translations.workout.equipmentTypes[value as EquipmentType] || label, disabled: equipment.includes(value as EquipmentType) }))} />
             <Button
               type="button"
               variant="outline"

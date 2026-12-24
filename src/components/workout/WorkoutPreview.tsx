@@ -34,7 +34,7 @@ export function WorkoutSteps({ workout: form, highlightId, zones }: { workout: W
     form.type === "strength" ? (
         <ol className="space-y-1.5">
           {(form.exercises ?? []).map((we, i) => (
-            <li key={we.id} className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-2", highlightId === we.id && "border-primary/60 ring-1 ring-primary/60")}>
+            <li key={we.id} className={cn("flex items-center gap-3 rounded-2xl bg-foreground/5 px-3 py-2", highlightId === we.id && "border-primary/60 ring-1 ring-primary/60")}>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold tabular-nums">{i + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{workoutExerciseTitle(we) || "—"}</span>
@@ -78,7 +78,7 @@ function PreviewSteps({ stages, type, highlightId, zones }: { stages: WorkoutSta
     <ol className="space-y-0.5">
       {stages.map((s) =>
         s.type === "repeat" ? (
-          <li key={s.id} className={cn("rounded-xl border border-dashed px-1.5 py-1", highlightId === s.id && "border-primary/60")}>
+          <li key={s.id} className={cn("rounded-2xl border border-dashed px-1.5 py-1", highlightId === s.id && "border-primary/60")}>
             <p className="px-2 py-1 text-xs font-bold">{t.admin.workoutEditor.repeatTitle.replace("{{n}}", String(s.repeatCount || 2))}</p>
             <ol>{(s.stages ?? []).map(row)}</ol>
           </li>

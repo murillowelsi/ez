@@ -88,7 +88,7 @@ export function StrengthProgressChart({ assignments }: { assignments: Assignment
             <p className="text-xs text-muted-foreground">{tp.subtitle}</p>
           </div>
           {delta > 0 && (
-            <span className="flex items-center gap-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 px-2 py-1 text-xs font-semibold">
+            <span className="flex items-center gap-1 rounded-full bg-success-ink/10 text-success-ink px-2 py-1 text-xs font-semibold">
               <TrendingUp className="h-3.5 w-3.5" />+{delta} kg
             </span>
           )}

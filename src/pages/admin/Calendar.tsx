@@ -19,13 +19,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import {
   Tooltip,
   TooltipContent,
@@ -423,7 +417,7 @@ const CalendarDay = ({
                       <p className="text-xs font-medium">{t.admin.calendar.legend[status]}</p>
                     )}
                     {isCompleted && (
-                      <p className="text-green-600 text-xs">
+                      <p className="text-success-ink text-xs">
                         {t.admin.calendar.completedOn} {formatDate(assignment.completedAt!, "dateTime", language)}
                       </p>
                     )}
@@ -815,26 +809,14 @@ const AdminCalendar = () => {
                 highlightClassName="bg-neutral-200 dark:bg-neutral-700"
               />
             )}
-            <Select value={selectedAthleteId} onValueChange={setSelectedAthleteId}>
-              <SelectTrigger className={cn(SOFT_BUTTON, "min-w-0 flex-1 px-4 text-sm md:w-48 md:min-w-20 md:flex-initial md:px-3 @4xl:md:min-w-36 @4xl:md:px-4")} aria-label={t.admin.calendar.allAthletes}>
-                <SelectValue placeholder={t.admin.calendar.allAthletes} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t.admin.calendar.allAthletes}</SelectItem>
-                {athletes.map((athlete) => (
-                  <SelectItem key={athlete.id} value={athlete.id}>
-                    <span className="flex items-center gap-2">
+            <Select value={selectedAthleteId} onValueChange={setSelectedAthleteId} label={t.admin.calendar.allAthletes} placeholder={t.admin.calendar.allAthletes} compact className="flex-1 md:w-48 md:min-w-28 md:flex-initial @4xl:md:min-w-36" options={[{ value: "all", label: t.admin.calendar.allAthletes }, ...athletes.map((athlete) => ({ value: athlete.id, label: (<span className="flex items-center gap-2">
                       <span
                         className={cn("h-2.5 w-2.5 rounded-full shrink-0", athleteDotClass)}
                         style={athleteColorVars(athleteColors.get(athlete.id))}
                       />
                       {athlete.displayName}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <GlassButton material="tinted" aria-label={t.admin.dashboard.assign} className="!hidden !h-11 shrink-0 bg-primary text-primary-foreground md:!inline-flex" icon={<Plus />} iconPosition="start" onClick={() => handleEmptyCellClick(startOfDay(new Date()))}>
+                    </span>) }))]} />
+            <GlassButton material="tinted" aria-label={t.admin.dashboard.assign} className="!hidden shrink-0 bg-primary text-primary-foreground md:!inline-flex" icon={<Plus />} iconPosition="start" onClick={() => handleEmptyCellClick(startOfDay(new Date()))}>
               <span className="hidden @3xl:inline">{t.admin.dashboard.assign}</span>
             </GlassButton>
             </div>

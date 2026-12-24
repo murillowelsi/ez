@@ -307,7 +307,7 @@ export const CalendarAssignDialog = ({
           {/* Back and the chosen workout share one line */}
           <div className="flex items-center gap-2">
             <BackButton onClick={goBack} label={ta.stepWorkout} />
-            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border bg-card p-2">
+            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-foreground/5 p-2">
               <WorkoutIcon type={chosen.type} size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-sm truncate">{chosenItem.title}</p>

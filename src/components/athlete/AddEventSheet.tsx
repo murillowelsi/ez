@@ -5,7 +5,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -146,18 +146,7 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
 
       <div className="space-y-2">
         <Label>{te.fields.type} *</Label>
-        <Select value={type} onValueChange={(v) => setType(v as AthleteEventType)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {typeOptions.map((opt) => (
-              <SelectItem key={opt} value={opt}>
-                {te.types[opt]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select value={type} onValueChange={(v) => setType(v as AthleteEventType)} label={te.fields.type} options={typeOptions.map((opt) => ({ value: opt, label: te.types[opt] }))} />
       </div>
 
       <div className="space-y-2">
@@ -229,7 +218,7 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
       footer={
 <ModalActions>
           {isEdit && (
-            <Button type="button" variant="outline" className="!text-destructive dark:!text-red-400" onClick={handleDelete} disabled={saving}>
+            <Button type="button" variant="outline" className="!text-destructive-ink" onClick={handleDelete} disabled={saving}>
               <Trash2 className="h-4 w-4" />
               {te.deleteEvent}
             </Button>

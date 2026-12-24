@@ -97,7 +97,7 @@ export function ActionMenu({ title, items, children, align = "end" }: ActionMenu
               <GlassRow
                 key={item.label}
                 disabled={item.loading}
-                className={cn(item.destructive && "!text-destructive dark:!text-red-400")}
+                className={cn(item.destructive && "!text-destructive-ink")}
                 onClick={() => {
                   setOpen(false);
                   item.onClick();

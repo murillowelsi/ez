@@ -135,7 +135,7 @@ const AthleteTestimonial = () => {
                       className={cn(
                         "h-7 w-7 transition",
                         n <= form.stars
-                          ? "text-yellow-400 fill-yellow-400"
+                          ? "fill-primary text-primary"
                           : "text-muted-foreground/40",
                       )}
                     />

@@ -23,7 +23,6 @@ import { GlassCard } from "@/components/liquid-glass/glass-card";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ignoreToastPress } from "@/hooks/use-toast";
-import { GlassUIContext } from "@/hooks/use-glass-ui";
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -95,19 +94,17 @@ export function ResponsiveModal({
           {...(!description && { "aria-describedby": undefined })}
           className={cn("max-h-[90dvh] flex flex-col", fullHeight && "h-[90dvh]")}
         >
-          <GlassUIContext.Provider value={true}>
-            <DrawerHeader data-glass-layer="" className="flex shrink-0 flex-row items-center gap-3 space-y-0 pb-3 text-left">
-              <div className="grid min-w-0 flex-1 gap-1.5">
-                <DrawerTitle className="truncate leading-snug">{title}</DrawerTitle>
-                {description && <DrawerDescription>{description}</DrawerDescription>}
-              </div>
-              <DrawerClose asChild>
-                <CloseButton className="self-start" />
-              </DrawerClose>
-            </DrawerHeader>
-            <div className={body}>{children}</div>
-            {footerNode}
-          </GlassUIContext.Provider>
+          <DrawerHeader data-glass-layer="" className="flex shrink-0 flex-row items-center gap-3 space-y-0 pb-3 text-left">
+            <div className="grid min-w-0 flex-1 gap-1.5">
+              <DrawerTitle className="truncate leading-snug">{title}</DrawerTitle>
+              {description && <DrawerDescription>{description}</DrawerDescription>}
+            </div>
+            <DrawerClose asChild>
+              <CloseButton className="self-start" />
+            </DrawerClose>
+          </DrawerHeader>
+          <div className={body}>{children}</div>
+          {footerNode}
         </DrawerContent>
       </Drawer>
     );
@@ -130,21 +127,19 @@ export function ResponsiveModal({
             className
           )}
         >
-          <GlassUIContext.Provider value={true}>
-            <GlassCard tint={0.92} blur={24} className="flex h-full max-h-[calc(100dvh-3rem)] min-h-0 flex-col rounded-[28px]">
-              <div data-glass-layer="" className="flex shrink-0 items-center gap-3 p-4 pb-3">
-                <div className="grid min-w-0 flex-1 gap-1.5">
-                  <Dialog.Title className="truncate text-lg font-semibold leading-snug tracking-tight">{title}</Dialog.Title>
-                  {description && <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>}
-                </div>
-                <Dialog.Close asChild>
-                  <CloseButton className="self-start" />
-                </Dialog.Close>
+          <GlassCard tint={0.97} blur={24} className="flex h-full max-h-[calc(100dvh-3rem)] min-h-0 flex-col rounded-[28px]">
+            <div data-glass-layer="" className="flex shrink-0 items-center gap-3 p-4 pb-3">
+              <div className="grid min-w-0 flex-1 gap-1.5">
+                <Dialog.Title className="truncate text-lg font-semibold leading-snug tracking-tight">{title}</Dialog.Title>
+                {description && <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>}
               </div>
-              <div className={body}>{children}</div>
-              {footerNode}
-            </GlassCard>
-          </GlassUIContext.Provider>
+              <Dialog.Close asChild>
+                <CloseButton className="self-start" />
+              </Dialog.Close>
+            </div>
+            <div className={body}>{children}</div>
+            {footerNode}
+          </GlassCard>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

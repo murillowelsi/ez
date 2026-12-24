@@ -2,7 +2,7 @@ import { Button } from "@/components/glass/AppButton";
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { BackButton } from "@/components/BackButton";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check, CheckCheck, MoreVertical, SmilePlus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CheckCheck, Ellipsis, SmilePlus, Trash2 } from "lucide-react";
 import { Message } from "@/types/chat";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
@@ -346,7 +346,7 @@ export default function ChatWindow({
                     {menuItems.length > 0 ? (
                         <ActionMenu title={participantName} items={menuItems}>
                             <Button type="button" variant="outline" size="icon" className="!h-11 w-11 shrink-0 [&_svg]:!size-5" aria-label={tc.moreActions}>
-                                <MoreVertical />
+                                <Ellipsis />
                             </Button>
                         </ActionMenu>
                     ) : (

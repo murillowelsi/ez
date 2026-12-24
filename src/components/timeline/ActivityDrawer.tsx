@@ -45,12 +45,12 @@ function groupByDate(notifications: ActivityNotification[], labels: { today: str
 
 function NotificationIcon({ type }: { type: ActivityNotification["type"] }) {
   if (type === "like") return (
-    <div className="absolute -bottom-1 -right-1 bg-orange-500 rounded-full p-0.5">
+    <div className="absolute -bottom-1 -right-1 bg-sport-strength rounded-full p-0.5">
       <Flame className="h-3 w-3 text-white fill-white" />
     </div>
   );
   if (type === "comment" || type === "comment_mention") return (
-    <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-0.5">
+    <div className="absolute -bottom-1 -right-1 bg-sport-run rounded-full p-0.5">
       <MessageCircle className="h-3 w-3 text-white fill-white" />
     </div>
   );
