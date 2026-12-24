@@ -31,21 +31,30 @@ const screenFor = (path: string) => {
   return <ListSkeleton />;
 };
 
-const TabBar = ({ className }: { className?: string }) => (
+const TabBar = ({ tabs, className }: { tabs: number; className?: string }) => (
   <div
     aria-hidden="true"
     className={`fixed inset-x-4 z-chrome mx-auto max-w-[420px] ${className ?? ""}`}
     style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
   >
     <div className="flex h-16 items-center justify-around rounded-full border bg-card/80 px-4">
-      {Array.from({ length: 5 }, (_, i) => (
+      {Array.from({ length: tabs }, (_, i) => (
         <Skeleton key={i} className="h-7 w-7 rounded-full" />
       ))}
     </div>
   </div>
 );
 
-const Logo = () => <EzMark className="h-9" />;
+/** The phone's top bar, piece by piece where the real one has them, so nothing jumps when the page opens */
+const TopBar = ({ actions, className }: { actions: string; className?: string }) => (
+  <div className={`flex items-center gap-3 ${className ?? ""}`}>
+    <span className="grid size-[50px] shrink-0 place-items-center rounded-full border bg-card/80">
+      <EzMark className="!h-[25px] !w-auto" />
+    </span>
+    <Skeleton className="h-5 w-20 rounded-full" />
+    <Skeleton className={`ml-auto h-[50px] rounded-full ${actions}`} />
+  </div>
+);
 
 export const AppShellSkeleton = () => {
   const { pathname } = useLocation();
@@ -55,9 +64,10 @@ export const AppShellSkeleton = () => {
     return (
       <div data-app-shell-skeleton="coach" className="min-h-dvh bg-background">
         <header aria-hidden="true" className="fixed z-chrome w-full bg-background px-4 py-4 md:pl-7 md:pr-8">
-          <div className="flex h-10 items-center justify-between">
-            <Logo />
-            <Skeleton className="h-9 w-9 rounded-full" />
+          <TopBar actions="w-[130px]" className="h-10 md:hidden" />
+          <div className="hidden h-10 items-center justify-between md:flex">
+            <EzMark className="h-9" />
+            <Skeleton className="h-[50px] w-[130px] rounded-full" />
           </div>
         </header>
         <div className="flex pt-[73px]">
@@ -68,7 +78,7 @@ export const AppShellSkeleton = () => {
           </aside>
           <main className="flex-1 p-4 pb-28 md:ml-64 md:p-8">{screen}</main>
         </div>
-        <TabBar className="md:hidden" />
+        <TabBar tabs={5} className="md:hidden" />
       </div>
     );
   }
@@ -76,20 +86,10 @@ export const AppShellSkeleton = () => {
   return (
     <div data-app-shell-skeleton="athlete" className="min-h-dvh bg-background">
       <header aria-hidden="true" className="sticky top-0 z-chrome bg-background pt-[env(safe-area-inset-top)]">
-        <div className="flex h-16 items-center justify-between px-4">
-          <div className="flex gap-2">
-            <Skeleton className="h-10 w-10 rounded-full" />
-            <Skeleton className="h-10 w-10 rounded-full" />
-          </div>
-          <Logo />
-          <div className="flex gap-2">
-            <Skeleton className="h-10 w-10 rounded-full" />
-            <Skeleton className="h-10 w-10 rounded-full" />
-          </div>
-        </div>
+        <TopBar actions="w-[170px]" className="h-16 px-4" />
       </header>
       <main className="mx-auto max-w-2xl p-4 pb-28">{screen}</main>
-      <TabBar />
+      <TabBar tabs={4} />
     </div>
   );
 };
