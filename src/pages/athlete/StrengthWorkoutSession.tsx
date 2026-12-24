@@ -42,6 +42,7 @@ import {
 import { format } from "date-fns";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import RestTimerPill from "@/components/athlete/RestTimerPill";
+import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { cancelRestPush, scheduleRestPush } from "@/services/restTimerPush";
 import {
@@ -294,7 +295,7 @@ const ExerciseSessionCard = ({
     <Card
       id={`exercise-${workoutExercise.id}`}
       className={cn(
-        "overflow-hidden scroll-mt-20 transition-colors",
+        "overflow-hidden scroll-mt-4 transition-colors",
         isActive && !allComplete && "border-primary/55 ring-1 ring-primary/55"
       )}
     >
@@ -674,6 +675,9 @@ const StrengthWorkoutSession = () => {
   const [finishing, setFinishing] = useState(false);
   // Last logged sets per exerciseId from the athlete's other completed sessions
   // Exercise cards currently expanded (workoutExercise.id). Only the current one opens by default.
+  // One fixed screen with one scroller: the page itself never scrolls, so on iOS the bars can't drift
+  // off (keyboard) and the last exercises are always reachable
+  useVisualViewport();
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [previousSets, setPreviousSets] = useState<Map<string, SetProgressData[]>>(new Map());
   // Heaviest previous working set per exerciseId, to flag new PRs
@@ -1117,7 +1121,7 @@ const StrengthWorkoutSession = () => {
     const settle = () => {
       const el = document.getElementById(`exercise-${nextId}`);
       if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY;
+      const top = el.getBoundingClientRect().top;
       stableTicks = lastTop !== null && Math.abs(top - lastTop) < 1 ? stableTicks + 1 : 0;
       lastTop = top;
       if (stableTicks >= 2 || ++attempts > 20) {
@@ -1448,10 +1452,10 @@ const StrengthWorkoutSession = () => {
         onShare={handleShareSummary}
       />
     )}
-    <div className="min-h-dvh bg-background flex flex-col">
+    <div className="fixed inset-x-0 top-0 flex h-(--app-vh,100dvh) translate-y-(--app-vv-top,0px) flex-col bg-background">
       {/* Header — before start only; once started the controls live in the floating glass bar */}
       {!isWorkoutStarted && (
-        <header className="sticky top-0 z-50 bg-background border-b border-border">
+        <header className="relative z-10 shrink-0 border-b border-border bg-background pt-[env(safe-area-inset-top)]">
           <div className="px-4 h-14 flex items-center justify-between">
             <CloseButton onClick={() => navigate(`/athlete/workout/${id}`)} />
             <span className="font-medium">
@@ -1466,7 +1470,7 @@ const StrengthWorkoutSession = () => {
 
       {/* Compact top bar: leave · progress ring · name, time and sets · save (one place for all of it) */}
       {isWorkoutStarted && (
-        <header className="sticky top-0 z-50 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
+        <header className="relative z-10 shrink-0 border-b bg-background pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex h-14 max-w-2xl items-center gap-2.5 px-2">
             <CloseButton onClick={handleCancel} aria-label={t.athlete.session.cancel} />
             <div
@@ -1516,7 +1520,7 @@ const StrengthWorkoutSession = () => {
       {/* Bottom: the rest countdown, or a shortcut to tick the next set (same handler as its ✓) */}
       {isWorkoutStarted && (rest || nextSet) && (
         <MotionConfig reducedMotion="user">
-          <div className="fixed inset-x-3 z-50 mx-auto max-w-lg" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+          <div className="absolute inset-x-3 z-10 mx-auto max-w-lg" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
             {rest ? (
               <div className="glass rounded-[28px] px-1.5 pt-1.5">
                 <AnimatePresence initial={false}>
@@ -1552,7 +1556,7 @@ const StrengthWorkoutSession = () => {
       )}
 
       {/* Content — bottom padding clears the floating bar (taller while the rest strip shows) */}
-      <div className={cn("flex-1 overflow-auto transition-[padding] duration-200", rest ? "pb-36" : "pb-28")}>
+      <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain transition-[padding] duration-200", rest ? "pb-40" : "pb-32")}>
         <div className="mx-auto max-w-2xl p-4 space-y-4">
           {/* Before the auto-start the bar isn't there yet: the name stays visible */}
           {!isWorkoutStarted && <h1 className="text-xl font-bold text-balance wrap-break-word">{workout.name}</h1>}
