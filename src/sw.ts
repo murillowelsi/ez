@@ -2,7 +2,7 @@
 import { cleanupOutdatedCaches, precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching'
 import { clientsClaim } from 'workbox-core'
 import { registerRoute, NavigationRoute } from 'workbox-routing'
-import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
+import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { initializeApp } from 'firebase/app'
@@ -71,18 +71,14 @@ registerRoute(new NavigationRoute(handler, {
   denylist: [/firebase-messaging-sw\.js/],
 }))
 
-// Runtime caching rules (mirrors vite.config.ts runtimeCaching)
-registerRoute(
-  ({ url }) => url.origin === 'https://firestore.googleapis.com',
-  new NetworkFirst({
-    cacheName: 'firebase-api-cache',
-    plugins: [
-      new ExpirationPlugin({ maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 }),
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-    ],
-  })
-)
+// Firestore is deliberately NOT handled here: its connections stay open, and a
+// service worker in between leaves them dead when the phone suspends the app.
+// The Firestore SDK already keeps its own offline copy. Remove the old cache.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.delete('firebase-api-cache'))
+})
 
+// Runtime caching rules
 registerRoute(
   ({ url }) => url.origin === 'https://res.cloudinary.com',
   new CacheFirst({
