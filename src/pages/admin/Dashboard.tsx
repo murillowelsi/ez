@@ -110,7 +110,11 @@ const AdminDashboard = () => {
 
   const week = useMemo(() => weekStats(assignments), [assignments]);
   const today = useMemo(() => groupByWorkout(assignments, new Date()), [assignments]);
-  const races = useMemo(() => upcomingRaces(events), [events]);
+  // Races of people who left or are disabled stay out
+  const races = useMemo(
+    () => upcomingRaces(events.filter((e) => allAthletes.some((a) => a.id === e.athleteId))),
+    [events, allAthletes]
+  );
   const pendingTestimonials = useMemo(
     () => testimonials.filter((x) => x.source === "athlete" && !x.approved).length,
     [testimonials]

@@ -80,6 +80,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (auth.currentUser?.uid !== firebaseUser.uid) return;
         if (userDoc.exists()) {
           const userData = userDoc.data();
+          // Disabled by the coach while this device was still signed in
+          if (userData?.disabled) {
+            await auth.signOut();
+            return;
+          }
           const role = (userData?.role as UserRole) || null;
           setUserRole(role);
           setDisplayName(userData?.displayName || null);

@@ -30,6 +30,8 @@ export const getErrorMessage = (err: unknown, t: ErrorTexts): string => {
     case "auth/user-not-found":
     case "auth/invalid-email":
       return e.wrongCredentials;
+    case "auth/user-disabled":
+      return e.accountDisabled;
     case "auth/email-already-in-use":
       return e.emailInUse;
     case "auth/too-many-requests":

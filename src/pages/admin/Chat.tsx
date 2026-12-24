@@ -49,7 +49,7 @@ export default function AdminChat() {
     const [allUsers, setAllUsers] = useState<User[]>([]);
 
     useEffect(() => {
-        getAllUsers().then(setAllUsers).catch(console.error);
+        getAllUsers({ includeDisabled: true }).then(setAllUsers).catch(console.error);
     }, []);
 
     useEffect(() => {

@@ -43,7 +43,7 @@ export function FeedSidebar() {
         if (cancelled) return;
         setAthletes(users);
         setAssignments(all);
-        setEvents(allEvents.filter((e) => differenceInCalendarDays(e.eventDate, new Date()) >= 0).slice(0, 4));
+        setEvents(allEvents.filter((e) => users.some((u) => u.id === e.athleteId) && differenceInCalendarDays(e.eventDate, new Date()) >= 0).slice(0, 4));
       })
       // The feed works without the side panel
       .catch((error) => console.warn("Failed to load the feed sidebar:", error));

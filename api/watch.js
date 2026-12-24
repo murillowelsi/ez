@@ -5,8 +5,7 @@
  *   { idToken, action: "status" }              → { available, connected, expired, devices }
  *   { idToken, action: "start" }               → { url } to authorise EZ on Intervals.icu
  *   { idToken, action: "finish", code, state } → connects and sends what is planned
- *   { idToken, action: "disconnect", athleteId? } → takes the planned workouts back and forgets the token.
- *       Only the coach may name an athlete (when deleting them)
+ *   { idToken, action: "disconnect" }          → takes the planned workouts back and forgets the token
  *   { idToken, action: "sync", athleteIds?, workoutId? }
  *       An athlete syncs only themselves. The coach names the athletes, or a workout that changed.
  *
@@ -23,6 +22,7 @@ import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import * as intervals from './_lib/intervals.js';
+import { connectionRef as connectionIn, dayString, externalId, forgetConnection } from './_lib/watchConnection.js';
 import { toIntervalsWorkout } from './_lib/intervalsWorkout.js';
 
 if (!getApps().length) {
@@ -46,9 +46,7 @@ const STATE_MS = 15 * 60 * 1000;
 const ACCOUNT_MS = 6 * 60 * 60 * 1000;
 const ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
-const connectionRef = (uid) => db.collection('watchConnections').doc(uid);
-const externalId = (assignmentId) => `ez-${assignmentId}`;
-const dayString = (ms) => new Date(ms).toISOString().slice(0, 10);
+const connectionRef = (uid) => connectionIn(db, uid);
 
 // ─── Signed state: ties the answer of Intervals.icu to the athlete who asked ─────────────────────
 const sign = (text) => createHmac('sha256', process.env.INTERVALS_CLIENT_SECRET).update(text).digest('base64url');
@@ -216,24 +214,8 @@ const actions = {
     return status({ token, ...account });
   },
 
-  async disconnect({ uid, body }) {
-    const { athleteId = uid } = body;
-    if (typeof athleteId !== 'string' || !ID_RE.test(athleteId)) return null;
-    if (athleteId !== uid && !(await isAdmin(uid))) return false;
-    const ref = connectionRef(athleteId);
-    const data = (await ref.get()).data();
-    // Forgotten first: whatever Intervals answers, EZ has no access any more
-    await ref.delete();
-    if (data?.token && !data.expired) {
-      const from = dayString(Date.now());
-      const ahead = Object.entries(data.sent || {}).filter(([, s]) => s.day >= from).map(([id]) => externalId(id));
-      try {
-        if (ahead.length) await intervals.deleteEvents(data.token, ahead);
-        await intervals.revoke(data.token);
-      } catch (err) {
-        console.error('watch disconnect error:', err?.message || 'unauthorized');
-      }
-    }
+  async disconnect({ uid }) {
+    await forgetConnection(db, uid);
     return status(null);
   },
 

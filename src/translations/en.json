@@ -879,14 +879,25 @@
       },
       "delete": {
         "title": "Delete User",
-        "description": "Are you sure you want to delete \"{{name}}\"?",
+        "description": "Delete \"{{name}}\" with their sign-in, workouts, chats and history? This cannot be undone. Feed posts and testimonials stay.",
         "selfDeleteError": "You cannot delete your own account."
       },
       "toast": {
         "loadError": "Failed to load users.",
         "deleted": "User deleted",
-        "deletedDescription": "The user has been removed.",
+        "deletedDescription": "Their sign-in and data are gone.",
         "deleteError": "Failed to delete user."
+      },
+      "disable": {
+        "tab": "Disabled",
+        "action": "Disable",
+        "enable": "Reactivate",
+        "title": "Disable user",
+        "description": "\"{{name}}\" can no longer sign in and leaves the lists. Nothing is deleted, and you can reactivate them at any time.",
+        "done": "User disabled",
+        "enabled": "User reactivated",
+        "error": "Could not change this account.",
+        "empty": "No one here"
       }
     },
     "workouts": {
@@ -2031,7 +2042,8 @@
     "wrongCredentials": "Incorrect email or password.",
     "emailInUse": "An account with this email already exists. Sign in instead.",
     "tooManyRequests": "Too many attempts. Wait a few minutes and try again.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "accountDisabled": "This account is disabled. Talk to your coach."
   },
   "consent": {
     "title": "Cookies and privacy",

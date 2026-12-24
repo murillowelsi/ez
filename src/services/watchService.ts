@@ -69,9 +69,6 @@ export const refreshWatchOnOpen = async (uid: string) => {
   }
 };
 
-/** A deleted athlete's access goes with them */
-export const forgetWatchOf = (athleteId: string) => post({ action: "disconnect", athleteId });
-
 /**
  * Tell the server that the plan of these athletes changed. Call it after the change was saved.
  * Best effort: what doesn't get through goes along when the athlete opens the app.

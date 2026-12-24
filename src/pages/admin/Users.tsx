@@ -10,7 +10,7 @@ import { GlassTabs } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { useToast } from "@/hooks/use-toast";
-import { createUser, deleteUser, getAllUsers, updateUser } from "@/services/usersService";
+import { createUser, deleteUser, disableUser, enableUser, getAllUsers, updateUser } from "@/services/usersService";
 import { getAllAssignmentsWithDetails } from "@/services/workoutAssignmentsService";
 import type { User, UserFormData, UserRole } from "@/types/user";
 import type { AssignmentWithDetails } from "@/types/workoutAssignment";
@@ -18,7 +18,7 @@ import type { WorkoutType } from "@/types/workout";
 import { actualDurationSec, estimateWorkoutDurationSec } from "@/utils/workoutDuration";
 import AthleteOverviewCard, { type AthleteAggregate } from "@/components/admin/AthleteOverviewCard";
 import { isThisWeek } from "date-fns";
-import { Ellipsis, Loader2, Pencil, Plus, Save, Search, Trash2, Users } from "lucide-react";
+import { Ellipsis, Loader2, Pencil, Plus, Save, Search, Trash2, UserCheck, UserX, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AdminLayout from "../../components/AdminLayout";
 import { AdminEmptyState } from "../../components/admin/AdminEmptyState";
@@ -32,22 +32,31 @@ function getInitials(name: string) {
   return name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 }
 
-/** Edit / delete for one person */
-function UserMenu({ name, label, busy, editLabel, deleteLabel, onEdit, onDelete }: {
+/** What can be done with one person */
+function UserMenu({ name, label, busy, disabled, onEdit, onToggle, onDelete }: {
   name: string;
   label: string;
   busy?: boolean;
-  editLabel: string;
-  deleteLabel: string;
+  disabled?: boolean;
   onEdit: () => void;
+  /** Missing for the coach's own account */
+  onToggle?: () => void;
   onDelete?: () => void;
 }) {
+  const { t } = useLanguage();
+  const labels = t.admin.users.disable;
   return (
     <ActionMenu
       title={name}
       items={[
-        { icon: Pencil, label: editLabel, onClick: onEdit },
-        { icon: Trash2, label: deleteLabel, onClick: () => onDelete?.(), destructive: true, hidden: !onDelete },
+        { icon: Pencil, label: t.admin.userForm.editTitle, onClick: onEdit, hidden: disabled },
+        {
+          icon: disabled ? UserCheck : UserX,
+          label: disabled ? labels.enable : labels.action,
+          onClick: () => onToggle?.(),
+          hidden: !onToggle,
+        },
+        { icon: Trash2, label: t.common.delete, onClick: () => onDelete?.(), destructive: true, hidden: !onDelete },
       ]}
     >
       <Button type="button" variant="outline" size="icon" className="shrink-0" aria-label={label}>
@@ -61,7 +70,9 @@ const AdminUsers = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [assignments, setAssignments] = useState<AssignmentWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
-  const [deleting, setDeleting] = useState<string | null>(null);
+  // Whose account the server is changing right now
+  const [changing, setChanging] = useState<string | null>(null);
+  const [disablingUser, setDisablingUser] = useState<User | null>(null);
   const [confirmUser, setConfirmUser] = useState<User | null>(null);
   const [isNewUserOpen, setIsNewUserOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -79,6 +90,7 @@ const AdminUsers = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const labels = t.admin.users.disable;
 
   useEffect(() => {
     loadUsers();
@@ -87,7 +99,7 @@ const AdminUsers = () => {
   const loadUsers = async () => {
     try {
       const [allUsers, allAssignments] = await Promise.all([
-        getAllUsers(),
+        getAllUsers({ includeDisabled: true }),
         getAllAssignmentsWithDetails().catch(() => [] as AssignmentWithDetails[]),
       ]);
       setUsers(allUsers);
@@ -158,7 +170,7 @@ const AdminUsers = () => {
       return;
     }
 
-    setDeleting(id);
+    setChanging(id);
     try {
       await deleteUser(id);
       setUsers(users.filter((u) => u.id !== id));
@@ -174,7 +186,23 @@ const AdminUsers = () => {
         variant: "destructive",
       });
     } finally {
-      setDeleting(null);
+      setChanging(null);
+    }
+  };
+
+  const setDisabled = async ({ id }: User, disabled: boolean) => {
+    setChanging(id);
+    try {
+      await (disabled ? disableUser(id) : enableUser(id));
+      setUsers((all) => all.map((u) => (u.id === id ? { ...u, disabled } : u)));
+      toast({ title: disabled ? labels.done : labels.enabled });
+      // Back from disabled: their workouts of this week count again
+      if (!disabled) loadUsers();
+    } catch (error) {
+      console.error("Error changing the account:", error);
+      toast({ title: t.common.error, description: labels.error, variant: "destructive" });
+    } finally {
+      setChanging(null);
     }
   };
 
@@ -182,9 +210,12 @@ const AdminUsers = () => {
   const matchesQuery = (u: User) =>
     !query || u.displayName.toLowerCase().includes(query) || u.email.toLowerCase().includes(query);
 
-  const athletes = useMemo(() => users.filter((u) => u.role === "athlete"), [users]);
+  const athletes = useMemo(() => users.filter((u) => u.role === "athlete" && !u.disabled), [users]);
+  const disabledUsers = useMemo(() => users.filter((u) => u.disabled), [users]);
+  // The last one was reactivated: that tab is gone
+  const shownTab = tab === "disabled" && disabledUsers.length === 0 ? "athletes" : tab;
   const teamMembers = useMemo(
-    () => users.filter((u) => u.role !== "athlete"),
+    () => users.filter((u) => u.role !== "athlete" && !u.disabled),
     [users]
   );
 
@@ -214,16 +245,58 @@ const AdminUsers = () => {
 
   const filteredAggregates = aggregates.filter((a) => matchesQuery(a.athlete));
   const filteredTeam = teamMembers.filter(matchesQuery);
+  const filteredDisabled = disabledUsers.filter(matchesQuery);
   const roleOptions = (["admin", "athlete"] as const).map((value) => ({ value, label: t.admin.users.roles[value] }));
   const menuFor = (u: User) => (
     <UserMenu
       name={u.displayName}
       label={`${t.admin.userForm.editTitle}: ${u.displayName}`}
-      busy={deleting === u.id}
-      editLabel={t.admin.userForm.editTitle}
-      deleteLabel={t.common.delete}
+      busy={changing === u.id}
+      disabled={u.disabled}
       onEdit={() => handleOpenEdit(u)}
+      onToggle={u.id === user?.uid ? undefined : () => (u.disabled ? setDisabled(u, false) : setDisablingUser(u))}
       onDelete={u.id === user?.uid ? undefined : () => setConfirmUser(u)}
+    />
+  );
+  const personRow = (u: User) => (
+    <ListItemCard
+      key={u.id}
+      icon={
+        <CachedAvatar
+          src={u.photoURL}
+          alt={u.displayName}
+          fallback={getInitials(u.displayName)}
+          className="h-9 w-9 ring-2 ring-primary"
+          fallbackClassName="text-xs font-semibold"
+          fallbackStyle={{ backgroundColor: "#e0b50718", color: "#e0b507" }}
+        />
+      }
+      iconClassName="p-0"
+      title={
+        <span>
+          {u.displayName}
+          {u.id === user?.uid && (
+            <span className="ml-1.5 text-xs text-muted-foreground font-normal">
+              ({t.admin.users.you})
+            </span>
+          )}
+        </span>
+      }
+      subtitle={u.email}
+      right={
+        <Badge
+          variant="outline"
+          className="text-xs font-normal border-transparent"
+          style={
+            u.role === "admin"
+              ? { backgroundColor: "#f59e0b22", color: "#d97706" }
+              : { backgroundColor: "#e0b50718", color: "#e0b507" }
+          }
+        >
+          {t.admin.users.roles[u.role] ?? u.role}
+        </Badge>
+      }
+      actions={menuFor(u)}
     />
   );
 
@@ -238,11 +311,12 @@ const AdminUsers = () => {
               <GlassTabs
                 aria-label={t.admin.users.title}
                 className="self-start md:self-auto"
-                value={tab}
+                value={shownTab}
                 onValueChange={setTab}
                 options={[
                   { value: "athletes", label: `${t.admin.athletes.tabAthletes} (${athletes.length})` },
                   { value: "team", label: `${t.admin.athletes.tabTeam} (${teamMembers.length})` },
+                  ...(disabledUsers.length ? [{ value: "disabled", label: `${labels.tab} (${disabledUsers.length})` }] : []),
                 ]}
               />
               <GlassInput
@@ -261,7 +335,7 @@ const AdminUsers = () => {
         {loading ? (
           <ListSkeleton />
         ) : (
-          <Tabs value={tab} onValueChange={setTab} className="w-full">
+          <Tabs value={shownTab} onValueChange={setTab} className="w-full">
             <TabsContent value="athletes" className="space-y-3 mt-0">
               {filteredAggregates.length === 0 ? (
                 <AdminEmptyState
@@ -289,47 +363,15 @@ const AdminUsers = () => {
                   description={t.admin.users.empty.description}
                 />
               ) : (
-                filteredTeam.map((u) => (
-                  <ListItemCard
-                    key={u.id}
-                    icon={
-                      <CachedAvatar
-                        src={u.photoURL}
-                        alt={u.displayName}
-                        fallback={getInitials(u.displayName)}
-                        className="h-9 w-9 ring-2 ring-primary"
-                        fallbackClassName="text-xs font-semibold"
-                        fallbackStyle={{ backgroundColor: "#e0b50718", color: "#e0b507" }}
-                      />
-                    }
-                    iconClassName="p-0"
-                    title={
-                      <span>
-                        {u.displayName}
-                        {u.id === user?.uid && (
-                          <span className="ml-1.5 text-xs text-muted-foreground font-normal">
-                            ({t.admin.users.you})
-                          </span>
-                        )}
-                      </span>
-                    }
-                    subtitle={u.email}
-                    right={
-                      <Badge
-                        variant="outline"
-                        className="text-xs font-normal border-transparent"
-                        style={
-                          u.role === "admin"
-                            ? { backgroundColor: "#f59e0b22", color: "#d97706" }
-                            : { backgroundColor: "#e0b50718", color: "#e0b507" }
-                        }
-                      >
-                        {t.admin.users.roles[u.role] ?? u.role}
-                      </Badge>
-                    }
-                    actions={menuFor(u)}
-                  />
-                ))
+                filteredTeam.map(personRow)
+              )}
+            </TabsContent>
+
+            <TabsContent value="disabled" className="space-y-2 mt-0">
+              {filteredDisabled.length === 0 ? (
+                <AdminEmptyState icon={Users} title={labels.empty} />
+              ) : (
+                filteredDisabled.map(personRow)
               )}
             </TabsContent>
           </Tabs>
@@ -342,8 +384,17 @@ const AdminUsers = () => {
         description={<>{t.admin.users.delete.description.replace("{{name}}", confirmUser?.displayName || "")}</>}
         confirmLabel={t.common.delete}
         destructive
-        loading={deleting !== null}
+        loading={changing !== null}
         onConfirm={() => { if (confirmUser) handleDelete(confirmUser.id); setConfirmUser(null); }}
+      />
+      <ResponsiveConfirm
+        open={disablingUser !== null}
+        onOpenChange={(open) => { if (!open) setDisablingUser(null); }}
+        title={labels.title}
+        description={labels.description.replace("{{name}}", disablingUser?.displayName || "")}
+        confirmLabel={labels.action}
+        loading={changing !== null}
+        onConfirm={() => { if (disablingUser) setDisabled(disablingUser, true); setDisablingUser(null); }}
       />
 
       <ResponsiveModal

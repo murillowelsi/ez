@@ -11,9 +11,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { db, secondaryAuth } from "../lib/firebase";
-import { deleteAthleteRecord } from "./athleteRecordsService";
-import { forgetWatchOf } from "./watchService";
+import { auth, db, secondaryAuth } from "../lib/firebase";
 import type {
   PublicProfile,
   User,
@@ -39,12 +37,13 @@ const publicMirror = (data: { displayName?: string | null; photoURL?: string | n
 
 const toPublicProfile = (
   id: string,
-  data: { displayName?: string | null; photoURL?: string | null; role?: UserRole | null }
+  data: { displayName?: string | null; photoURL?: string | null; role?: UserRole | null; disabled?: boolean }
 ): PublicProfile => ({
   id,
   displayName: data.displayName || "",
   photoURL: data.photoURL || undefined,
   role: (data.role || "athlete") as UserRole,
+  disabled: data.disabled,
 });
 
 // ─── Public profiles (read by the feed, chat) ─────────────────────────
@@ -66,8 +65,8 @@ export const getPublicProfile = async (id: string): Promise<PublicProfile | null
 const mergeProfiles = (primary: PublicProfile[], legacy: PublicProfile[]): PublicProfile[] => {
   const byId = new Map<string, PublicProfile>();
   legacy.forEach((p) => byId.set(p.id, p));
-  primary.forEach((p) => byId.set(p.id, p));
-  return Array.from(byId.values()).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  primary.forEach((p) => byId.set(p.id, { ...p, disabled: p.disabled || byId.get(p.id)?.disabled }));
+  return Array.from(byId.values()).filter((p) => !p.disabled).sort((a, b) => a.displayName.localeCompare(b.displayName));
 };
 
 const legacyProfiles = async (roles?: UserRole[]): Promise<PublicProfile[]> => {
@@ -82,7 +81,7 @@ const legacyProfiles = async (roles?: UserRole[]): Promise<PublicProfile[]> => {
   }
 };
 
-/** All public profiles, sorted by name (mention pickers). */
+/** All active public profiles, sorted by name (mention pickers). */
 export const getPublicProfiles = async (): Promise<PublicProfile[]> => {
   const [snap, legacy] = await Promise.all([
     getDocs(collection(db, PUBLIC_PROFILES_COLLECTION)),
@@ -91,7 +90,7 @@ export const getPublicProfiles = async (): Promise<PublicProfile[]> => {
   return mergeProfiles(snap.docs.map((d) => toPublicProfile(d.id, d.data())), legacy);
 };
 
-/** Public profiles with one of the given roles, sorted by name. */
+/** Active public profiles with one of the given roles, sorted by name. */
 export const getPublicProfilesByRole = async (roles: UserRole[]): Promise<PublicProfile[]> => {
   const [snap, legacy] = await Promise.all([
     getDocs(query(collection(db, PUBLIC_PROFILES_COLLECTION), where("role", "in", roles))),
@@ -154,19 +153,21 @@ const docToUser = async (id: string, data: UserDocument): Promise<User> => {
     subscriptionEndDate: data.subscriptionEndDate?.toDate(),
     createdAt: data.createdAt?.toDate() || new Date(),
     updatedAt: data.updatedAt?.toDate() || new Date(),
+    disabled: data.disabled === true,
   };
 };
 
-// Get all users
-export const getAllUsers = async (): Promise<User[]> => {
+// Get all users; the disabled ones only when asked for
+export const getAllUsers = async ({ includeDisabled = false } = {}): Promise<User[]> => {
   const q = query(
     collection(db, USERS_COLLECTION),
     orderBy("createdAt", "desc")
   );
   const snapshot = await getDocs(q);
-  return Promise.all(
+  const users = await Promise.all(
     snapshot.docs.map((doc) => docToUser(doc.id, doc.data() as UserDocument))
   );
+  return includeDisabled ? users : users.filter((u) => !u.disabled);
 };
 
 // Get single user by ID
@@ -267,18 +268,25 @@ export const updateUser = async (
   await batch.commit();
 };
 
-// Delete user (Firestore documents only - Auth user remains)
-// Note: To fully delete a user, you'd need Firebase Admin SDK
-export const deleteUser = async (id: string): Promise<void> => {
-  await deleteAthleteRecord(id);
-  await forgetWatchOf(id).catch((err) => console.error("Watch access not removed:", err));
-  const batch = writeBatch(db);
-  batch.delete(doc(db, USERS_COLLECTION, id));
-  batch.delete(doc(db, PUBLIC_PROFILES_COLLECTION, id));
-  await batch.commit();
+/** Somebody else's sign-in can only be changed by the server: api/user-account.js */
+const changeAccount = async (id: string, action: "delete" | "disable" | "enable"): Promise<void> => {
+  const idToken = await auth.currentUser?.getIdToken();
+  const res = await fetch("/api/user-account", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken, userId: id, action }),
+  });
+  // Without the functions (npm run dev) the page itself answers, with a 200
+  if (!res.ok || !(await res.json()).done) throw new Error(`user-account ${action} ${res.status}`);
 };
 
-// Get users by role
+/** Removes the sign-in and the personal data for good; feed posts and testimonials stay */
+export const deleteUser = (id: string) => changeAccount(id, "delete");
+/** Blocks the sign-in and leaves the lists; nothing is lost */
+export const disableUser = (id: string) => changeAccount(id, "disable");
+export const enableUser = (id: string) => changeAccount(id, "enable");
+
+// Get active users by role
 export const getUsersByRole = async (role: string): Promise<User[]> => {
   const q = query(
     collection(db, USERS_COLLECTION),
@@ -289,7 +297,7 @@ export const getUsersByRole = async (role: string): Promise<User[]> => {
     snapshot.docs.map((doc) => docToUser(doc.id, doc.data() as UserDocument))
   );
   // Sort by displayName in JavaScript to avoid needing a composite index
-  return users.sort((a, b) => a.displayName.localeCompare(b.displayName));
+  return users.filter((u) => !u.disabled).sort((a, b) => a.displayName.localeCompare(b.displayName));
 };
 
 // Update subscription status for a user

@@ -20,6 +20,8 @@ export interface User {
   subscriptionEndDate?: Date;
   createdAt: Date;
   updatedAt: Date;
+  /** Cannot sign in and is left out of the lists (api/user-account.js) */
+  disabled?: boolean;
 }
 
 // Public profile (publicProfiles/{uid}): what other users may see
@@ -28,6 +30,7 @@ export interface PublicProfile {
   displayName: string;
   photoURL?: string;
   role: UserRole;
+  disabled?: boolean;
 }
 
 // Form data for creating/editing users
@@ -54,6 +57,7 @@ export interface UserDocument {
   subscriptionEndDate?: import("firebase/firestore").Timestamp;
   createdAt: import("firebase/firestore").Timestamp;
   updatedAt: import("firebase/firestore").Timestamp;
+  disabled?: boolean;
 }
 
 // Subscription history entry

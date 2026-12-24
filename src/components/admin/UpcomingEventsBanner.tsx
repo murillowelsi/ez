@@ -31,14 +31,14 @@ const UpcomingEventsBanner = ({ athleteIdFilter, compact = false }: { athleteIdF
     (async () => {
       try {
         const all = await getAllEvents();
-        const upcoming = all.filter((e) => differenceInCalendarDays(e.eventDate, new Date()) >= 0).slice(0, 12);
+        const upcoming = all.filter((e) => differenceInCalendarDays(e.eventDate, new Date()) >= 0);
         const enriched = await Promise.all(
-          upcoming.map(async (e) => ({
-            ...e,
-            athleteName: (await getUserById(e.athleteId))?.displayName || "Athlete",
-          }))
+          upcoming.map(async (e) => {
+            const athlete = await getUserById(e.athleteId);
+            return athlete && !athlete.disabled ? { ...e, athleteName: athlete.displayName || "Athlete" } : null;
+          })
         );
-        if (!cancelled) setEvents(enriched);
+        if (!cancelled) setEvents(enriched.filter((e) => e !== null).slice(0, 12));
       } catch (err) {
         console.warn("Failed to load events for admin banner:", err);
       } finally {

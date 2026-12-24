@@ -217,14 +217,6 @@ describe("api/watch", () => {
     expect((await post({ idToken: "ana", action: "status", refresh: true })).body).toMatchObject({ connected: false, expired: true });
   });
 
-  it("only the coach can remove somebody else's connection", async () => {
-    await connect();
-    expect((await post({ idToken: "bruno", action: "disconnect", athleteId: "ana" })).code).toBe(403);
-    expect(store["watchConnections/ana"]).toBeDefined();
-    expect((await post({ idToken: "coach", action: "disconnect", athleteId: "ana" })).code).toBe(200);
-    expect(store["watchConnections/ana"]).toBeUndefined();
-  });
-
   it("disconnects: takes back what is ahead and forgets the token even if Intervals fails", async () => {
     plan("a1");
     await connect();

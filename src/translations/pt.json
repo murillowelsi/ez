@@ -879,14 +879,25 @@
       },
       "delete": {
         "title": "Excluir Usuário",
-        "description": "Tem certeza que quer excluir \"{{name}}\"?",
+        "description": "Excluir \"{{name}}\" com o login, os treinos, as conversas e o histórico? Não dá para desfazer. Posts do feed e depoimentos ficam.",
         "selfDeleteError": "Não pode excluir sua própria conta."
       },
       "toast": {
         "loadError": "Erro ao carregar usuários.",
         "deleted": "Usuário excluído",
-        "deletedDescription": "O usuário foi removido.",
+        "deletedDescription": "O login e os dados foram removidos.",
         "deleteError": "Erro ao excluir usuário."
+      },
+      "disable": {
+        "tab": "Desativados",
+        "action": "Desativar",
+        "enable": "Reativar",
+        "title": "Desativar usuário",
+        "description": "\"{{name}}\" não consegue mais entrar e sai das listas. Nada é excluído, e você pode reativar quando quiser.",
+        "done": "Usuário desativado",
+        "enabled": "Usuário reativado",
+        "error": "Não foi possível mudar essa conta.",
+        "empty": "Ninguém aqui"
       }
     },
     "workouts": {
@@ -2031,7 +2042,8 @@
     "wrongCredentials": "E-mail ou senha incorretos.",
     "emailInUse": "Já existe uma conta com esse e-mail. Entre com a sua senha.",
     "tooManyRequests": "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
-    "generic": "Algo deu errado. Tente de novo."
+    "generic": "Algo deu errado. Tente de novo.",
+    "accountDisabled": "Esta conta está desativada. Fale com seu treinador."
   },
   "consent": {
     "title": "Cookies e privacidade",

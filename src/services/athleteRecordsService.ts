@@ -4,7 +4,6 @@ import {
   deleteDoc,
   deleteField,
   doc,
-  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -156,11 +155,4 @@ export const saveAthleteZone = async (athleteId: string, kind: ZoneKind, setting
   );
   // The targets on the watch are the athlete's own numbers
   syncWatch([athleteId]);
-};
-
-export const deleteAthleteRecord = async (athleteId: string): Promise<void> => {
-  const [entries, notes] = await Promise.all([getDocs(painRef(athleteId)), getDocs(notesRef(athleteId))]);
-  await Promise.all([...entries.docs, ...notes.docs].map((d) => deleteDoc(d.ref)));
-  await deleteDoc(zonesRef(athleteId));
-  await deleteDoc(recordRef(athleteId));
 };

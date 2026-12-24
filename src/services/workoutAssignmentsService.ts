@@ -529,7 +529,7 @@ export const removeDuplicateAssignments = async (): Promise<number> => {
   return deletedCount;
 };
 
-// Get all assignments with workout and athlete details (for admin calendar)
+// Get all assignments of active athletes with workout and athlete details (for admin calendar)
 export const getAllAssignmentsWithDetails = async (): Promise<
   AssignmentWithDetails[]
 > => {
@@ -558,7 +558,7 @@ export const getAllAssignmentsWithDetails = async (): Promise<
     const workout = workoutMap.get(assignment.workoutId);
     const athlete = athleteMap.get(assignment.athleteId);
 
-    if (workout && athlete) {
+    if (workout && athlete && !athlete.disabled) {
       assignmentsWithDetails.push({
         ...assignment,
         workout,
