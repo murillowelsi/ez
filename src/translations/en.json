@@ -515,11 +515,7 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
-    "appearance": "Appearance",
     "darkMode": "Dark mode",
-    "lightMode": "Light mode",
-    "english": "English",
-    "portuguese": "Portuguese",
     "changePhoto": "Change profile photo",
     "removePhoto": "Remove photo",
     "removePhotoDescription": "Your profile photo will be removed. You can upload a new one any time."
@@ -2090,8 +2086,6 @@
   "push": {
     "toggle": {
       "label": "Notifications",
-      "on": "On for this device",
-      "off": "Off",
       "blockedIOS": "Blocked. Turn them on in Settings → Notifications → EZ.",
       "blockedBrowser": "Blocked. Allow them in this site's settings in your browser.",
       "unsupported": "This browser can't receive notifications.",

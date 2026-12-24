@@ -1,34 +1,23 @@
-import { GlassRow } from "@/components/glass/GlassRow";
-import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { CloseButton } from "@/components/CloseButton";
 import { GlassActionBar } from "@/components/glass/GlassActionBar";
 import { GlassLogo } from "@/components/glass/GlassLogo";
 import { cn } from "@/lib/utils";
-import { Bell, Calendar, Camera, Home, LayoutGrid, LogOut, MessageSquareQuote, Moon, Sun, MessageSquare, User } from "lucide-react";
-import LanguageChoice from "@/components/LanguageChoice";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Bell, Calendar, Home, LayoutGrid, MessageSquare, User } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useTheme } from "@/contexts/ThemeContext";
-import { auth } from "@/lib/firebase";
-import { updateOwnPhoto } from "@/services/usersService";
-import { uploadImageToCloudinary } from "@/lib/cloudinary";
-import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ChatService } from "@/services/chat";
 import { createMentionNotifications, createTimelinePost, subscribeToMentionCount } from "@/services/timelineService";
 import { NotificationService } from "@/services/notifications";
 import { FCMService } from "@/services/fcm";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { GlassTabBar } from "@/components/glass/GlassTabBar";
-import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
 import { useTimelineActions } from "@/contexts/TimelineActionsContext";
 import { CreatePostModal } from "@/components/timeline/CreatePostModal";
 import type { ComposerResult } from "@/types/timeline";
 import { ActivityDrawer } from "@/components/timeline/ActivityDrawer";
 import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
-import { PushToggle } from "@/components/push/PushToggle";
+import { SettingsModal } from "@/components/settings/SettingsModal";
 import { usePushBootstrap } from "@/hooks/usePush";
 
 interface AthletePortalLayoutProps {
@@ -54,14 +43,10 @@ const AthletePortalLayout = ({
 }: AthletePortalLayoutProps) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, photoURL, setPhotoURL, userRole, displayName } = useAuth();
+  const { user, photoURL, userRole, displayName } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   usePushBootstrap();
-  const { theme, toggleTheme } = useTheme();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const [confirmRemovePhoto, setConfirmRemovePhoto] = useState(false);
   usePageTitle(title);
 
   const navItems = [
@@ -72,7 +57,6 @@ const AthletePortalLayout = ({
   ];
   const [chatUnreadCount, setChatUnreadCount] = useState(0);
   const [feedUnreadCount, setFeedUnreadCount] = useState(0);
-  const { isMenuOpen, setIsMenuOpen } = useTopBarMenu();
   const { createOpen, setCreateOpen, activityOpen, setActivityOpen, activityUnreadCount } = useTimelineActions();
   const handleCreate = async ({ caption, imageUrls, mentions }: ComposerResult) => {
     if (!user || !userRole) return;
@@ -132,44 +116,6 @@ const AthletePortalLayout = ({
     return () => unsubscribe();
   }, [user]);
 
-  const handleLogout = async () => {
-    setIsMenuOpen(false);
-    await auth.signOut();
-    navigate("/login");
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user) return;
-    setIsUploadingPhoto(true);
-    try {
-      const url = await uploadImageToCloudinary(file, "profile-photos");
-      await updateOwnPhoto(user.uid, url);
-      setPhotoURL(url);
-    } catch (err) {
-      console.error("Error uploading photo:", err);
-    } finally {
-      setIsUploadingPhoto(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  };
-
-  const handlePhotoRemove = async () => {
-    if (!user) return;
-    setConfirmRemovePhoto(false);
-    try {
-      await updateOwnPhoto(user.uid, null);
-      setPhotoURL(null);
-    } catch (err) {
-      console.error("Error removing photo:", err);
-    }
-  };
-
-  const getInitials = (email: string | null | undefined) => {
-    if (!email) return "A";
-    return email.charAt(0).toUpperCase();
-  };
-
   return (
     // No minimum height: on iOS 100vh is taller than what shows, so even a short page would scroll
     <div className="ez-portal bg-background flex flex-col">
@@ -197,93 +143,7 @@ const AthletePortalLayout = ({
         </header>
       )}
 
-      {/* Profile Drawer */}
-      <ResponsiveModal open={isMenuOpen} onOpenChange={setIsMenuOpen} title={t.settings.title} size="sm">
-          <div className="space-y-4 pt-1">
-            {/* Profile info */}
-            <div className="flex items-center gap-3">
-              <div className="relative shrink-0">
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingPhoto}
-                  aria-label={t.settings.changePhoto}
-                  className="relative group rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  <CachedAvatar
-                    src={photoURL}
-                    alt={t.common.profilePhoto}
-                    fallback={getInitials(user?.email)}
-                    className="h-14 w-14 ring-2 ring-primary"
-                    fallbackClassName="bg-primary text-primary-foreground text-lg font-semibold"
-                  />
-                  <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera className="h-5 w-5 text-white" />
-                  </div>
-                  {isUploadingPhoto && (
-                    // Uploading: the avatar pulses as a skeleton instead of a spinner
-                    <div role="status" className="absolute inset-0 rounded-full bg-muted motion-safe:animate-pulse">
-                      <span className="sr-only">{t.common.saving}</span>
-                    </div>
-                  )}
-                </button>
-                {photoURL && !isUploadingPhoto && (
-                  <CloseButton size="sm" onClick={() => setConfirmRemovePhoto(true)} aria-label={t.settings.removePhoto} className="!absolute -right-3 -top-3" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="font-medium truncate">{user?.email}</p>
-                <p className="text-sm text-muted-foreground">{t.athlete.role}</p>
-              </div>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handlePhotoUpload}
-            />
-
-            <div className="border-t pt-4 space-y-2">
-              {/* Language */}
-              <LanguageChoice />
-
-              {/* Push notifications */}
-              <PushToggle />
-
-              {/* Theme */}
-              <GlassRow onClick={toggleTheme}>
-                {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-                <span>{theme === "light" ? t.settings.darkMode : t.settings.lightMode}</span>
-              </GlassRow>
-
-              {/* The athlete's words for the public site; opens the one already sent, to edit it */}
-              <GlassRow
-                onClick={() => {
-                  setIsMenuOpen(false);
-                  navigate("/athlete/testimonial");
-                }}
-              >
-                <MessageSquareQuote size={18} />
-                {t.athlete.testimonial.settingsCta}
-              </GlassRow>
-
-              {/* Logout */}
-              <GlassRow onClick={handleLogout} className="!text-destructive-ink">
-                <LogOut size={18} />
-                {t.athlete.logout}
-              </GlassRow>
-            </div>
-          </div>
-      </ResponsiveModal>
-      <ResponsiveConfirm
-        open={confirmRemovePhoto}
-        onOpenChange={setConfirmRemovePhoto}
-        title={t.settings.removePhoto}
-        description={t.settings.removePhotoDescription}
-        confirmLabel={t.common.remove}
-        destructive
-        onConfirm={handlePhotoRemove}
-      />
+      <SettingsModal testimonialHref="/athlete/testimonial" />
 
       {/* Main content area */}
       <main className={fullHeight ? (hideBottomNav || underNav ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-hidden flex flex-col" : "h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] overflow-hidden flex flex-col") : cn("flex-1 overflow-x-hidden", hideBottomNav ? "pb-6" : "pb-28")}>{children}</main>

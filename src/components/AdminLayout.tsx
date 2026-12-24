@@ -1,5 +1,6 @@
+import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
 import { cn } from "@/lib/utils";
-import { CalendarDays, Dumbbell, ExternalLink, Home, LayoutGrid, LogOut, MessageSquareQuote, Shield, UserRound, Users } from "lucide-react";
+import { CalendarDays, Dumbbell, ExternalLink, Home, LayoutGrid, LogOut, Settings, MessageSquareQuote, Shield, UserRound, Users } from "lucide-react";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import {
   GlassDropdownMenu,
@@ -109,6 +110,8 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
     return () => document.body.classList.remove("ez-glass");
   }, []);
 
+  const { setIsMenuOpen } = useTopBarMenu();
+
   const handleLogout = async () => {
     await auth.signOut();
     navigate("/admin/login");
@@ -138,6 +141,10 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
             // Near-solid behind the items: on plain glass the names on the page showed through
             className="w-56 [&_[data-glass-list]]:rounded-[18px] [&_[data-glass-list]]:bg-popover/95"
           >
+            <GlassDropdownMenuItem onSelect={() => setIsMenuOpen(true)}>
+              <Settings />
+              {t.settings.title}
+            </GlassDropdownMenuItem>
             <GlassDropdownMenuItem onSelect={() => navigate("/")}>
               <ExternalLink />
               {t.admin.viewSite}

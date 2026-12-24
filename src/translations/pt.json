@@ -515,11 +515,7 @@
   "settings": {
     "title": "Configurações",
     "language": "Idioma",
-    "appearance": "Aparência",
     "darkMode": "Modo escuro",
-    "lightMode": "Modo claro",
-    "english": "Inglês",
-    "portuguese": "Português",
     "changePhoto": "Alterar foto de perfil",
     "removePhoto": "Remover foto",
     "removePhotoDescription": "Sua foto de perfil será removida. Você pode enviar outra quando quiser."
@@ -2090,8 +2086,6 @@
   "push": {
     "toggle": {
       "label": "Notificações",
-      "on": "Ativadas neste aparelho",
-      "off": "Desativadas",
       "blockedIOS": "Bloqueadas. Ative em Ajustes → Notificações → EZ.",
       "blockedBrowser": "Bloqueadas. Libere nas configurações do site, no navegador.",
       "unsupported": "Este navegador não recebe notificações.",

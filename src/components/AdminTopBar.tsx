@@ -1,25 +1,12 @@
 import { EzMark } from "@/components/EzMark";
-import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { CloseButton } from "@/components/CloseButton";
 import { GlassLogo } from "@/components/glass/GlassLogo";
-import { Moon, Sun, LogOut, MessageSquare, Camera, Flame, Plus } from "lucide-react";
+import { MessageSquare, Flame, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useTheme } from "../contexts/ThemeContext";
-import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { auth } from "../lib/firebase";
-import { signOut } from "firebase/auth";
-import { updateOwnPhoto } from "../services/usersService";
-import { uploadImageToCloudinary } from "../lib/cloudinary";
-import LanguageChoice from "@/components/LanguageChoice";
-import { GlassRow } from "@/components/glass/GlassRow";
-import { useRef, useState } from "react";
-import { useTopBarMenu } from "../contexts/TopBarMenuContext";
 import { useTimelineActions } from "../contexts/TimelineActionsContext";
 import { GlassActionBar } from "@/components/glass/GlassActionBar";
-import { PushToggle } from "@/components/push/PushToggle";
+import { SettingsModal } from "@/components/settings/SettingsModal";
 
 interface AdminTopBarProps {
   chatUnreadCount?: number;
@@ -27,14 +14,9 @@ interface AdminTopBarProps {
 }
 
 const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
-  const { theme, toggleTheme } = useTheme();
-  const { user, photoURL, setPhotoURL } = useAuth();
   const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const { isMenuOpen, setIsMenuOpen } = useTopBarMenu();
   const { createOpen, setCreateOpen, activityOpen, setActivityOpen, activityUnreadCount } = useTimelineActions();
 
   const navItems = [
@@ -50,42 +32,6 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
   const currentTitle = pageTitle ?? navItems.find((item) =>
     item.exact ? location.pathname === item.href : location.pathname.startsWith(item.href)
   )?.label ?? (location.pathname.startsWith("/admin/athletes") ? t.admin.nav.users : "");
-
-  const getInitials = (email?: string | null) => {
-    if (!email) return "A";
-    return email.charAt(0).toUpperCase();
-  };
-
-  const handleLogout = async () => {
-    setIsMenuOpen(false);
-    await signOut(auth);
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user) return;
-    setIsUploadingPhoto(true);
-    try {
-      const url = await uploadImageToCloudinary(file, "profile-photos");
-      await updateOwnPhoto(user.uid, url);
-      setPhotoURL(url);
-    } catch (err) {
-      console.error("Error uploading photo:", err);
-    } finally {
-      setIsUploadingPhoto(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  };
-
-  const handlePhotoRemove = async () => {
-    if (!user) return;
-    try {
-      await updateOwnPhoto(user.uid, null);
-      setPhotoURL(null);
-    } catch (err) {
-      console.error("Error removing photo:", err);
-    }
-  };
 
   return (
     <>
@@ -119,71 +65,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
       </div>
     </header>
 
-      <ResponsiveModal open={isMenuOpen} onOpenChange={setIsMenuOpen} title={t.settings.title} size="sm">
-          <div className="space-y-4 pt-1">
-            {/* Profile info */}
-            <div className="flex items-center gap-3">
-              <div className="relative shrink-0">
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingPhoto}
-                  className="relative group rounded-full focus:outline-hidden"
-                >
-                  <CachedAvatar
-                    src={photoURL}
-                    alt={t.common.profilePhoto}
-                    fallback={getInitials(user?.email)}
-                    className="h-14 w-14 ring-2 ring-primary"
-                    fallbackClassName="bg-primary text-primary-foreground text-lg font-semibold"
-                  />
-                  <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera className="h-5 w-5 text-white" />
-                  </div>
-                  {isUploadingPhoto && (
-                    // Uploading: the avatar pulses as a skeleton instead of a spinner
-                    <div role="status" className="absolute inset-0 rounded-full bg-muted motion-safe:animate-pulse">
-                      <span className="sr-only">{t.common.saving}</span>
-                    </div>
-                  )}
-                </button>
-                {photoURL && !isUploadingPhoto && (
-                  <CloseButton size="sm" onClick={handlePhotoRemove} aria-label={t.settings.removePhoto} className="!absolute -right-3 -top-3" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="font-medium truncate">{user?.email}</p>
-                <p className="text-sm text-muted-foreground capitalize">{t.admin.panel}</p>
-              </div>
-            </div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handlePhotoUpload}
-            />
-
-            <div className="border-t pt-4 space-y-2">
-              {/* Language */}
-              <LanguageChoice />
-
-              {/* Push notifications */}
-              <PushToggle />
-
-              {/* Theme */}
-              <GlassRow onClick={toggleTheme}>
-                {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-                <span>{theme === "light" ? t.settings.darkMode : t.settings.lightMode}</span>
-              </GlassRow>
-
-              {/* Logout */}
-              <GlassRow onClick={handleLogout} className="!text-destructive-ink">
-                <LogOut size={18} />
-                {t.athlete.logout}
-              </GlassRow>
-            </div>
-          </div>
-      </ResponsiveModal>
+      <SettingsModal />
     </>
   );
 };

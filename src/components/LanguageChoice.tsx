@@ -1,14 +1,10 @@
 import { GlassTabs } from "@/components/liquid-glass";
 import GB from "country-flag-icons/react/3x2/GB";
 import PT from "country-flag-icons/react/3x2/PT";
-import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-/**
- * Two-up language picker used in the athlete portal (profile drawer and
- * the settings card on the profile page).
- */
-export const LanguageChoice = ({ className }: { className?: string }) => {
+/** English or Portuguese, for the settings window */
+export const LanguageChoice = () => {
   const { language, changeLanguage } = useLanguage();
 
   const label = (Flag: typeof GB, name: string) => (
@@ -24,10 +20,9 @@ export const LanguageChoice = ({ className }: { className?: string }) => {
       value={language as "en" | "pt"}
       onValueChange={changeLanguage}
       options={[
-        { value: "en", label: label(GB, "English") },
-        { value: "pt", label: label(PT, "Português") },
+        { value: "en", label: label(GB, "EN") },
+        { value: "pt", label: label(PT, "PT") },
       ]}
-      className={cn("!flex w-full [&>:not(canvas):not(svg)]:flex-1", className)}
     />
   );
 };

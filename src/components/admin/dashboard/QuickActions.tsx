@@ -2,7 +2,7 @@ import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarPlus, ChevronDown, Ellipsis, Plus } from "lucide-react";
+import { CalendarPlus, ChevronDown, Ellipsis, Plus, Settings } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import {
   GlassDropdownMenu,
@@ -11,6 +11,7 @@ import {
   GlassDropdownMenuTrigger,
 } from "@/components/liquid-glass/glass-dropdown-menu";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
 import type { WorkoutType } from "@/types/workout";
 
 const TYPES: WorkoutType[] = ["running", "cycling", "swimming", "strength"];
@@ -27,6 +28,7 @@ export function QuickActions({ onAssign }: { onAssign: () => void }) {
   const { t } = useLanguage();
   const tv = t.admin.dashboard.v2;
   const navigate = useNavigate();
+  const { setIsMenuOpen } = useTopBarMenu();
   const [sheet, setSheet] = useState(false);
 
   return (
@@ -65,6 +67,16 @@ export function QuickActions({ onAssign }: { onAssign: () => void }) {
                 ))}
               </div>
             </div>
+            {/* Wider screens open it from the photo in the side bar */}
+            <GlassRow
+              onClick={() => {
+                setSheet(false);
+                setIsMenuOpen(true);
+              }}
+            >
+              <Settings className="h-5 w-5" aria-hidden />
+              {t.settings.title}
+            </GlassRow>
           </div>
       </ResponsiveModal>
 

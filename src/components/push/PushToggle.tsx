@@ -3,20 +3,19 @@ import { Bell, BellOff } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePush } from "@/hooks/usePush";
-import { cn } from "@/lib/utils";
+import { SettingsRow } from "@/components/settings/SettingsRow";
 import { InstallGuide } from "./InstallGuide";
 
-/** "Notifications" row for the settings sheets (athlete profile, coach menu). */
+/** "Notifications" row of the settings window */
 export function PushToggle() {
   const { t } = useLanguage();
   const p = t.push.toggle;
   const { state, busy, isIOSDevice, enable, disable } = usePush();
   const [guide, setGuide] = useState(false);
 
+  // On and off are the switch's to say; the line below the name is for what it cannot
   const status =
-    state === "on"
-      ? p.on
-      : state === "blocked"
+    state === "blocked"
       ? isIOSDevice
         ? p.blockedIOS
         : p.blockedBrowser
@@ -24,7 +23,7 @@ export function PushToggle() {
       ? p.unsupported
       : state === "needs-install"
       ? p.needsInstall
-      : p.off;
+      : null;
 
   const toggle = (checked: boolean) => {
     if (checked) void enable();
@@ -32,28 +31,34 @@ export function PushToggle() {
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-3xl bg-foreground/5 px-4 py-3 text-sm">
-      {state === "on" ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden className="text-muted-foreground" />}
-      <div className="min-w-0 flex-1">
-        <p id="push-toggle-label" className="font-medium">
-          {p.label}
-        </p>
-        <p className={cn("text-caption", state === "blocked" ? "text-warning-ink" : "text-muted-foreground")}>{status}</p>
-        {state === "needs-install" && (
-          <button onClick={() => setGuide(true)} className="mt-1 min-h-8 text-caption font-semibold text-primary-ink underline-offset-2 hover:underline">
-            {p.howToInstall}
-          </button>
+    <>
+      <SettingsRow
+        icon={state === "on" ? Bell : BellOff}
+        label={p.label}
+        labelId="push-toggle-label"
+        hint={
+          status && (
+            <>
+              <span className={state === "blocked" ? "text-warning-ink" : "text-muted-foreground"}>{status}</span>
+              {state === "needs-install" && (
+                <button type="button" onClick={() => setGuide(true)} className="block min-h-8 font-semibold text-primary-ink underline-offset-2 hover:underline">
+                  {p.howToInstall}
+                </button>
+              )}
+            </>
+          )
+        }
+      >
+        {state !== "needs-install" && (
+          <Switch
+            aria-labelledby="push-toggle-label"
+            checked={state === "on"}
+            disabled={busy || state === "blocked" || state === "unsupported"}
+            onCheckedChange={toggle}
+          />
         )}
-      </div>
-      {state !== "needs-install" && (
-        <Switch
-          aria-labelledby="push-toggle-label"
-          checked={state === "on"}
-          disabled={busy || state === "blocked" || state === "unsupported"}
-          onCheckedChange={toggle}
-        />
-      )}
+      </SettingsRow>
       <InstallGuide open={guide} onOpenChange={setGuide} />
-    </div>
+    </>
   );
 }
