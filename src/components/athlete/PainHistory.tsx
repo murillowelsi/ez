@@ -90,7 +90,7 @@ export const PainHistory = ({ athleteId, className }: { athleteId: string; class
   };
 
   return (
-    <Card className={cn("border-border/50", className)}>
+    <Card className={className}>
       <CardContent className="space-y-3 p-4 md:flex md:h-full md:flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

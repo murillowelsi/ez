@@ -120,7 +120,7 @@ const AthleteProfile = () => {
       <AthletePortalLayout title={tp.title}>
         <div className="mx-auto max-w-2xl p-4 space-y-4" aria-busy="true" aria-label={t.common.loading}>
           {/* Athlete card */}
-          <div className="rounded-3xl border bg-card p-4">
+          <div className="rounded-[28px] border bg-card p-5">
             <div className="flex items-center gap-3.5">
               <Skeleton className="h-16 w-16 rounded-full" />
               <div className="flex-1 space-y-2">
@@ -140,7 +140,7 @@ const AthleteProfile = () => {
             {[0, 1, 2].map((i) => <Skeleton key={i} className="mx-auto h-4 w-20" />)}
           </div>
           {/* Compact activity cards */}
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-[18px]" />)}
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-[28px]" />)}
         </div>
       </AthletePortalLayout>
     );
@@ -179,8 +179,8 @@ const AthleteProfile = () => {
               <StatCard label={tp.stats.compliance} value={`${compliance}%`} sub={tp.stats.thisWeek} />
             </div>
 
-            <Card className="border-border/50">
-              <CardContent className="p-4 space-y-4">
+            <Card>
+              <CardContent className="p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <h3 className="font-display font-bold">{tp.hoursByModality}</h3>
                   <span className="text-xs text-muted-foreground ml-auto">{tp.stats.thisWeek}</span>
@@ -210,8 +210,8 @@ const AthleteProfile = () => {
 
             <TrainingLogCalendar assignments={assignments} />
 
-            <Card className="border-border/50">
-              <CardContent className="p-4 space-y-3">
+            <Card>
+              <CardContent className="p-5 space-y-3">
                 <h3 className="font-display font-bold">{tp.lifetimeSummary}</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <SummaryStat label={tp.workoutsCompleted} value={String(completed.length)} />
@@ -332,15 +332,15 @@ const AthleteCard = ({
 
   return (
     <GlassSurface
-      className="relative overflow-hidden rounded-3xl border bg-card p-4"
+      className="p-5"
       style={{ backgroundImage: "radial-gradient(120% 90% at 100% 0%, hsl(var(--primary) / 0.16), transparent 55%)" }}
     >
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="icon"
         onClick={onSettings}
-        className="absolute right-3 top-3 h-11 w-11 rounded-full"
+        className="absolute right-4 top-4"
         aria-label={t.settings.title}
       >
         <Settings className="h-5 w-5" />
@@ -417,7 +417,7 @@ const Kpi = ({ value, label }: { value: React.ReactNode; label: string }) => (
 );
 
 const StatCard = ({ label, value, sub }: { label: string; value: string; sub: string }) => (
-  <Card className="border-border/50">
+  <Card>
     <CardContent className="p-3 text-center">
       <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">{label}</p>
       <p className="font-display text-2xl font-extrabold leading-none mt-1">{value}</p>
@@ -427,7 +427,7 @@ const StatCard = ({ label, value, sub }: { label: string; value: string; sub: st
 );
 
 const SummaryStat = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-xl bg-muted/30 p-3">
+  <div className="rounded-2xl bg-foreground/5 p-3">
     <p className="text-xs text-muted-foreground">{label}</p>
     <p className="font-display text-xl font-extrabold mt-0.5">{value}</p>
   </div>
@@ -466,7 +466,7 @@ const ModalityBar = ({
           <Icon className="h-3.5 w-3.5" style={{ color: accent }} />
         </div>
         <span className="font-semibold text-sm">{label}</span>
-        <span className="ml-auto text-xs font-mono tabular-nums">
+        <span className="ml-auto text-sm tabular-nums">
           <span className="font-bold">{formatHours(completed)}</span>
           <span className="text-muted-foreground"> / {formatHours(planned)}</span>
         </span>
@@ -482,7 +482,7 @@ const ModalityBar = ({
 };
 
 const EmptyState = ({ text }: { text: string }) => (
-  <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-border/60 bg-muted/20">
+  <div className="text-center py-12 px-4 rounded-[28px] border border-dashed border-border/60 bg-muted/20">
     <p className="text-sm text-muted-foreground">{text}</p>
   </div>
 );

@@ -52,7 +52,7 @@ function BigValue({ id, value, suggested, unit, label, step, decimal, onChange, 
 }) {
   const shown = value || suggested || "";
   return (
-    <Card className="flex items-center gap-2 rounded-[28px] p-2">
+    <Card className="flex items-center gap-2 p-2">
       <Button type="button" variant="outline" size="icon" aria-label={`−${step} ${unit}`} onClick={() => onStep(-step)} className="!h-14 !w-14 shrink-0 [&_svg]:!size-6">
         <Minus />
       </Button>
@@ -192,12 +192,13 @@ export function SetFocus({
           />
         )}
         {timed ? (
-          <Card className="relative overflow-hidden rounded-[28px] py-3 text-center" role="timer">
+          <Card className="py-3 text-center" role="timer">
+            <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]">
             <span
-              aria-hidden
               className="absolute inset-0 origin-left bg-primary/20 transition-transform duration-300 ease-linear"
               style={{ transform: `scaleX(${holdEndsAt ? Math.min(1, 1 - (holdEndsAt - now) / (holdSeconds * 1000)) : 0})` }}
             />
+            </span>
             <span className="relative font-display text-5xl font-extrabold tabular-nums">{formatHold(holdLeft)}</span>
           </Card>
         ) : holdSeconds ? null : (

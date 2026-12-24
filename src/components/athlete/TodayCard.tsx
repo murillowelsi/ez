@@ -30,7 +30,7 @@ const accentVar = (state: TodayState) =>
 
 /**
  * Today's workout as the hero of the athlete Home (docs/design/home-athlete §2.2):
- * the feed's workout card language at full size with a 52 px main action.
+ * the feed's workout card language at full size with one full-width main action.
  * States: in progress (draft on this phone), planned ("1 of 2"), done, rest day.
  */
 export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) {
@@ -39,7 +39,6 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
   const accent = accentVar(state);
   const style: CSSProperties = {
     backgroundImage: `radial-gradient(130% 100% at 100% 0%, hsl(var(${accent}) / var(--wc-glow)) 0%, transparent 58%)`,
-    borderColor: `hsl(var(${accent}) / 0.35)`,
   };
 
   const nextLine = (next?: AssignmentWithWorkout) =>
@@ -54,7 +53,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
       role="region"
       style={style}
       aria-label={tt.label}
-      className="relative overflow-hidden rounded-3xl border bg-workout-card p-4 text-card-foreground [--wc-glow:0.14] dark:[--wc-glow:0.30]"
+      className="p-5 [--wc-glow:0.14] dark:[--wc-glow:0.30]"
     >
       {state.kind === "inProgress" && (
         <>
@@ -76,18 +75,18 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
             {tt.resume}
           </MainAction>
           <SubActions>
-            <GlassButton material="clear" onClick={() => onDiscard(state.assignment)} className="!h-10 !px-3 !text-[13px] font-semibold">
+            <GlassButton material="clear" onClick={() => onDiscard(state.assignment)} className="font-semibold">
               {tt.discard}
             </GlassButton>
             {state.moreToday > 0 ? (
-              <GlassButton asChild material="clear" className="!h-10 min-w-0 gap-0.5 !px-3 !text-[13px] font-semibold">
+              <GlassButton asChild material="clear" className="min-w-0 gap-0.5 font-semibold">
                 <Link to="/athlete/calendar">
                   {(state.moreToday === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.moreToday))}
                   <ChevronRight className="h-4 w-4" aria-hidden />
                 </Link>
               </GlassButton>
             ) : (
-              <GlassButton asChild material="clear" className="!h-10 !px-3 !text-[13px] font-semibold">
+              <GlassButton asChild material="clear" className="font-semibold">
                 <Link to={`/athlete/workout/${state.assignment.id}`}>{tt.view}</Link>
               </GlassButton>
             )}
@@ -116,7 +115,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
             material="clear"
             size="lg"
             onClick={onLogExtra}
-            className="mt-4 !h-[52px] w-full gap-2 text-base font-bold"
+            className="mt-4 w-full gap-2 text-base font-bold"
           >
             <Plus className="h-[18px] w-[18px]" aria-hidden />
             {t.athlete.home.logExtra}
@@ -173,23 +172,23 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
       >
         {isStrength ? tt.start : tt.open}
       </MainAction>
-      <SubActions>
-        {isStrength ? (
-          <GlassButton asChild material="clear" className="!h-10 !px-3 !text-[13px] font-semibold">
-            <Link to={`/athlete/workout/${assignment.id}`}>{tt.view}</Link>
-          </GlassButton>
-        ) : (
-          <span />
-        )}
-        {state.more > 0 && (
-          <GlassButton asChild material="clear" className="!h-10 min-w-0 gap-0.5 !px-3 !text-[13px] font-semibold">
-          <Link to="/athlete/calendar">
-            {(state.more === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.more))}
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-          </GlassButton>
-        )}
-      </SubActions>
+      {(isStrength || state.more > 0) && (
+        <SubActions>
+          {isStrength ? (
+            <GlassButton asChild material="clear" className="font-semibold">
+              <Link to={`/athlete/workout/${assignment.id}`}>{tt.view}</Link>
+            </GlassButton>
+          ) : null}
+          {state.more > 0 && (
+            <GlassButton asChild material="clear" className="min-w-0 gap-0.5 font-semibold">
+            <Link to="/athlete/calendar">
+              {(state.more === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.more))}
+              <ChevronRight className="h-4 w-4" aria-hidden />
+            </Link>
+            </GlassButton>
+          )}
+        </SubActions>
+      )}
     </>
   );
 }
@@ -240,12 +239,9 @@ function DoneBody({
           ))}
         </div>
       )}
-      <Link
-        to={`/athlete/activity/${assignment.id}`}
-        className="mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border bg-surface-2 text-base font-bold transition-colors hover:bg-accent"
-      >
-        {tt.viewSummary}
-      </Link>
+      <GlassButton asChild material="clear" size="lg" className="mt-4 w-full text-base font-bold">
+        <Link to={`/athlete/activity/${assignment.id}`}>{tt.viewSummary}</Link>
+      </GlassButton>
     </>
   );
 }
@@ -273,7 +269,7 @@ const Meta = ({ children }: { children: ReactNode }) => <p className="mt-1 text-
 
 function MainAction({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <GlassButton asChild material="tinted" tint={1} size="lg" className="mt-4 !h-[52px] w-full gap-2 bg-primary text-base font-bold text-primary-foreground">
+    <GlassButton asChild material="tinted" tint={1} size="lg" className="mt-4 w-full gap-2 bg-primary text-base font-bold text-primary-foreground">
       <Link to={to}>
         {icon}
         {children}

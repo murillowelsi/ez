@@ -802,7 +802,7 @@ const AthleteWorkoutView = () => {
           )}
 
           {workout.notes?.trim() && (
-            <Card className="rounded-[28px] px-5 py-4">
+            <Card className="px-5 py-4">
               <p className="text-sm font-semibold text-primary-ink">{t.athlete.workoutView.fromCoach}</p>
               <p className="mt-0.5 whitespace-pre-wrap">{workout.notes}</p>
             </Card>

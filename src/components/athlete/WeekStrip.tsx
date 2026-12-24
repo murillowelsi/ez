@@ -40,7 +40,7 @@ export function WeekStrip({ week, selected, onSelectDay, showHeader = true, summ
           </Link>
         </div>
       )}
-      <GlassSurface className="rounded-[18px] border bg-card p-3">
+      <GlassSurface className="p-3">
         <ol className="grid grid-cols-7 gap-1">
           {week.days.map((day) => (
             <li key={day.date.toISOString()}>
@@ -79,9 +79,9 @@ function DayCell({ day, highlighted, onSelect }: { day: WeekDay; highlighted: bo
     .replace("{{status}}", tw.status[day.status]);
 
   const cls = cn(
-    "flex w-full flex-col items-center rounded-xl pb-2 pt-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent/60",
+    "flex w-full flex-col items-center rounded-2xl pb-2 pt-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-accent/60",
     "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-    highlighted && "bg-surface-2 outline-solid outline-2 -outline-offset-2 outline-primary",
+    highlighted && "bg-foreground/5 outline-solid outline-2 -outline-offset-2 outline-primary",
     day.isToday && !highlighted && "text-foreground"
   );
   const body = (

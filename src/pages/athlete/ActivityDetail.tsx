@@ -173,7 +173,7 @@ const ActivityDetail = () => {
 
         <div className="grid grid-cols-2 gap-3">
           {metrics.map((m, i) => (
-            <Card key={i} className="border-border/50 last:odd:col-span-2">
+            <Card key={i} className="last:odd:col-span-2">
               <CardContent className="p-4 space-y-1">
                 <div className="flex items-center gap-1.5 text-muted-foreground">
                   <m.icon className="h-3.5 w-3.5" />
@@ -217,7 +217,7 @@ const ActivityDetail = () => {
                   return (
                     <div key={i} className="flex items-center justify-between text-sm py-2 border-b border-border/30 last:border-0">
                       <span>{t.workoutMeta.stages[stage.type] ?? stage.type}</span>
-                      <span className="font-medium font-mono">
+                      <span className="font-semibold tabular-nums">
                         {s.time != null
                           ? formatTimeShort(s.time)
                           : s.reps

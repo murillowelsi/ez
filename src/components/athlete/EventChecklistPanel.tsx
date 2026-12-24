@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { Button } from "@/components/glass/AppButton";
 import { GrBike, GrRun, GrSwim } from "react-icons/gr";
@@ -241,7 +242,7 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
 
   if (needsPreset) {
     return (
-      <div className="space-y-3 rounded-lg border p-4">
+      <Card className="space-y-3 p-5">
         <div className="flex items-center gap-2">
           <ClipboardList className="h-5 w-5 text-primary" />
           <h3 className="font-semibold">{tec.title}</h3>
@@ -259,13 +260,13 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </Card>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border p-4 space-y-3">
+      <Card className="space-y-3 p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ClipboardList className="h-5 w-5 text-primary" />
@@ -301,7 +302,7 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
             {tec.remove}
           </Button>
         </div>
-      </div>
+      </Card>
 
       <ResponsiveConfirm
         open={confirmDelete}
@@ -318,7 +319,7 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
         const cat = section.category ?? "custom";
         const Icon = categoryIcon[cat];
         return (
-          <div key={section.id} className="rounded-lg border p-3 space-y-2">
+          <Card key={section.id} className="space-y-2 p-4">
             <div className="flex items-center gap-2">
               <span className={`p-1.5 rounded-md ${categoryColor[cat]}`}>
                 <Icon className="h-4 w-4" />
@@ -401,7 +402,7 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
                 {tec.addItem}
               </Button>
             )}
-          </div>
+          </Card>
         );
       })}
 

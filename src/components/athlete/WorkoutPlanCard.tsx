@@ -28,7 +28,7 @@ export function WorkoutPlanCard({ workout, date }: { workout: Workout; date?: Da
   const stepCount = workout.stages?.length ?? 0;
 
   return (
-    <GlassSurface style={style} className="rounded-3xl border bg-workout-card p-4 text-card-foreground [--wc-glow:0.14] dark:[--wc-glow:0.30]">
+    <GlassSurface style={style} className="p-5 [--wc-glow:0.14] dark:[--wc-glow:0.30]">
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/80">
         <span
           className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px]"

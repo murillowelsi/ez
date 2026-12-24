@@ -71,7 +71,7 @@ export function LeaveTestimonialBanner({ mode }: LeaveTestimonialBannerProps) {
   if (mode === "nudge") {
     if (myTestimonial || snoozed || !user) return null;
     return (
-      <GlassSurface className="flex items-center gap-2.5 rounded-2xl border border-dashed bg-card py-1 pl-3.5 pr-1 text-sm">
+      <GlassSurface className="flex items-center gap-2.5 py-1 pl-4 pr-1.5 text-sm">
         <MessageSquareQuote className="h-[18px] w-[18px] shrink-0 text-primary-ink" aria-hidden />
         <Link
           to="/athlete/testimonial"
@@ -103,24 +103,22 @@ export function LeaveTestimonialBanner({ mode }: LeaveTestimonialBannerProps) {
   return (
     <Link
       to="/athlete/testimonial"
-      className="block rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="block rounded-[28px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <Card className="relative overflow-hidden bg-linear-to-br from-primary to-primary/80 border-primary/40 shadow-md hover:shadow-xl transition-all text-primary-foreground">
-        <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute -bottom-8 -left-4 h-20 w-20 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative flex items-center gap-3 p-4">
-          <div className="p-2 rounded-xl bg-white/20 backdrop-blur-xs shrink-0 ring-1 ring-white/30">
-            <MessageSquareQuote className="h-5 w-5 text-primary-foreground" />
+      <Card>
+        <div className="flex items-center gap-3 p-4">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary-ink">
+            <MessageSquareQuote className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="font-display font-bold text-base leading-tight truncate">
               {ctaLabel}
             </h3>
-            <p className="text-xs text-primary-foreground/85 mt-0.5 line-clamp-2">
+            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
               {hintCopy}
             </p>
           </div>
-          <ChevronRight className="h-4 w-4 text-primary-foreground/90 shrink-0" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
         </div>
       </Card>
     </Link>

@@ -5,6 +5,7 @@ import { ListItemCard } from "@/components/shared/ListItemCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/glass/AppButton";
 import { Card, CardContent } from "@/components/ui/card";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -14,14 +15,13 @@ import { getUserById } from "@/services/usersService";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
-import { workoutLabels } from "@/utils/workoutLabels";
 import { formatDistance } from "@/utils/activityFormat";
 import { GrSwim, GrBike, GrRun } from "react-icons/gr";
 import {
   Check,
   ChevronRight,
   Dumbbell,
-  EllipsisVertical,
+  Ellipsis,
   Heart,
   Loader2,
   MapPin,
@@ -58,13 +58,6 @@ const workoutTypeColors: Record<string, string> = {
   cycling: "#22c55e",
   swimming: "#06b6d4",
   strength: "#f97316",
-};
-
-const filterColors: Record<string, string> = {
-  all: "hsl(var(--primary))",
-  pending: "#f59e0b",
-  completed: "#22c55e",
-  skipped: "#ef4444",
 };
 
 const AthleteWorkoutsList = () => {
@@ -165,12 +158,7 @@ const AthleteWorkoutsList = () => {
   const firstOverdueId = filter === "pending" ? filteredAssignments.find(isOverdue)?.id : undefined;
 
   // Stats
-  const totalWorkouts = assignments.length;
-  const completedWorkouts = assignments.filter((a) => a.completedAt).length;
-  const skippedWorkouts = assignments.filter((a) => a.skipped).length;
   const pendingWorkouts = assignments.filter((a) => !a.completedAt && !a.skipped).length;
-  const completionRate =
-    totalWorkouts > 0 ? Math.round((completedWorkouts / totalWorkouts) * 100) : 0;
 
   if (loading) {
     return (
@@ -182,42 +170,29 @@ const AthleteWorkoutsList = () => {
 
   return (
     <AthletePortalLayout title={t.athlete.workouts.title}>
-      <div className="p-4 space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4 p-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t.athlete.workouts.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8 h-8 text-base md:text-sm rounded-full"
+            className="rounded-full pl-10 text-base"
           />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-          {([
-            { key: "all",       label: t.athlete.workouts.tabAll,     count: totalWorkouts },
-            { key: "pending",   label: t.athlete.workouts.tabPending,  count: pendingWorkouts },
-            { key: "completed", label: t.athlete.workouts.tabDone,     count: completedWorkouts },
-            { key: "skipped",   label: t.athlete.workouts.tabNotDone,  count: skippedWorkouts },
-          ] as const).map(({ key, label, count }) => {
-            const isActive = filter === key;
-            const color = filterColors[key];
-            return (
-              <button
-                key={key}
-                onClick={() => setFilter(key)}
-                className="flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all border"
-                style={isActive
-                  ? { backgroundColor: color, color: "#fff", borderColor: "transparent" }
-                  : { backgroundColor: "transparent", color: "hsl(var(--muted-foreground))", borderColor: "hsl(var(--border))" }
-                }
-              >
-                {label}
-                <span className="ml-0.5 text-[10px] opacity-75">{count}</span>
-              </button>
-            );
-          })}
-        </div>
+        <GlassTabs
+          aria-label={t.athlete.workouts.title}
+          value={filter}
+          onValueChange={(v) => setFilter(v as typeof filter)}
+          options={[
+            { value: "all", label: t.athlete.workouts.tabAll },
+            { value: "pending", label: `${t.athlete.workouts.tabPending}${pendingWorkouts ? ` ${pendingWorkouts}` : ""}` },
+            { value: "completed", label: t.athlete.workouts.tabDone },
+            { value: "skipped", label: t.athlete.workouts.tabNotDone },
+          ]}
+          className="!flex w-full [&>:not(canvas):not(svg)]:min-w-0 [&>:not(canvas):not(svg)]:flex-1 [&>:not(canvas):not(svg)]:!px-0"
+        />
 
         {/* Workouts List */}
         {filteredAssignments.length === 0 ? (
@@ -244,7 +219,7 @@ const AthleteWorkoutsList = () => {
               const color = isCompleted ? "#22c55e" : isSkipped ? "#ef4444" : (workoutTypeColors[workout.type] ?? "#8b5cf6");
               const badgeLabel = isCompleted
                 ? (assignment.completionPercentage != null ? `${assignment.completionPercentage}%` : t.athlete.workouts.done)
-                : isSkipped ? t.athlete.workouts.notDone : workoutLabels(t).type(workout.type);
+                : undefined;
               return (
                 <Fragment key={assignment.id}>
                 {assignment.id === firstOverdueId && (
@@ -311,13 +286,11 @@ const AthleteWorkoutsList = () => {
                     </div>
                   }
                   right={
-                    <Badge
-                      variant="outline"
-                      className="text-xs font-normal border-transparent"
-                      style={{ backgroundColor: `${color}18`, color }}
-                    >
-                      {badgeLabel}
-                    </Badge>
+                    badgeLabel && (
+                      <Badge variant="outline" className="border-transparent text-xs font-semibold" style={{ backgroundColor: `${color}18`, color }}>
+                        {badgeLabel}
+                      </Badge>
+                    )
                   }
                   actions={
                     <ActionMenu
@@ -329,10 +302,10 @@ const AthleteWorkoutsList = () => {
                         { icon: Trash2, label: t.athlete.workouts.removeExtra, onClick: () => setRemoving(assignment), destructive: true, hidden: !assignment.selfLogged },
                       ]}
                     >
-                      <Button type="button" variant="outline" size="icon" className="!h-9 w-9 shrink-0" aria-label={`${t.common.actions}: ${workout.name}`}>
+                      <Button type="button" variant="outline" size="icon" className="shrink-0" aria-label={`${t.common.actions}: ${workout.name}`}>
                       {actioning === assignment.id
                         ? <Loader2 className="h-4 w-4 animate-spin" />
-                        : <EllipsisVertical className="h-4 w-4" />}
+                        : <Ellipsis className="h-4 w-4" />}
                     </Button>
                     </ActionMenu>
                   }

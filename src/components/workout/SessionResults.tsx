@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { nameInWorkout } from "@/data/openReps";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -80,7 +81,7 @@ export function SessionResults({ assignment, history = [], compact, hideStats, s
         <>
           {/* Effort + note */}
           {hasFeedback ? (
-            <div className="rounded-xl border p-3 space-y-2">
+            <Card className="space-y-2 p-4">
               {assignment.rpe !== undefined && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-medium text-muted-foreground">{tr.effort}</span>
@@ -99,7 +100,7 @@ export function SessionResults({ assignment, history = [], compact, hideStats, s
                   </p>
                 </div>
               )}
-            </div>
+            </Card>
           ) : (
             showMissingFeedback && <p className="text-xs text-muted-foreground">{tr.noFeedback}</p>
           )}
@@ -137,12 +138,12 @@ export function SessionResults({ assignment, history = [], compact, hideStats, s
                   {progress.map((ex, exIndex) =>
                     !ex.sets.some((set) => set.completed || set.reps || set.weight) ? (
                       // Untouched exercise: one muted line instead of a row per empty set
-                      <div key={exIndex} className="flex items-center justify-between rounded-xl border border-dashed px-3 py-2 text-sm text-muted-foreground">
+                      <div key={exIndex} className="flex items-center justify-between rounded-2xl border border-dashed px-4 py-2.5 text-sm text-muted-foreground">
                         <span className="truncate">{nameOf(ex.exerciseId)}</span>
                         <span className="text-xs shrink-0">{tr.skippedExercise}</span>
                       </div>
                     ) : (
-                    <div key={exIndex} className="rounded-xl border p-3">
+                    <Card key={exIndex} className="p-4">
                       <p className="text-sm font-semibold mb-1.5">{nameOf(ex.exerciseId)}</p>
                       <div className="space-y-1">
                         {ex.sets.map((set, i) => {
@@ -172,7 +173,7 @@ export function SessionResults({ assignment, history = [], compact, hideStats, s
                           );
                         })}
                       </div>
-                    </div>
+                    </Card>
                     )
                   )}
                 </div>

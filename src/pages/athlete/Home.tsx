@@ -4,7 +4,6 @@ import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { LeaveTestimonialBanner } from "@/components/athlete/LeaveTestimonialBanner";
 import { PushInvite } from "@/components/push/PushInvite";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -141,8 +140,8 @@ const AthleteHome = () => {
         {nextAfterToday && (
           <section aria-labelledby="home-next-title">
             <h2 id="home-next-title" className="mb-2 px-1 text-base font-bold">{th.nextTitle}</h2>
-            <GlassSurface className="rounded-[18px] border bg-card">
-            <Link to={`/athlete/workout/${nextAfterToday.id}`} className="flex items-center gap-3 p-3">
+            <GlassSurface>
+            <Link to={`/athlete/workout/${nextAfterToday.id}`} className="flex items-center gap-3 p-4">
               <span
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
                 style={{
@@ -164,35 +163,27 @@ const AthleteHome = () => {
           </section>
         )}
 
-        {/* Events — same card pattern as the sections above; "+" is the one add action */}
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">{t.athlete.events.title}</CardTitle>
-              <Button type="button" variant="ghost" size="icon"
-                onClick={() => setEventSheetOpen(true)}
-                className="h-10 w-10 rounded-full"
-                aria-label={t.athlete.events.addAriaLabel}
-              >
-                <Plus className="h-5 w-5" />
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {nextEvent ? (
-              <Link to="/athlete/profile?tab=events" className="block">
-                <EventCard event={nextEvent} compact />
-              </Link>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t.athlete.events.empty}</p>
-            )}
-            {upcomingEvents.length > 1 && (
-              <Link to="/athlete/profile?tab=events" className="block text-xs text-primary font-semibold pt-1">
-                {t.athlete.events.seeMore.replace("{{count}}", String(upcomingEvents.length - 1))}
-              </Link>
-            )}
-          </CardContent>
-        </Card>
+        {/* Events: the event itself is the card, so the title and "+" stand above it like the sections before */}
+        <section aria-labelledby="home-events-title">
+          <div className="mb-2 flex items-center justify-between pl-1">
+            <h2 id="home-events-title" className="text-base font-bold">{t.athlete.events.title}</h2>
+            <Button type="button" variant="outline" size="icon" onClick={() => setEventSheetOpen(true)} aria-label={t.athlete.events.addAriaLabel}>
+              <Plus className="h-5 w-5" />
+            </Button>
+          </div>
+          {nextEvent ? (
+            <Link to="/athlete/profile?tab=events" className="block">
+              <EventCard event={nextEvent} compact />
+            </Link>
+          ) : (
+            <p className="rounded-[28px] border border-dashed px-4 py-3.5 text-sm text-muted-foreground">{t.athlete.events.empty}</p>
+          )}
+          {upcomingEvents.length > 1 && (
+            <Link to="/athlete/profile?tab=events" className="block px-1 pt-2 text-[13px] font-semibold text-primary-ink">
+              {t.athlete.events.seeMore.replace("{{count}}", String(upcomingEvents.length - 1))}
+            </Link>
+          )}
+        </section>
 
         {/* Testimonial: one dismissible line at the very end */}
         <LeaveTestimonialBanner mode="nudge" />

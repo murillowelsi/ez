@@ -79,8 +79,8 @@ const DefaultActivityCard = ({ assignment, athleteName, athletePhotoURL, href, h
   }
 
   return (
-    <GlassSurface className="group bg-card rounded-2xl border border-border/50 overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
-    <Link to={href ?? `/athlete/activity/${assignment.id}`} className="block">
+    <GlassSurface className="group">
+    <Link to={href ?? `/athlete/activity/${assignment.id}`} className="block overflow-hidden rounded-[inherit]">
       <div className="flex">
         <div className="w-1.5 shrink-0" style={{ background: accentColor }} aria-hidden />
         <div className="flex-1 p-4 space-y-3">
@@ -149,17 +149,16 @@ const CompactActivityCard = ({ assignment, allAssignments, href }: Props) => {
 
   const style: CSSProperties = {
     backgroundImage: `radial-gradient(130% 120% at 100% 0%, hsl(var(--sport-${sport}) / var(--wc-glow)) 0%, transparent 55%)`,
-    borderColor: `hsl(var(--sport-${sport}) / 0.3)`,
   };
 
   return (
     <GlassSurface
       style={style}
-      className="relative overflow-hidden rounded-[18px] border bg-workout-card text-card-foreground transition-colors [--wc-glow:0.14] dark:[--wc-glow:0.30] hover:bg-accent/40"
+      className="[--wc-glow:0.14] dark:[--wc-glow:0.30]"
     >
     <Link
       to={href ?? `/athlete/activity/${assignment.id}`}
-      className="block rounded-[inherit] px-3.5 py-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      className="block rounded-[inherit] px-5 py-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.07em] text-foreground/80">
         <span
@@ -198,12 +197,12 @@ const CompactActivityCard = ({ assignment, allAssignments, href }: Props) => {
       </div>
 
       {records > 0 ? (
-        <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-extrabold text-primary-ink dark:bg-primary dark:text-primary-foreground">
+        <span className="absolute bottom-4 right-5 flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-extrabold text-primary-ink dark:bg-primary dark:text-primary-foreground">
           <Trophy className="h-[11px] w-[11px]" aria-hidden />
           {records > 1 ? `${records} PR` : "PR"}
         </span>
       ) : partial ? (
-        <span className="absolute bottom-3 right-3 rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-bold text-warning-ink">
+        <span className="absolute bottom-4 right-5 rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-bold text-warning-ink">
           {assignment.completionPercentage}%
         </span>
       ) : null}

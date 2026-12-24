@@ -9,11 +9,8 @@ const Card = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <GlassSurface
     ref={ref}
-    // `ui-glass`: the glass finish from the stylesheet, where the card does not draw its own glass
-    className={cn(
-      "ui-glass rounded-lg border bg-card text-card-foreground shadow-xs",
-      className
-    )}
+    panelClassName="rounded-lg shadow-xs"
+    className={className}
     {...props}
   />
 ))

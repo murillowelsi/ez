@@ -2,6 +2,9 @@ import { GlassSurface } from "@/components/glass/GlassSurface";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 
+/** In the coach's lists: denser corners, and a border that answers the pointer */
+const PANEL = "rounded-xl transition-all hover:border-primary/50 hover:shadow-md";
+
 interface ListItemCardProps {
   icon?: React.ReactNode;
   iconClassName?: string;
@@ -77,8 +80,9 @@ export function ListItemCard({
     );
     return (
       <GlassSurface
+        panelClassName={PANEL}
         className={cn(
-          "flex min-w-0 items-center gap-3 rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
+          "flex min-w-0 items-center gap-3",
           compact ? "p-3" : "p-4",
           className
         )}
@@ -89,10 +93,6 @@ export function ListItemCard({
     );
   }
 
-  const shellClass = cn(
-    "rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all",
-    className
-  );
   const rowClass = cn("flex w-full items-center gap-3 text-left", compact ? "p-3" : "p-4");
   const content = (
     <>
@@ -103,7 +103,7 @@ export function ListItemCard({
   );
 
   return (
-    <GlassSurface className={shellClass}>
+    <GlassSurface panelClassName={PANEL} className={className}>
       {to ? (
         <Link to={to} className={rowClass}>{content}</Link>
       ) : onClick ? (

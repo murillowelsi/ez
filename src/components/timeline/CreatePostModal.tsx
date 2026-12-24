@@ -494,7 +494,7 @@ export function CreatePostModal({
         {isMobile && photos.length === 0 && (
           <div className={cn("flex flex-col gap-3 px-4", workoutSummary ? "pt-4" : "pt-1", photoCard && "flex-1")}>
             {photoCard && (
-              <Card className="relative min-h-52 flex-1 overflow-hidden rounded-[28px]">
+              <Card className="relative min-h-52 flex-1">
                 <button type="button" disabled={submitting} onClick={() => galleryInputRef.current?.click()} className="absolute inset-0 flex flex-col items-center justify-center gap-4">
                   <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 text-primary-ink">
                     <ImagePlus className="h-9 w-9" aria-hidden />

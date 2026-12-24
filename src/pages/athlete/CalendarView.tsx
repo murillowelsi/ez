@@ -198,7 +198,7 @@ const AthleteCalendarView = () => {
         {view === "week" ? (
           <WeekStrip week={week} selected={selected} onSelectDay={(d) => setState({ d })} showHeader={false} summary={null} />
         ) : (
-          <GlassSurface className="rounded-[18px] border bg-card p-2">
+          <GlassSurface className="p-3">
             <MonthGrid days={month} selected={selected} onSelect={(d) => setState({ d })} raceDays={events.map((e) => e.eventDate)} />
           </GlassSurface>
         )}
@@ -279,10 +279,9 @@ function DaySection({
         return (
           <GlassSurface
             key={race.id}
-            className="rounded-2xl border bg-card transition-colors hover:bg-accent/40"
             style={{ backgroundImage: "radial-gradient(120% 100% at 100% 0%, hsl(var(--sport-strength) / 0.16), transparent 60%)" }}
           >
-            <Link to={`/athlete/events/${race.id}`} className="flex items-center gap-3 p-3">
+            <Link to={`/athlete/events/${race.id}`} className="flex items-center gap-3 p-4">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sport-strength/15 text-sport-strength">
               <Flag className="h-5 w-5" aria-hidden />
             </span>
@@ -309,7 +308,7 @@ function DaySection({
           <button
             type="button"
             onClick={onLogExtra}
-            className="flex min-h-[52px] w-full flex-wrap items-center gap-x-2 rounded-2xl border border-dashed px-3 py-2 text-left text-sm transition-colors hover:border-primary/50"
+            className="flex min-h-[52px] w-full flex-wrap items-center gap-x-2 rounded-[28px] border border-dashed px-4 py-2 text-left text-sm transition-colors hover:border-primary/50"
           >
             <span className="font-semibold">{tc.freeDay}</span>
             <span aria-hidden className="text-muted-foreground">·</span>
@@ -319,7 +318,7 @@ function DaySection({
             </span>
           </button>
         ) : (
-          <p className="rounded-2xl border border-dashed px-3 py-3.5 text-sm text-muted-foreground">{tc.freeDay}</p>
+          <p className="rounded-[28px] border border-dashed px-4 py-3.5 text-sm text-muted-foreground">{tc.freeDay}</p>
         ))}
 
       {/* A past day with workouts can still get an extra session (today has the top-bar button) */}
@@ -344,7 +343,7 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
   const startTo = w.type === "strength" ? `/athlete/workout/${assignment.id}/session` : `/athlete/workout/${assignment.id}`;
 
   return (
-    <GlassSurface className="flex items-center gap-3 rounded-2xl border bg-card p-3">
+    <GlassSurface className="flex items-center gap-3 p-4">
       <Link to={`/athlete/workout/${assignment.id}`} className="flex min-w-0 flex-1 items-center gap-3">
         <span
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
@@ -367,7 +366,7 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
         </span>
       </Link>
       {canStart ? (
-        <GlassButton asChild material="tinted" tint={1} className="!h-10 shrink-0 gap-1.5 bg-primary !px-3.5 text-sm font-bold text-primary-foreground">
+        <GlassButton asChild material="tinted" tint={1} className="shrink-0 gap-1.5 bg-primary text-sm font-bold text-primary-foreground">
           <Link to={startTo}>
             <Play className="h-4 w-4" fill="currentColor" aria-hidden />
             {tc.start}

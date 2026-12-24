@@ -8,7 +8,7 @@ export const isAppPath = (path: string) => /^\/(admin|athlete|join|login)(\/|$)/
 /** Set by windows and confirmations: what is inside them is liquid glass on every screen size */
 export const GlassUIContext = createContext(false);
 
-/** True on phones inside the app, and in its windows: the base components draw themselves in liquid glass */
+/** True in the athlete app, on phones in the coach's portal, and in windows: the base components draw themselves in liquid glass */
 export function useGlassUI() {
   const inWindow = useContext(GlassUIContext);
   // Read straight away, so a field is not swapped for another one after it has mounted
@@ -22,5 +22,6 @@ export function useGlassUI() {
     return () => query.removeEventListener("change", update);
   }, []);
 
-  return (phone || inWindow) && isAppPath(window.location.pathname);
+  const path = window.location.pathname;
+  return isAppPath(path) && (phone || inWindow || path.startsWith("/athlete"));
 }

@@ -150,6 +150,8 @@ Base de **4 px** (a escala padrão do Tailwind). Use só estes passos: `1 (4) ·
 | `rounded-3xl` | 24 | sheet (cantos de cima), mídia no site |
 | `rounded-full` | — | avatar, FAB, botão de vidro circular, pílula de status |
 
+**App do atleta (dez/2026):** os cards são o `GlassCard` da Liquid Glass, via `GlassSurface` ou `Card`, em todos os tamanhos de tela. Cantos (28 px), contorno, fundo e sombra são do card: `className` leva só layout e espaçamento. Nunca `overflow-hidden` no card (corta o contorno e a sombra; o que segue os cantos vai numa caixa interna com `rounded-[inherit]`), nem card dentro de card. Botões usam o `size` da lib (40 ou 48 px), sem altura forçada.
+
 Não use `rounded-xl` (12 px no Tailwind = igual a `lg`, o que gera dúvida). Elementos aninhados: o raio interno é o raio externo menos o padding (por exemplo, um card `2xl` com `p-1` leva uma imagem `rounded-[12px]`).
 
 ---

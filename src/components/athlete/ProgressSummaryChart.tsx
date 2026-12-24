@@ -161,7 +161,7 @@ export const ProgressSummaryChart = ({
   );
 
   return (
-    <Card className={cn("border-border/50", fill && "h-full min-h-0")}>
+    <Card className={cn(fill && "h-full min-h-0")}>
       <CardContent className={cn("p-4", fill ? "flex h-full min-h-0 flex-col gap-3" : "space-y-4")}>
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h3 className={cn("font-display font-bold", fill && "mr-auto")}>{tp.progressSummary}</h3>

@@ -58,7 +58,7 @@ export function RestFocus({ remainingSec, durationSec, done, isRecord, next, onA
         <Button type="button" variant="outline" aria-label={ts.restAdd} onClick={() => onAdjust(15)} className="!h-12 w-24 rounded-full !text-base font-bold tabular-nums">+15</Button>
       </div>
 
-      <Card className="flex items-center gap-3 rounded-[28px] p-3">
+      <Card className="flex items-center gap-3 p-3">
         {next.thumb}
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{ts.upNext}</p>

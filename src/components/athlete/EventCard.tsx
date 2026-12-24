@@ -46,13 +46,9 @@ const EventCard = ({ event, onClick, compact, hidePastLabel }: Props) => {
   return (
     <Card
       onClick={onClick}
-      className={cn(
-        "overflow-hidden border-border/50 transition-all duration-300 cursor-pointer",
-        "hover:shadow-lg hover:border-primary/30",
-        compact && "shadow-xs"
-      )}
+      className="cursor-pointer"
     >
-      <div className="flex">
+      <div className="flex overflow-hidden rounded-[inherit]">
         <div
           className={cn(
             "flex flex-col items-center justify-center px-4 py-3 shrink-0 text-primary-foreground",
@@ -66,7 +62,7 @@ const EventCard = ({ event, onClick, compact, hidePastLabel }: Props) => {
           <Icon className="h-3.5 w-3.5 mt-1 opacity-80" />
         </div>
 
-        <div className="flex-1 p-3 min-w-0 flex items-center gap-2">
+        <div className="flex-1 p-4 min-w-0 flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="font-display font-bold text-base leading-tight truncate">{event.title}</h3>
             {!(isPast && hidePastLabel) && (

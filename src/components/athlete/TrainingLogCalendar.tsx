@@ -87,7 +87,7 @@ export const TrainingLogCalendar = ({
 
   if (mini) {
     return (
-      <Card className="h-full min-h-0 border-border/50">
+      <Card className="h-full min-h-0">
         <CardContent className="flex h-full min-h-0 flex-col p-4">
           <div className="flex items-center gap-1">
             <h3 className="mr-auto truncate font-display font-bold capitalize">{formatDate(cursor, "monthYear", language)}</h3>
@@ -143,7 +143,7 @@ export const TrainingLogCalendar = ({
   }
 
   return (
-    <Card className="border-border/50">
+    <Card>
       <CardContent className="p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display font-bold">{tp.trainingLog}</h3>

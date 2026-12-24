@@ -87,7 +87,7 @@ function ZoneCard({ kind, athleteId, saved, readOnly }: { kind: ZoneKind; athlet
   };
 
   return (
-    <Card className="border-border/50">
+    <Card>
       <CardContent className="space-y-3 p-4">
         <h3 className="flex items-center gap-2 text-base font-semibold">
           {sport && <SportIcon type={sport} className="h-4 w-4 shrink-0" style={{ color: `hsl(${color})` }} aria-hidden />}

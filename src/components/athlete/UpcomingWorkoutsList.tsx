@@ -42,7 +42,7 @@ const UpcomingWorkoutsList = ({ assignments, language }: Props) => {
 
   if (pending.length === 0) {
     return (
-      <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-border/60 bg-muted/20">
+      <div className="text-center py-12 px-4 rounded-[28px] border border-dashed border-border/60 bg-muted/20">
         <p className="text-sm text-muted-foreground">{t("Nenhum treino pendente.", "No pending workouts.")}</p>
       </div>
     );
@@ -70,8 +70,8 @@ const UpcomingWorkoutsList = ({ assignments, language }: Props) => {
               : formatDate(a.scheduledDate, "weekdayShort", language);
 
             return (
-              <GlassSurface key={a.id} className="group bg-card rounded-2xl border border-border/50 overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5">
-              <Link to={`/athlete/workout/${a.id}`} className="block">
+              <GlassSurface key={a.id} className="group">
+              <Link to={`/athlete/workout/${a.id}`} className="block overflow-hidden rounded-[inherit]">
                 <div className="flex items-stretch">
                   <div className="w-1.5 shrink-0" style={{ background: accent }} aria-hidden />
                   <div className="flex-1 p-3 flex items-center gap-3">
