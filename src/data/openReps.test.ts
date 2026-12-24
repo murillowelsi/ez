@@ -39,7 +39,7 @@ describe("openRepsFor", () => {
 
   it("returns null when there is no animation", () => {
     expect(openRepsFor({})).toBeNull();
-    expect(openRepsFor({ exerciseDbId: "fed:Ab_Roller" })).toBeNull();
+    expect(openRepsFor({ exerciseDbId: "fed:Zottman_Curl" })).toBeNull();
     expect(openRepsFor({ exerciseDbId: "fed:constructor" })).toBeNull();
   });
 
