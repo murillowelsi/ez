@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
+import { ignoreToastPress } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 
 const Drawer = ({
@@ -39,7 +40,7 @@ interface DrawerContentProps extends React.ComponentPropsWithoutRef<typeof Drawe
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
   DrawerContentProps
->(({ className, children, direction = "bottom", onOpenAutoFocus, ...props }, ref) => {
+>(({ className, children, direction = "bottom", onOpenAutoFocus, onInteractOutside, ...props }, ref) => {
   const contentRef = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => contentRef.current as HTMLDivElement)
 
@@ -48,6 +49,10 @@ const DrawerContent = React.forwardRef<
       <DrawerOverlay />
       <DrawerPrimitive.Content
         ref={contentRef}
+        onInteractOutside={(e) => {
+          onInteractOutside?.(e)
+          ignoreToastPress(e)
+        }}
         // vaul cancels Radix's open auto-focus, which leaves focus on the trigger
         // behind the overlay. Focus the sheet itself instead: screen readers land
         // inside it and no input grabs focus (no keyboard popping up on phones).

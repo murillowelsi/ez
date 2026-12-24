@@ -1,6 +1,6 @@
 import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
-import { toast } from "@/components/liquid-glass/glass-toast";
+import { toast } from "@/hooks/use-toast";
 import { SportIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,7 +80,7 @@ function ZoneCard({ kind, athleteId, saved, readOnly }: { kind: ZoneKind; athlet
       setDraft(null);
     } catch (error) {
       console.error("Error saving zones:", error);
-      toast(t.common.error, { description: tz.saveError });
+      toast({ title: t.common.error, description: tz.saveError, variant: "destructive" });
     } finally {
       setSaving(false);
     }

@@ -11,7 +11,7 @@ import { Chat, Message } from "@/types/chat";
 import { MessageSquarePlus, Plus, Search, MessageSquare } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
-import { toast } from "sonner";
+import { toast } from "@/hooks/use-toast";
 import { getPublicProfilesByRole } from "@/services/usersService";
 import type { PublicProfile } from "@/types/user";
 import { Button } from "@/components/glass/AppButton";
@@ -139,13 +139,13 @@ export default function AthleteChat() {
             openChat(chatObj.id);
         } catch (error) {
             console.error("Error starting chat:", error);
-            toast.error(t.athlete.chat.startChatError);
+            toast({ title: t.athlete.chat.startChatError, variant: "destructive" });
         }
     };
 
     const handleSendMessage = async (text: string, messageId: string) => {
         if (!selectedChat || !user) {
-            toast.error(t.athlete.chat.noActiveChat);
+            toast({ title: t.athlete.chat.noActiveChat, variant: "destructive" });
             throw new Error("no active chat");
         }
         // A failure is shown on the message bubble, with "Try again"

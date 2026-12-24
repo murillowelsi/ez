@@ -272,7 +272,7 @@ const StrengthWorkoutSession = () => {
           if (useDraft) {
             setStartedAt(draft.startedAt);
             if (resting) setRest(resting);
-            toast({ title: t.athlete.session.draftRestored });
+            toast({ title: t.athlete.session.draftRestored, type: "info" });
           } else {
             // Resuming a saved workout continues from its recorded time
             setStartedAt(Date.now() - (found.totalTime ?? 0) * 1000);
@@ -465,7 +465,7 @@ const StrengthWorkoutSession = () => {
       setStartedAt(null);
 
       if (result === "pending") {
-        toast({ title: t.athlete.session.savedOffline });
+        toast({ title: t.athlete.session.savedOffline, type: "info" });
       }
 
       // Recap: working sets, volume and new personal records

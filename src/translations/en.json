@@ -522,6 +522,8 @@
     "removePhotoDescription": "Your profile photo will be removed. You can upload a new one any time."
   },
   "common": {
+    "showLess": "Show less",
+    "clear": "Clear",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "save": "Save",
