@@ -1,80 +1,100 @@
-import { Chat } from "@/types/chat";
-import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { formatDistanceToNow } from "date-fns";
+import type { ReactNode } from "react";
+import { MessageSquarePlus } from "lucide-react";
+import { Button } from "@/components/glass/AppButton";
+import { GlassRow } from "@/components/glass/GlassRow";
+import { CachedAvatar } from "@/components/ui/cached-avatar";
+import { ListSkeleton } from "@/components/feedback/skeletons";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
+import type { Chat } from "@/types/chat";
+import { formatChatTime } from "./chatDates";
 
 interface ChatListProps {
     chats: Chat[];
-    selectedChatId: string | null;
-    onSelectChat: (chat: Chat) => void;
+    loading?: boolean;
+    selectedChatId?: string | null;
     currentUserId: string;
+    nameOf: (chat: Chat) => string;
+    photoOf: (chat: Chat) => string | undefined;
+    onSelect: (chat: Chat) => void;
+    onNew: () => void;
+    /** Above the conversations: the invitation to turn on notices */
+    invite?: ReactNode;
+    className?: string;
 }
 
-export default function ChatList({
-    chats,
-    selectedChatId,
-    onSelectChat,
-    currentUserId
-}: ChatListProps) {
-    const { t } = useLanguage();
+/** The conversations, the same for coach and athlete. Phones: the whole page; from md up: the left column. */
+export default function ChatList({ chats, loading, selectedChatId, currentUserId, nameOf, photoOf, onSelect, onNew, invite, className }: ChatListProps) {
+    const { t, language } = useLanguage();
+    const tc = t.chatComponent;
+
     return (
-        <div className="flex flex-col h-full bg-background border-r">
-
-            <div className="flex-1 overflow-y-auto">
-                {chats.length === 0 && (
-                    <div className="p-4 text-center text-muted-foreground text-sm">
-                        {t.chatComponent.noChats}
-                    </div>
-                )}
-
-                {chats.map((chat) => {
-                    const unreadCount = chat.unreadCount?.[currentUserId] || 0;
-
-                    return (
-                        <button
-                            key={chat.id}
-                            onClick={() => onSelectChat(chat)}
-                            className={cn(
-                                "w-full flex items-start gap-3 p-4 text-left transition-colors hover:bg-muted/50 border-b",
-                                selectedChatId === chat.id && "bg-muted"
-                            )}
-                        >
-                            <Avatar>
-                                <AvatarFallback>{chat.athleteName[0]?.toUpperCase()}</AvatarFallback>
-                            </Avatar>
-
-                            <div className="flex-1 overflow-hidden">
-                                <div className="flex justify-between items-center mb-1">
-                                    <span className={cn("font-medium", unreadCount > 0 && "font-bold")}>
-                                        {chat.athleteName}
-                                    </span>
-                                    {chat.lastMessageTime && (
-                                        <span className="text-[10px] text-muted-foreground">
-                                            {formatDistanceToNow(new Date(chat.lastMessageTime.seconds * 1000), { addSuffix: true })}
-                                        </span>
-                                    )}
-                                </div>
-
-                                <div className="flex justify-between items-center">
-                                    <p className={cn(
-                                        "text-sm truncate max-w-[180px]",
-                                        unreadCount > 0 ? "text-foreground font-medium" : "text-muted-foreground"
-                                    )}>
-                                        {chat.lastMessage || t.chatComponent.noMessagesYet}
-                                    </p>
-
-                                    {unreadCount > 0 && (
-                                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
-                                            {unreadCount}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </button>
-                    );
-                })}
+        <div className={cn("flex min-h-0 w-full flex-col md:w-88 md:border-r md:border-border/50", className)}>
+            {/* Phones have the title in the top bar and the button at the bottom */}
+            <div className="hidden shrink-0 items-center justify-between py-4 pr-4 pl-5 md:flex">
+                <h2 className="text-title-sm">{tc.conversations}</h2>
+                <Button type="button" variant="outline" size="icon" onClick={onNew} aria-label={t.athlete.chat.newMessage} title={t.athlete.chat.newMessage}>
+                    <MessageSquarePlus />
+                </Button>
             </div>
+
+            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-3 pt-3 pb-24 md:pt-0 md:pb-3">
+                {invite}
+                {loading ? (
+                    <ListSkeleton />
+                ) : chats.length === 0 ? (
+                    <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
+                        <p className="text-sm text-muted-foreground">{t.athlete.chat.noConversations}</p>
+                        <Button type="button" onClick={onNew}>{t.athlete.chat.startChat}</Button>
+                    </div>
+                ) : (
+                    chats.map((chat) => {
+                        const name = nameOf(chat);
+                        const unread = chat.unreadCount?.[currentUserId] || 0;
+                        return (
+                            <GlassRow key={chat.id} selected={chat.id === selectedChatId} onClick={() => onSelect(chat)} className="shrink-0 md:rounded-2xl md:p-3">
+                                <CachedAvatar
+                                    src={photoOf(chat)}
+                                    alt={name}
+                                    fallback={name[0]?.toUpperCase()}
+                                    className="h-12 w-12 shrink-0"
+                                    fallbackClassName="bg-primary text-base font-semibold text-primary-foreground"
+                                />
+                                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                                    <span className="flex items-baseline justify-between gap-2">
+                                        <span className="truncate text-[16px] font-semibold md:text-[15px]">{name}</span>
+                                        {chat.lastMessageTime && (
+                                            <span className={cn("shrink-0 text-xs", unread > 0 ? "font-semibold text-primary-ink" : "font-normal text-muted-foreground")}>
+                                                {formatChatTime(new Date(chat.lastMessageTime.seconds * 1000), language, t.timeline.activity.yesterday)}
+                                            </span>
+                                        )}
+                                    </span>
+                                    <span className="flex items-center justify-between gap-2">
+                                        <span className={cn("truncate text-sm", unread > 0 ? "font-medium" : "font-normal text-muted-foreground")}>
+                                            {chat.lastMessage || tc.noMessagesYet}
+                                        </span>
+                                        {unread > 0 && (
+                                            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
+                                                {unread > 9 ? "9+" : unread}
+                                            </span>
+                                        )}
+                                    </span>
+                                </span>
+                            </GlassRow>
+                        );
+                    })
+                )}
+            </div>
+        </div>
+    );
+}
+
+/** From md up, the right side while no conversation is open */
+export function ChatNoneOpen({ title, description }: { title: string; description: string }) {
+    return (
+        <div className="flex h-full flex-col items-center justify-center gap-1 p-8 text-center">
+            <p className="text-title-sm">{title}</p>
+            <p className="text-sm text-muted-foreground">{description}</p>
         </div>
     );
 }

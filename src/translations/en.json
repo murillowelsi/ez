@@ -1896,6 +1896,16 @@
     }
   },
   "chatComponent": {
+    "react": "React",
+    "reactWith": "React with {{emoji}}",
+    "removeReaction": "Remove reaction {{emoji}}",
+    "reactions": "Reactions",
+    "moreEmojis": "More emojis",
+    "reactError": "Couldn't save the reaction.",
+    "copy": "Copy",
+    "copied": "Message copied",
+    "copyError": "Couldn't copy.",
+    "conversations": "Conversations",
     "noMessages": "No messages yet. Start a conversation!",
     "noChats": "No active chats.",
     "noMessagesYet": "No messages yet",

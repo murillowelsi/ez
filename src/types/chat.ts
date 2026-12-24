@@ -7,6 +7,8 @@ export interface Message {
   senderName?: string;
   createdAt: Timestamp;
   read: boolean;
+  /** One emoji per person, by uid */
+  reactions?: Record<string, string>;
 }
 
 export interface Chat {

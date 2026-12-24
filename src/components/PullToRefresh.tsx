@@ -40,6 +40,8 @@ export const PullToRefresh = () => {
       if (refreshing) return;
       if (window.scrollY > 0) return;
       if (hasScrolledAncestor(e.target)) return;
+      // Full-screen layers with their own touch behaviour (the open conversation)
+      if ((e.target as Element | null)?.closest?.("[data-no-pull]")) return;
 
       startY.current = e.touches[0].clientY;
       tracking.current = true;

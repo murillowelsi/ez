@@ -14,6 +14,8 @@ import {
     serverTimestamp,
     increment,
     writeBatch,
+    deleteField,
+    FieldPath,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { Chat, Message } from "../types/chat";
@@ -134,6 +136,10 @@ export const ChatService = {
         }
     },
 
+    // One reaction per person on a message; null takes it away
+    react: (chatId: string, messageId: string, userId: string, emoji: string | null) =>
+        updateDoc(doc(db, "chats", chatId, "messages", messageId), new FieldPath("reactions", userId), emoji ?? deleteField()),
+
     // Subscribe to messages for a specific chat
     subscribeToMessages: (chatId: string, callback: (messages: Message[]) => void) => {
         const messagesRef = collection(db, "chats", chatId, "messages");
@@ -156,7 +162,8 @@ export const ChatService = {
         const q = query(chatsRef, orderBy("lastMessageTime", "desc"));
 
         return onSnapshot(q, (snapshot) => {
-            const chats = snapshot.docs.map(doc => ({
+            // Teams are gone; their old group conversations stay out of the lists and counts
+            const chats = snapshot.docs.filter((d) => !d.data().isGroup).map(doc => ({
                 id: doc.id,
                 ...doc.data()
             })) as Chat[];
@@ -173,7 +180,8 @@ export const ChatService = {
         const q = query(chatsRef, where("participantIds", "array-contains", userId));
 
         return onSnapshot(q, (snapshot) => {
-            const chats = snapshot.docs.map(doc => ({
+            // Teams are gone; their old group conversations stay out of the lists and counts
+            const chats = snapshot.docs.filter((d) => !d.data().isGroup).map(doc => ({
                 id: doc.id,
                 ...doc.data()
             })) as Chat[];

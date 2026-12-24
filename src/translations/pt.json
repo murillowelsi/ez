@@ -1896,6 +1896,16 @@
     }
   },
   "chatComponent": {
+    "react": "Reagir",
+    "reactWith": "Reagir com {{emoji}}",
+    "removeReaction": "Tirar a reação {{emoji}}",
+    "reactions": "Reações",
+    "moreEmojis": "Mais emojis",
+    "reactError": "Não foi possível salvar a reação.",
+    "copy": "Copiar",
+    "copied": "Mensagem copiada",
+    "copyError": "Não foi possível copiar.",
+    "conversations": "Conversas",
     "noMessages": "Sem mensagens. Inicie uma conversa!",
     "noChats": "Sem conversas ativas.",
     "noMessagesYet": "Sem mensagens",

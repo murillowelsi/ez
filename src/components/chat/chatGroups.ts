@@ -14,6 +14,8 @@ export interface ChatItem {
     at: Date | null;
     read: boolean;
     status: DeliveryStatus;
+    /** One emoji per person, by uid */
+    reactions?: Record<string, string>;
 }
 
 export type ChatRow =

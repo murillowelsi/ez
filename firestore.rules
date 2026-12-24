@@ -254,7 +254,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
 
       // Messages: participants read and send as themselves; only the sender edits or deletes.
-      // Other participants may only flip `read` to true (mark as read).
+      // Other participants may only flip `read` to true (mark as read) and set their own reaction.
       match /messages/{messageId} {
         function isParticipant() {
           return isAdmin() ||
@@ -281,13 +281,25 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/athleteEvents/$(d.eventId)).data.athleteId == request.auth.uid;
         }
 
+        // Reactions are kept by uid: each person sets or removes only their own, one emoji
+        function onlyOwnReaction() {
+          let before = resource.data.get("reactions", {});
+          let after = request.resource.data.get("reactions", {});
+          let me = request.auth.uid;
+          return after.diff(before).affectedKeys().hasOnly([me])
+            && (!(me in after) || (after[me] is string && after[me].size() > 0 && after[me].size() <= 16));
+        }
+
         allow read: if request.auth != null && isParticipant();
         allow create: if request.auth != null && isParticipant()
           && (request.resource.data.senderId == request.auth.uid || isEventReminderFromCoach());
         allow update: if request.auth != null && isParticipant() && (
           (resource.data.senderId == request.auth.uid
-            && request.resource.data.senderId == resource.data.senderId)
+            && request.resource.data.senderId == resource.data.senderId
+            // A retry writes the whole message again, without reactions
+            && (onlyOwnReaction() || !("reactions" in request.resource.data)))
           || (changedKeys().hasOnly(["read"]) && request.resource.data.read == true)
+          || (changedKeys().hasOnly(["reactions"]) && onlyOwnReaction())
         );
         // Admin keeps delete for "delete chat" (removes all messages first)
         allow delete: if request.auth != null && (

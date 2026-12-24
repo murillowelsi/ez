@@ -23,6 +23,7 @@ import {
   arrayUnion,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -140,6 +141,21 @@ describe("keeps working (passes today, must stay green)", () => {
 
   it("a participant marks another participant's message as read", async () => {
     await assertSucceeds(updateDoc(doc(as(ANA), "chats", CHAT, "messages", "m1"), { read: true }));
+  });
+
+  it("a participant reacts to a message, changes and removes the reaction", async () => {
+    const m1 = doc(as(ANA), "chats", CHAT, "messages", "m1");
+    await assertSucceeds(updateDoc(m1, { [`reactions.${ANA}`]: "👍" }));
+    await assertSucceeds(updateDoc(m1, { [`reactions.${ANA}`]: "❤️" }));
+    await assertSucceeds(updateDoc(m1, { [`reactions.${ANA}`]: deleteField() }));
+  });
+
+  it("a participant cannot react as someone else, nor write a text as a reaction", async () => {
+    const m1 = doc(as(ANA), "chats", CHAT, "messages", "m1");
+    await assertFails(updateDoc(m1, { [`reactions.${COACH}`]: "👍" }));
+    await assertFails(updateDoc(m1, { [`reactions.${ANA}`]: "a text that is not an emoji" }));
+    await assertFails(updateDoc(m1, { [`reactions.${ANA}`]: "👍", text: "hacked" }));
+    await assertFails(updateDoc(doc(as(BRUNO), "chats", CHAT, "messages", "m1"), { [`reactions.${BRUNO}`]: "👍" }));
   });
 
   it("an athlete records completion on their own assignment", async () => {

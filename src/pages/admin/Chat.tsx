@@ -7,8 +7,9 @@ import { ChatService } from "@/services/chat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Chat, Message } from "@/types/chat";
-import { MessageSquare, Plus, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MessageSquarePlus, Search } from "lucide-react";
+import ChatList, { ChatNoneOpen } from "@/components/chat/ChatList";
+import { GlassRow } from "@/components/glass/GlassRow";
 import { Input } from "@/components/ui/input";
 import { getAllUsers } from "@/services/usersService";
 import { User } from "@/types/user";
@@ -16,14 +17,13 @@ import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { cn } from "@/lib/utils";
-import { formatChatTime } from "@/components/chat/chatDates";
 import { toast } from "@/hooks/use-toast";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 import { PushInvite } from "@/components/push/PushInvite";
 
 export default function AdminChat() {
     const { user } = useAuth();
-    const { t, language } = useLanguage();
+    const { t } = useLanguage();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -174,21 +174,18 @@ export default function AdminChat() {
                     <p className="text-center text-muted-foreground p-4">{t.admin.chat.noAthletesFound}</p>
                 ) : (
                     filteredAthletes.map((athlete) => (
-                        <button
-                            key={athlete.id}
-                            onClick={() => handleStartChat(athlete)}
-                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
-                        >
+                        <GlassRow key={athlete.id} onClick={() => handleStartChat(athlete)}>
                             <CachedAvatar
                                 src={athlete.photoURL}
                                 alt={athlete.displayName}
                                 fallback={athlete.displayName[0]?.toUpperCase()}
+                                className="h-11 w-11 shrink-0"
                             />
-                            <div>
-                                <p className="font-medium">{athlete.displayName}</p>
-                                <p className="text-xs text-muted-foreground">{athlete.email}</p>
-                            </div>
-                        </button>
+                            <span className="min-w-0">
+                                <span className="block truncate font-medium">{athlete.displayName}</span>
+                                <span className="block truncate text-xs text-muted-foreground">{athlete.email}</span>
+                            </span>
+                        </GlassRow>
                     ))
                 )}
             </div>
@@ -199,89 +196,22 @@ export default function AdminChat() {
         <AdminLayout fullHeight hideBottomNav={!!selectedChat} immersive={!!selectedChat}>
             <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
 
-                {/* Chat List Sidebar */}
-                <div className={cn(
-                    "w-full md:w-80 border-r flex flex-col bg-background",
-                    selectedChat ? "hidden md:flex" : "flex"
-                )}>
-                    <div className="hidden sm:flex p-4 border-b items-center justify-end bg-muted/30">
-                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setIsNewChatOpen(true)}>
-                            <Plus className="h-5 w-5" />
-                        </Button>
-                    </div>
-
-                    <div className="flex-1 overflow-y-auto">
-                        <PushInvite
-                            place="chat-coach"
-                            title={t.push.invite.chatCoachTitle}
-                            description={t.push.invite.chatCoachDescription}
-                            className="mx-3 mt-3"
-                        />
-                        {loading ? (
-                            <ListSkeleton className="p-2" />
-                        ) : chats.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center h-40 text-muted-foreground p-4 text-center">
-                                <MessageSquare className="h-8 w-8 mb-2 opacity-50" />
-                                <p className="text-sm">{t.admin.chat.noConversations}</p>
-                                <Button variant="link" className="mt-2" onClick={() => setIsNewChatOpen(true)}>
-                                    {t.admin.chat.startChat}
-                                </Button>
-                            </div>
-                        ) : (
-                            chats.map((chat) => {
-                                const displayName = getChatDisplayName(chat);
-                                const unreadCount = user ? (chat.unreadCount?.[user.uid] || 0) : 0;
-                                return (
-                                    <button
-                                        key={chat.id}
-                                        onClick={() => setSelectedChat(chat)}
-                                        className={cn(
-                                            "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40",
-                                            selectedChat?.id === chat.id && "bg-muted/60"
-                                        )}
-                                    >
-                                        <CachedAvatar
-                                            src={getChatPhotoURL(chat)}
-                                            alt={displayName}
-                                            fallback={displayName[0]?.toUpperCase()}
-                                            className="h-12 w-12 shrink-0 ring-2 ring-primary"
-                                            fallbackClassName="text-base font-semibold"
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex justify-between items-baseline gap-2">
-                                                <span className={cn("font-semibold truncate", unreadCount > 0 && "text-foreground")}>
-                                                    {displayName}
-                                                </span>
-                                                {chat.lastMessageTime && (
-                                                    <span className={cn("text-xs shrink-0", unreadCount > 0 ? "text-primary font-medium" : "text-muted-foreground")}>
-                                                        {formatChatTime(new Date(chat.lastMessageTime.seconds * 1000), language, t.timeline.activity.yesterday)}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="flex justify-between items-center gap-2 mt-0.5">
-                                                <p className={cn(
-                                                    "text-sm truncate",
-                                                    unreadCount > 0 ? "text-foreground font-medium" : "text-muted-foreground"
-                                                )}>
-                                                    {chat.lastMessage || t.admin.chat.noMessages}
-                                                </p>
-                                                {unreadCount > 0 && (
-                                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-                                                        {unreadCount > 9 ? "9+" : unreadCount}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </button>
-                                );
-                            })
-                        )}
-                    </div>
-                </div>
+                <ChatList
+                    chats={chats}
+                    loading={loading}
+                    selectedChatId={selectedChat?.id}
+                    currentUserId={user?.uid || ""}
+                    nameOf={getChatDisplayName}
+                    photoOf={getChatPhotoURL}
+                    onSelect={setSelectedChat}
+                    onNew={() => setIsNewChatOpen(true)}
+                    invite={<PushInvite place="chat-coach" title={t.push.invite.chatCoachTitle} description={t.push.invite.chatCoachDescription} />}
+                    className={cn(selectedChat && "max-md:hidden")}
+                />
 
                 {/* Chat Window */}
                 <div className={cn(
-                    "flex-1 flex flex-col min-h-0 bg-muted/5",
+                    "flex-1 flex flex-col min-h-0",
                     !selectedChat ? "hidden md:flex" : "flex"
                 )}>
                     {selectedChat ? (
@@ -291,6 +221,8 @@ export default function AdminChat() {
                             messages={messages}
                             currentUserId={user?.uid || ""}
                             onSendMessage={handleSendMessage}
+                            onReact={(messageId, emoji) => ChatService.react(selectedChat.id, messageId, user?.uid || "", emoji)}
+                            loading={messages.length === 0 && !!selectedChat.lastMessage}
                             participantName={getChatDisplayName(selectedChat)}
                             participantPhotoURL={getChatPhotoURL(selectedChat)}
                             subtitle={t.chatComponent.athleteRole}
@@ -305,18 +237,14 @@ export default function AdminChat() {
                             onDelete={() => setIsDeleteDialogOpen(true)}
                         />
                     ) : (
-                        <div className="h-full flex flex-col items-center justify-center text-muted-foreground p-8 text-center">
-                            <MessageSquare className="h-12 w-12 mb-4 opacity-20" />
-                            <p className="text-lg font-medium">{t.admin.chat.selectConversation}</p>
-                            <p className="text-sm">{t.admin.chat.selectConversationDescription}</p>
-                        </div>
+                        <ChatNoneOpen title={t.admin.chat.selectConversation} description={t.admin.chat.selectConversationDescription} />
                     )}
                 </div>
             </div>
 
             {/* Mobile FAB */}
             {!selectedChat && (
-                <GlassFab label={t.admin.chat.newMessage} onClick={() => setIsNewChatOpen(true)} />
+                <GlassFab label={t.admin.chat.newMessage} icon={MessageSquarePlus} onClick={() => setIsNewChatOpen(true)} />
             )}
 
             {/* New Chat Modal */}
