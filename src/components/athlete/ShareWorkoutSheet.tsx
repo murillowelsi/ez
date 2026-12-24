@@ -1,18 +1,15 @@
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { CloseButton } from "@/components/CloseButton";
-import { GlassRow } from "@/components/glass/GlassRow";
 import { GlassTabs } from "@/components/liquid-glass";
-import { Button } from "@/components/ui/button";
-import { WorkoutSummaryCard } from "@/components/timeline/WorkoutSummaryCard";
-import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/glass/AppButton";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { renderStoryImage, shareOrDownloadImage, type ShareImageFormat } from "@/lib/postImages";
+import { copyImage, renderStoryImage, shareOrDownloadImage, type ShareImageFormat } from "@/lib/postImages";
 import type { WorkoutSummary } from "@/types/timeline";
-import type { WorkoutType } from "@/types/workout";
-import { summaryStats } from "@/utils/workoutSummaryStats";
-import { Camera, Check, ImagePlus, LayoutGrid, Loader2, Share2 } from "lucide-react";
+import { Camera, Check, Contrast, Copy, ImagePlus, Images, LayoutGrid, Loader2, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 interface Props {
@@ -34,9 +31,11 @@ interface Props {
 const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostToFeed, initialPhotoUrl }: Props) => {
   const { t, language } = useLanguage();
   const ts = t.athlete.share;
-  const { displayName, user } = useAuth();
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const [format, setFormat] = useState<ShareImageFormat>("story");
+  const [inverted, setInverted] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [preview, setPreview] = useState<{ url: string; blob: Blob } | null>(null);
@@ -60,24 +59,10 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
     setRendering(true);
     renderStoryImage({
       summary,
-      stats: summaryStats(summary, t.timeline.summary, language === "pt" ? "pt-BR" : "en"),
-      typeLabel: t.workoutMeta.types[summary.workoutType as WorkoutType] ?? summary.workoutType,
-      highlightsTitle: t.timeline.summary.highlights,
-      footer: t.timeline.story.footer,
-      authorName: displayName || user?.email || "",
       photoUrl: photoUrl ?? undefined,
       labels: t.timeline.summary,
       locale: language === "pt" ? "pt-BR" : "en",
-      badges: {
-        pr: t.timeline.summary.pr,
-        records: t.timeline.summary.records,
-        rpe: summary.rpe !== undefined ? t.timeline.summary.rpe.replace("{{n}}", String(summary.rpe)) : undefined,
-        percentDone:
-          summary.completionPercentage !== undefined && summary.completionPercentage < 100
-            ? t.timeline.summary.percentDone.replace("{{p}}", String(summary.completionPercentage))
-            : undefined,
-      },
-      viz: t.timeline.viz,
+      inverted,
       format,
     })
       .then((blob) => {
@@ -92,7 +77,7 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
     return () => {
       cancelled = true;
     };
-  }, [open, summary, photoUrl, format, t, language, displayName, user]);
+  }, [open, summary, photoUrl, format, inverted, t, language]);
 
   const handleImage = async () => {
     if (!preview) return;
@@ -107,120 +92,120 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
     }
   };
 
+  const handleCopy = async () => {
+    if (!preview) return;
+    if (!(await copyImage(preview.blob))) return handleImage();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+    toast({ title: ts.copied, description: ts.copiedHint });
+  };
+
+  const sticker = format === "sticker";
+  const photoButton = (onClick?: () => void) => (
+    <Button type="button" variant="outline" size="icon" onClick={onClick} aria-label={photoUrl ? ts.changePhoto : ts.addPhoto}>
+      <ImagePlus />
+    </Button>
+  );
+  const bigButton = "!h-14 min-w-0 flex-1 rounded-full !text-base font-bold max-[359px]:!px-2 max-[359px]:[&_svg]:hidden";
+
   return (
-    <ResponsiveModal open={open} onOpenChange={onOpenChange} title={ts.title} description={ts.description}>
-        <div className="space-y-4">
-          <div className="-mx-4">
-            <WorkoutSummaryCard summary={summary} />
-          </div>
-
-          {/* Post on the app feed */}
-          {onPostToFeed && (
-          <GlassRow onClick={onPostToFeed}>
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <LayoutGrid className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-sm">{alreadyPosted ? ts.postAgain : ts.postToFeed}</p>
-              <p className="text-xs text-muted-foreground">
-                {alreadyPosted ? ts.alreadyPosted : ts.postToFeedHint}
-              </p>
-            </div>
-            {alreadyPosted && <Check className="h-4 w-4 text-green-500 shrink-0" />}
-          </GlassRow>
-          )}
-
-          {/* Image for Instagram, WhatsApp, Strava… */}
-          <div className="rounded-2xl border bg-card p-4 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-linear-to-br from-fuchsia-500 via-rose-500 to-amber-400 text-white flex items-center justify-center shrink-0">
-                <Share2 className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-semibold text-sm">{ts.createImage}</p>
-                <p className="text-xs text-muted-foreground">{ts.createImageHint}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm font-medium">{t.timeline.create.format}</span>
-              <GlassTabs
-                aria-label={t.timeline.create.format}
-                value={format}
-                onValueChange={(v) => setFormat(v as ShareImageFormat)}
-                options={[
-                  { value: "story", label: ts.formatStory },
-                  { value: "post", label: ts.formatPost },
-                ]}
-              />
-            </div>
-
-            {/* Live preview */}
-            <div className="flex justify-center">
-              <div
-                className={cn(
-                  "relative overflow-hidden rounded-2xl bg-muted shadow-lg",
-                  format === "story" ? "h-72 aspect-9/16" : "h-64 aspect-4/5"
-                )}
-              >
-                {preview && <img src={preview.url} alt="" className="h-full w-full object-cover" />}
-                {rendering && (
-                  // Image being generated: skeleton over the card, no spinner
-                  <div role="status" className="absolute inset-0 bg-muted/80 motion-safe:animate-pulse">
-                    <span className="sr-only">{t.common.loading}</span>
-                  </div>
-                )}
-                {photoUrl && (
-                  <CloseButton size="sm" onClick={() => setPhotoUrl(null)} aria-label={t.timeline.create.removePhoto} className="!absolute right-2 top-2" />
-                )}
-              </div>
-            </div>
-
-            {/* Photo behind the stats */}
-            <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline"
-                onClick={() => cameraRef.current?.click()}
-                className="h-11 gap-2 rounded-full text-sm font-medium"
-              >
-                <Camera className="h-4 w-4 text-primary" />
-                {t.timeline.create.camera}
-              </Button>
-              <Button type="button" variant="outline"
-                onClick={() => galleryRef.current?.click()}
-                className="h-11 gap-2 rounded-full text-sm font-medium"
-              >
-                <ImagePlus className="h-4 w-4 text-primary" />
-                {photoUrl ? ts.changePhoto : t.timeline.create.gallery}
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground text-center -mt-1">{photoUrl ? ts.photoAdded : ts.photoHint}</p>
-
-            <Button type="button" 
-              onClick={handleImage}
-              disabled={generating || !preview}
-              className="h-12 w-full gap-2 rounded-full font-semibold"
-            >
-              {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
-              {ts.shareImage}
+    <ResponsiveModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={ts.title}
+      footer={
+        <div className="flex w-full gap-3">
+          {onPostToFeed && !sticker && (
+            <Button type="button" variant="outline" className={bigButton} onClick={onPostToFeed} aria-label={alreadyPosted ? ts.postAgain : ts.postToFeed}>
+              {alreadyPosted ? <Check className="text-success-ink" strokeWidth={3} /> : <LayoutGrid />}
+              {ts.feed}
             </Button>
-          </div>
+          )}
+          <Button type="button" variant={sticker ? "outline" : "default"} className={bigButton} onClick={handleImage} disabled={generating || !preview} aria-label={ts.shareImage}>
+            {generating ? <Loader2 className="animate-spin" /> : <Share2 />}
+            {ts.button}
+          </Button>
+          {sticker && (
+            <Button type="button" className={bigButton} onClick={handleCopy} disabled={!preview}>
+              {copied ? <Check strokeWidth={3} /> : <Copy />}
+              {ts.copy}
+            </Button>
+          )}
+        </div>
+      }
+    >
+      <div className="flex flex-col items-center gap-4 pb-1">
+        {/* The image as it will be shared; the numbers are on it, so they are not repeated around it */}
+        <div
+          className={cn(
+            "relative h-[clamp(14rem,calc(100dvh-20rem),30rem)] overflow-hidden rounded-3xl bg-muted shadow-lg",
+            format === "story" ? "aspect-9/16" : "aspect-4/5",
+            // Something behind the transparent image, so its letters can be seen
+            sticker && (inverted ? "bg-[repeating-conic-gradient(#e4e4e4_0_25%,#f4f4f4_0_50%)] bg-size-[28px_28px]" : "bg-[repeating-conic-gradient(#3a3b3d_0_25%,#4a4b4d_0_50%)] bg-size-[28px_28px]")
+          )}
+        >
+          {preview && <img src={preview.url} alt={summary.workoutName} className={cn("h-full w-full", sticker ? "object-contain p-6" : "object-cover")} />}
+          {rendering && !preview && (
+            <div role="status" className="absolute inset-0 bg-muted motion-safe:animate-pulse">
+              <span className="sr-only">{t.common.loading}</span>
+            </div>
+          )}
+          {photoUrl && !sticker && (
+            <CloseButton size="sm" onClick={() => setPhotoUrl(null)} aria-label={t.timeline.create.removePhoto} className="!absolute right-2 top-2" />
+          )}
         </div>
 
-        {[galleryRef, cameraRef].map((ref, i) => (
-          <input
-            key={i}
-            ref={ref}
-            type="file"
-            accept="image/*"
-            {...(ref === cameraRef ? { capture: "environment" as const } : {})}
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) setPhotoUrl(URL.createObjectURL(file));
-              e.target.value = "";
-            }}
+        <div className="flex w-full max-w-sm items-center gap-2">
+          <GlassTabs
+            size="lg"
+            className="!flex min-w-0 flex-1 [&>:not(canvas):not(svg)]:min-w-0 [&>:not(canvas):not(svg)]:flex-1 [&>:not(canvas):not(svg)]:!px-0 max-[359px]:[&>*]:!text-xs"
+            aria-label={t.timeline.create.format}
+            value={format}
+            onValueChange={(v) => setFormat(v as ShareImageFormat)}
+            options={[
+              { value: "story", label: ts.formatStory },
+              { value: "post", label: ts.formatPost },
+              { value: "sticker", label: ts.formatSticker },
+            ]}
           />
-        ))}
+          {/* On a photo the letters are always white */}
+          {(sticker || !photoUrl) && (
+            <Button type="button" variant="outline" size="icon" onClick={() => setInverted((v) => !v)} aria-pressed={inverted} aria-label={ts.invert}>
+              <Contrast className={cn("transition-transform", inverted && "rotate-180")} />
+            </Button>
+          )}
+          {!sticker &&
+            (isMobile ? (
+              <ActionMenu
+                title={photoUrl ? ts.changePhoto : ts.addPhoto}
+                items={[
+                  { icon: Camera, label: t.timeline.create.camera, onClick: () => cameraRef.current?.click() },
+                  { icon: Images, label: t.timeline.create.gallery, onClick: () => galleryRef.current?.click() },
+                ]}
+              >
+                {photoButton()}
+              </ActionMenu>
+            ) : (
+              photoButton(() => galleryRef.current?.click())
+            ))}
+        </div>
+      </div>
+
+      {[galleryRef, cameraRef].map((ref, i) => (
+        <input
+          key={i}
+          ref={ref}
+          type="file"
+          accept="image/*"
+          {...(ref === cameraRef ? { capture: "environment" as const } : {})}
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) setPhotoUrl(URL.createObjectURL(file));
+            e.target.value = "";
+          }}
+        />
+      ))}
     </ResponsiveModal>
   );
 };

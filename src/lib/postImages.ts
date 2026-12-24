@@ -1,7 +1,6 @@
 import type { WorkoutSummary } from "@/types/timeline";
-import type { SummaryStat } from "@/utils/workoutSummaryStats";
-import { formatDuration, workoutCardModel } from "@/utils/workoutSummaryStats";
-import { vizModel } from "@/components/timeline/workout-viz/vizModel";
+import { workoutCardModel } from "@/utils/workoutSummaryStats";
+import { EZ_LETTERS } from "@/lib/ezLetters";
 
 /** EZ brand gold (= --primary, #B5843C), drawn on canvas so it cannot read the CSS token */
 const BRAND_GOLD = "#B5843C";
@@ -26,73 +25,7 @@ const canvasToBlob = (canvas: HTMLCanvasElement, type = "image/jpeg", quality = 
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))), type, quality)
   );
 
-const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-};
-
 const FONT = `"Montserrat", "Inter", system-ui, -apple-system, sans-serif`;
-
-export interface OverlayContent {
-  summary: WorkoutSummary;
-  stats: SummaryStat[];
-  typeLabel: string;
-}
-
-/**
- * Strava-style stats band over the bottom of a photo: workout name, modality
- * and up to 4 headline numbers on a dark gradient.
- */
-const drawStatsOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, content: OverlayContent) => {
-  const unit = w / 100;
-  const bandHeight = Math.min(h * 0.42, unit * 46);
-  const gradient = ctx.createLinearGradient(0, h - bandHeight, 0, h);
-  gradient.addColorStop(0, "rgba(0,0,0,0)");
-  gradient.addColorStop(0.35, "rgba(0,0,0,0.55)");
-  gradient.addColorStop(1, "rgba(0,0,0,0.85)");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, h - bandHeight, w, bandHeight);
-
-  const accent = sportFill(content.summary.workoutType);
-  const pad = unit * 5;
-  const stats = content.stats.slice(0, 4);
-  const colWidth = (w - pad * 2) / Math.max(1, stats.length);
-  const valueY = h - pad - unit * 4.5;
-  // Narrower columns need smaller numbers so "8.450 kg" doesn't touch its neighbour
-  const valueSize = stats.length >= 4 ? 4.8 : stats.length === 3 ? 5.8 : 7;
-
-  ctx.textBaseline = "alphabetic";
-  stats.forEach((stat, i) => {
-    const x = pad + colWidth * i;
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `800 ${unit * valueSize}px ${FONT}`;
-    ctx.fillText(stat.value, x, valueY, colWidth - unit * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = `600 ${unit * 2.9}px ${FONT}`;
-    ctx.fillText(stat.label.toUpperCase(), x, valueY + unit * 4.3, colWidth - unit * 2);
-  });
-
-  // Workout name + modality above the numbers
-  const nameY = valueY - unit * 10.5;
-  ctx.fillStyle = accent;
-  ctx.font = `700 ${unit * 3.2}px ${FONT}`;
-  ctx.fillText(content.typeLabel.toUpperCase(), pad, nameY - unit * 5.2, w - pad * 2);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `800 ${unit * 5}px ${FONT}`;
-  ctx.fillText(content.summary.workoutName, pad, nameY, w - pad * 2 - unit * 12);
-
-  // EZ mark, top-right of the band
-  ctx.fillStyle = BRAND_GOLD;
-  ctx.font = `900 ${unit * 5}px ${FONT}`;
-  ctx.textAlign = "right";
-  ctx.fillText("EZ", w - pad, nameY);
-  ctx.textAlign = "left";
-};
 
 /**
  * Prepares a picked photo for the feed: optional centre crop (4:5 / 1:1),
@@ -100,7 +33,7 @@ const drawStatsOverlay = (ctx: CanvasRenderingContext2D, w: number, h: number, c
  */
 export const renderPostImage = async (
   objectUrl: string,
-  options: { aspect: PostAspect; overlay?: OverlayContent }
+  options: { aspect: PostAspect; overlay?: WorkoutNumbers }
 ): Promise<Blob> => {
   const img = await loadImage(objectUrl);
   let sx = 0;
@@ -128,7 +61,10 @@ export const renderPostImage = async (
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas not supported");
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  if (options.overlay) drawStatsOverlay(ctx, canvas.width, canvas.height, options.overlay);
+  if (options.overlay) {
+    await loadFonts();
+    drawPhotoNumbers(ctx, canvas.width, canvas.height, options.overlay);
+  }
   return canvasToBlob(canvas);
 };
 
@@ -168,279 +104,242 @@ export const uploadPostImage = (
     xhr.send(formData);
   });
 
-export type ShareImageFormat = "story" | "post";
+/** "sticker" = only the numbers on a transparent background, to put on top of a photo elsewhere */
+export type ShareImageFormat = "story" | "post" | "sticker";
 
-export interface StoryContent extends OverlayContent {
-  highlightsTitle: string;
-  footer: string;
-  authorName: string;
+export interface WorkoutNumbers {
+  summary: WorkoutSummary;
+  /** Labels and locale for the numbers (same as the feed card) */
+  labels: Parameters<typeof workoutCardModel>[1] & { records: string; pr: string };
+  locale: string;
+}
+
+export interface StoryContent extends WorkoutNumbers {
   photoUrl?: string;
   /** "story" = 1080×1920 (Stories 9:16), "post" = 1080×1350 (feed 4:5) */
   format?: ShareImageFormat;
-  /** Labels and locale for the card numbers (same as the feed card) */
-  labels: Parameters<typeof workoutCardModel>[1];
-  locale: string;
-  badges: { pr: string; records: string; rpe?: string; percentDone?: string };
-  viz: { reps: string; best: string; stages: string; lanes: string; sets: string; setsDone: string };
+  /** Gold letters on black instead of black on gold; on a sticker, black letters instead of white */
+  inverted?: boolean;
 }
 
-/** Sport colour from the --sport-* token, as a canvas colour. */
-const sportFill = (type: string, alpha = 1) => {
-  const key = type === "running" ? "run" : type === "cycling" ? "bike" : type === "swimming" ? "swim" : type === "strength" ? "strength" : "other";
-  const raw = typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue(`--sport-${key}`).trim() : "";
-  const [h, sat, l] = (raw || "215 16% 47%").split(/\s+/);
-  return `hsla(${h}, ${sat}, ${l}, ${alpha})`;
-};
+const INK = "#161718";
 
-const CARD_BG = "#131415"; // dark --workout-card
-const YELLOW = BRAND_GOLD;
-const NAVY_TEXT = "#161718";
+const font = (size: number, weight = 800) => `${weight} ${size}px ${FONT}`;
 
-const pill = (ctx: CanvasRenderingContext2D, x: number, y: number, text: string, opts: { fill: string; color: string }) => {
-  ctx.font = `800 30px ${FONT}`;
-  const w = ctx.measureText(text).width + 44;
-  ctx.fillStyle = opts.fill;
-  roundRect(ctx, x - w, y - 40, w, 54, 27);
-  ctx.fill();
-  ctx.fillStyle = opts.color;
-  ctx.fillText(text, x - w + 22, y - 3);
-  return w;
-};
-
-/**
- * Shareable workout image in the same layout as the feed card (FD-8):
- * sport + badges, workout name, hero number, up to 3 numbers, the mini chart,
- * highlights and the EZ mark. Photo (with the card on a dark panel) or the
- * dark card surface with the sport glow.
- */
-export const renderStoryImage = async (content: StoryContent): Promise<Blob> => {
-  const W = 1080;
-  const post = content.format === "post";
-  const H = post ? 1350 : 1920;
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas not supported");
+const loadFonts = async () => {
   try {
-    await document.fonts?.load(`800 100px Montserrat`);
+    await Promise.all([document.fonts?.load("800 100px Montserrat"), document.fonts?.load("600 40px Montserrat")]);
   } catch {
     // fall back to the system font
   }
+};
 
-  const { summary } = content;
-  const type = summary.workoutType;
-  const model = workoutCardModel(summary, content.labels, content.locale);
-  const viz = vizModel(summary);
-  const pad = 80;
+type Stat = { value: string; label: string };
 
-  // Background
-  let hasPhoto = false;
-  if (content.photoUrl) {
-    try {
-      const img = await loadImage(content.photoUrl);
-      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-      const dw = img.naturalWidth * scale;
-      const dh = img.naturalHeight * scale;
-      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      hasPhoto = true;
-    } catch {
-      // CORS or network: card background instead
-    }
-  }
-  if (!hasPhoto) {
-    ctx.fillStyle = CARD_BG;
-    ctx.fillRect(0, 0, W, H);
-    const glow = ctx.createRadialGradient(W, 0, 0, W, 0, W * 1.1);
-    glow.addColorStop(0, sportFill(type, 0.34));
-    glow.addColorStop(0.55, sportFill(type, 0));
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-  } else {
-    const shade = ctx.createLinearGradient(0, 0, 0, H);
-    shade.addColorStop(0, "rgba(0,0,0,0.45)");
-    shade.addColorStop(0.35, "rgba(0,0,0,0.05)");
-    shade.addColorStop(1, "rgba(0,0,0,0.35)");
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, W, H);
-  }
-  ctx.textBaseline = "alphabetic";
+/** The numbers as text, the one that tells the story first; records count as one of them */
+const workoutNumbers = ({ summary, labels, locale }: WorkoutNumbers): { stats: Stat[]; records?: Stat } => {
+  const { hero, secondary } = workoutCardModel(summary, labels, locale);
+  const stats = [...(hero ? [hero] : []), ...secondary].map((m) => ({
+    value: m.unit ? `${m.value} ${m.unit}` : m.value,
+    label: m.label,
+  }));
+  const n = summary.records ?? 0;
+  return { stats, records: n > 0 ? { value: String(n), label: n > 1 ? labels.records : labels.pr } : undefined };
+};
 
-  // Header: brand + author
-  ctx.fillStyle = YELLOW;
-  ctx.font = `900 88px ${FONT}`;
-  ctx.fillText("EZ", pad, post ? 150 : 210);
-  ctx.fillStyle = "rgba(255,255,255,0.88)";
-  ctx.font = `600 34px ${FONT}`;
-  ctx.fillText(content.authorName, pad, post ? 205 : 265, W - pad * 2);
+/** "5 × 800 m" stays on one line */
+const keepTogether = (name: string) => name.replace(/ × /g, "\u00a0×\u00a0").replace(/(\d) (?=(?:m|km|h|min|kg|W)\b)/g, "$1\u00a0");
 
-  // Card block height (measured first so it can sit at the bottom)
-  const secRows = model.secondary.length ? 1 : 0;
-  const highlights = summary.highlights?.slice(0, post ? 2 : 3) ?? [];
-  const blockH =
-    60 + 96 + (model.hero ? (post ? 250 : 290) : 0) + secRows * 190 + (viz ? 150 : 0) + highlights.length * 62 + 60;
-  const bottom = H - (post ? 110 : 170);
-  let y = Math.max(post ? 260 : 340, bottom - blockH);
+/** Lines of `text` in the current font, none wider than `width` unless one word is */
+const wrap = (ctx: CanvasRenderingContext2D, text: string, width: number): string[] =>
+  keepTogether(text)
+    .split(" ")
+    .reduce<string[]>((lines, word) => {
+      const longer = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+      if (lines.length && ctx.measureText(longer).width <= width) return [...lines.slice(0, -1), longer];
+      return [...lines, word];
+    }, []);
 
-  if (hasPhoto) {
-    ctx.fillStyle = "rgba(19,20,21,0.82)";
-    roundRect(ctx, pad - 40, y - 30, W - (pad - 40) * 2, bottom - y + 40, 48);
-    ctx.fill();
-    ctx.strokeStyle = sportFill(type, 0.35);
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
+/** The EZ letters, `height` tall; `x` is their left or right edge */
+const drawLetters = (ctx: CanvasRenderingContext2D, x: number, y: number, height: number, color: string, align: "left" | "right" = "left") => {
+  const scale = height / 100;
+  ctx.save();
+  ctx.translate(align === "right" ? x - 162 * scale : x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = color;
+  ctx.fill(new Path2D(EZ_LETTERS));
+  ctx.restore();
+};
 
-  // Sport + badges
-  ctx.fillStyle = sportFill(type);
-  ctx.font = `800 34px ${FONT}`;
-  y += 34;
-  ctx.fillText(content.typeLabel.toUpperCase(), pad, y);
-  let right = W - pad;
-  if (content.badges.rpe) right -= pill(ctx, right, y, content.badges.rpe, { fill: "rgba(255,255,255,0.12)", color: "#fff" }) + 14;
-  if (content.badges.percentDone) right -= pill(ctx, right, y, content.badges.percentDone, { fill: "rgba(255,255,255,0.12)", color: "#fff" }) + 14;
-  if (summary.records) pill(ctx, right, y, summary.records > 1 ? `${summary.records} ${content.badges.records}` : content.badges.pr, { fill: YELLOW, color: NAVY_TEXT });
-
-  // Name
-  y += 96;
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `800 60px ${FONT}`;
-  ctx.fillText(summary.workoutName, pad, y, W - pad * 2);
-
-  // Hero number
-  if (model.hero) {
-    y += post ? 190 : 220;
-    ctx.font = `800 ${post ? 180 : 210}px Montserrat, ${FONT}`;
-    ctx.fillText(model.hero.value, pad, y);
-    const hw = ctx.measureText(model.hero.value).width;
-    if (model.hero.unit) {
-      ctx.fillStyle = "rgba(255,255,255,0.65)";
-      ctx.font = `700 64px ${FONT}`;
-      ctx.fillText(model.hero.unit, pad + hw + 18, y);
-    }
-    y += 60;
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.font = `700 30px ${FONT}`;
-    ctx.fillText(model.hero.label.toUpperCase(), pad, y);
-  }
-
-  // Secondary numbers
-  if (model.secondary.length) {
-    y += 40;
-    const n = model.secondary.length;
-    const gap = 24;
-    const bw = (W - pad * 2 - gap * (n - 1)) / n;
-    model.secondary.forEach((m, i) => {
-      const x = pad + i * (bw + gap);
-      ctx.fillStyle = "rgba(255,255,255,0.07)";
-      roundRect(ctx, x, y, bw, 150, 32);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.6)";
-      ctx.font = `700 26px ${FONT}`;
-      ctx.fillText(m.label.toUpperCase(), x + 30, y + 50, bw - 60);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `800 56px ${FONT}`;
-      const text = m.value;
-      ctx.fillText(text, x + 30, y + 118, bw - 60);
-      if (m.unit) {
-        const tw = Math.min(ctx.measureText(text).width, bw - 60);
-        ctx.fillStyle = "rgba(255,255,255,0.6)";
-        ctx.font = `700 28px ${FONT}`;
-        ctx.fillText(m.unit, x + 30 + tw + 8, y + 118, Math.max(0, bw - 60 - tw - 8));
-      }
+/** Numbers side by side from `left` to `right`; `base` is the baseline of the labels */
+const drawStatRow = (
+  ctx: CanvasRenderingContext2D,
+  stats: Stat[],
+  { left, right, base, size, color, soft }: { left: number; right: number; base: number; size: number; color: string; soft: string }
+) => {
+  const minGap = 36;
+  const widths = (scale: number) =>
+    stats.map((s) => {
+      ctx.font = font(size * scale);
+      const value = ctx.measureText(s.value).width;
+      ctx.font = font(size * 0.5 * scale, 600);
+      return Math.max(value, ctx.measureText(s.label).width);
     });
-    y += 150;
+  const total = widths(1).reduce((a, b) => a + b, 0);
+  const scale = Math.min(1, (right - left - minGap * (stats.length - 1)) / total);
+  const cols = widths(scale);
+  const used = cols.reduce((a, b) => a + b, 0);
+  const gap = stats.length > 1 ? Math.min(150, (right - left - used) / (stats.length - 1)) : 0;
+  let x = left;
+  stats.forEach((s, i) => {
+    ctx.font = font(size * scale);
+    ctx.fillStyle = color;
+    ctx.fillText(s.value, x, base - size * 0.72);
+    ctx.font = font(size * 0.5 * scale, 600);
+    ctx.fillStyle = soft;
+    ctx.fillText(s.label, x, base);
+    x += cols[i] + gap;
+  });
+};
+
+/** A photo stays the subject: name and three numbers at the bottom, the letters in a corner */
+const drawPhotoNumbers = (ctx: CanvasRenderingContext2D, width: number, height: number, content: WorkoutNumbers, margin = 80) => {
+  const { stats, records } = workoutNumbers(content);
+  // A record says more than the number of sets
+  const shown = records ? [...stats.filter((_, i) => i !== 1), records] : stats;
+  ctx.save();
+  ctx.scale(width / 1080, width / 1080);
+  const H = (height * 1080) / width;
+  const shade = ctx.createLinearGradient(0, H - margin - 480, 0, H);
+  shade.addColorStop(0, "rgba(0,0,0,0)");
+  shade.addColorStop(0.5, "rgba(0,0,0,0.5)");
+  shade.addColorStop(1, "rgba(0,0,0,0.8)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, H - margin - 480, 1080, margin + 480);
+  const top = ctx.createLinearGradient(0, 0, 0, margin + 200);
+  top.addColorStop(0, "rgba(0,0,0,0.4)");
+  top.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = top;
+  ctx.fillRect(0, 0, 1080, margin + 200);
+
+  drawLetters(ctx, 80, margin, 72, "#fff");
+  drawStatRow(ctx, shown.slice(0, 3), { left: 80, right: 1000, base: H - margin, size: 72, color: "#fff", soft: "rgba(255,255,255,0.8)" });
+  ctx.font = font(56, 700);
+  ctx.fillStyle = "#fff";
+  const lines = wrap(ctx, content.summary.workoutName, 920).slice(0, 2);
+  lines.forEach((line, i) => ctx.fillText(line, 80, H - margin - 150 - (lines.length - 1 - i) * 64, 920));
+  ctx.restore();
+};
+
+/** Without a photo: a gold poster with the number running up the side */
+const drawPoster = (ctx: CanvasRenderingContext2D, H: number, margin: number, content: StoryContent) => {
+  const { stats, records } = workoutNumbers(content);
+  const color = content.inverted ? BRAND_GOLD : INK;
+  const soft = content.inverted ? "rgba(181,132,60,0.85)" : "rgba(22,23,24,0.78)";
+  ctx.fillStyle = content.inverted ? INK : BRAND_GOLD;
+  ctx.fillRect(0, 0, 1080, H);
+
+  const [hero, ...rest] = stats;
+  if (hero) {
+    ctx.font = font(100);
+    const m = ctx.measureText(hero.value);
+    const long = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
+    // As long as the poster is tall, but never so thick that it reaches the column beside it
+    const size = Math.min(((H - margin * 2) * 100) / long, 620);
+    ctx.save();
+    ctx.translate(80 + size * 0.72, H - margin);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = font(size);
+    ctx.fillStyle = color;
+    ctx.fillText(hero.value, (m.actualBoundingBoxLeft * size) / 100, 0);
+    ctx.restore();
   }
 
-  // Mini chart (same model as the card)
-  if (viz) {
-    y += 50;
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.font = `700 26px ${FONT}`;
-    const vw = W - pad * 2;
-    if (viz.kind === "reps") {
-      const best = formatDuration(viz.best);
-      ctx.fillText(content.viz.reps.toUpperCase(), pad, y);
-      ctx.textAlign = "right";
-      ctx.fillText(content.viz.best.replace("{{t}}", best), W - pad, y);
-      ctx.textAlign = "left";
-      const gap = 10;
-      const bw = (vw - gap * (viz.values.length - 1)) / viz.values.length;
-      viz.values.forEach((v, i) => {
-        const h = Math.max(0.3, viz.best / v) * 90;
-        ctx.fillStyle = v === viz.best ? sportFill(type) : sportFill(type, 0.35);
-        roundRect(ctx, pad + i * (bw + gap), y + 110 - h, bw, h, 8);
-        ctx.fill();
-      });
-    } else if (viz.kind === "sets") {
-      ctx.fillText(content.viz.sets.toUpperCase(), pad, y);
-      ctx.textAlign = "right";
-      ctx.fillText(content.viz.setsDone.replace("{{done}}", String(viz.done)).replace("{{total}}", String(viz.total)), W - pad, y);
-      ctx.textAlign = "left";
-      const gap = 8;
-      const bw = (vw - gap * (viz.total - 1)) / viz.total;
-      for (let i = 0; i < viz.total; i++) {
-        ctx.fillStyle = i < viz.done ? sportFill(type) : "rgba(255,255,255,0.12)";
-        roundRect(ctx, pad + i * (bw + gap), y + 30, bw, 26, 7);
-        ctx.fill();
-      }
-    } else if (viz.kind === "lanes") {
-      ctx.fillText(content.viz.lanes.toUpperCase(), pad, y);
-      const cols = Math.min(viz.blocks.length, 10);
-      const gap = 8;
-      const bw = (vw - gap * (cols - 1)) / cols;
-      viz.blocks.forEach((b, i) => {
-        const x = pad + (i % cols) * (bw + gap);
-        const top = y + 30 + Math.floor(i / cols) * 64;
-        ctx.fillStyle = b === "main" ? sportFill(type) : b === "drill" ? sportFill(type, 0.55) : sportFill(type, 0.3);
-        roundRect(ctx, x, top, bw, 52, 10);
-        ctx.fill();
-      });
-    } else {
-      ctx.fillText(content.viz.stages.toUpperCase(), pad, y);
-      const total = viz.segments.reduce((a, b) => a + b.seconds, 0);
-      let x = pad;
-      viz.segments.forEach((seg, i) => {
-        const w = (seg.seconds / total) * vw - 6;
-        ctx.fillStyle = sportFill(type, i % 2 ? 0.45 : 0.9);
-        roundRect(ctx, x, y + 30, Math.max(8, w), 30, 15);
-        ctx.fill();
-        x += w + 6;
-      });
-    }
-    y += 110;
-  }
+  drawLetters(ctx, 1000, margin, 100, color, "right");
+  const left = 680;
+  const width = 320;
+  const column = [...rest, ...(records ? [records] : [])].slice(0, 3);
+  let y = H - margin;
+  [...column].reverse().forEach((s) => {
+    ctx.font = font(34, 600);
+    ctx.fillStyle = soft;
+    ctx.fillText(s.label, left, y, width);
+    ctx.font = font(60);
+    ctx.fillStyle = color;
+    ctx.fillText(s.value, left, y - 50, width);
+    y -= 160;
+  });
+  ctx.font = font(46);
+  ctx.fillStyle = color;
+  const lines = wrap(ctx, content.summary.workoutName, width).slice(0, 5);
+  lines.forEach((line, i) => ctx.fillText(line, left, y - (lines.length - 1 - i) * 54, width));
+};
 
-  // Highlights (strength)
-  if (highlights.length) {
-    y += 30;
-    highlights.forEach((h) => {
-      y += 62;
-      let x = pad;
-      if (h.pr) {
-        // "PR" tag before the exercise name (pill() draws right-aligned at its x)
-        const tagRight = pad + 96;
-        pill(ctx, tagRight, y + 4, "PR", { fill: YELLOW, color: NAVY_TEXT });
-        x = tagRight + 18;
-      }
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `600 40px ${FONT}`;
-      ctx.fillText(h.name, x, y, W - pad - x - 280);
-      ctx.textAlign = "right";
-      ctx.font = `800 40px ${FONT}`;
-      ctx.fillText(h.value, W - pad, y);
-      ctx.textAlign = "left";
-    });
-  }
-
-  // Footer
-  ctx.fillStyle = "rgba(255,255,255,0.6)";
-  ctx.font = `600 30px ${FONT}`;
+/** Only letters, nothing behind them: name, numbers and the logo in one centred stack */
+const drawSticker = (canvas: HTMLCanvasElement, content: StoryContent) => {
+  const ctx = canvas.getContext("2d")!;
+  const { stats, records } = workoutNumbers(content);
+  const shown = records ? [...stats.filter((_, i) => i !== 1), records] : stats;
+  const rows = shown.slice(0, 3);
+  canvas.width = 900;
+  canvas.height = 80 + rows.length * 220 + 130;
+  const color = content.inverted ? INK : "#fff";
   ctx.textAlign = "center";
-  ctx.fillText(content.footer, W / 2, H - (post ? 50 : 90));
-  ctx.textAlign = "left";
+  ctx.fillStyle = color;
+  // Keeps white letters readable on a bright photo
+  if (!content.inverted) {
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 18;
+  }
+  rows.forEach((s, i) => {
+    const y = 40 + i * 220;
+    ctx.font = font(42, 600);
+    ctx.fillText(s.label, 450, y + 40, 840);
+    ctx.font = font(124);
+    ctx.fillText(s.value, 450, y + 154, 840);
+  });
+  drawLetters(ctx, 450 - (162 * 0.9) / 2, canvas.height - 130, 90, color);
+};
 
+/** The image of a finished workout to share outside the app */
+export const renderStoryImage = async (content: StoryContent): Promise<Blob> => {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas not supported");
+  await loadFonts();
+
+  if (content.format === "sticker") {
+    drawSticker(canvas, content);
+    return canvasToBlob(canvas, "image/png");
+  }
+
+  const W = (canvas.width = 1080);
+  const H = (canvas.height = content.format === "post" ? 1350 : 1920);
+  // Stories hide the edges behind their own buttons, so more room is left there
+  const margin = content.format === "post" ? 90 : 200;
+
+  // CORS or network: the poster instead
+  const photo = content.photoUrl ? await loadImage(content.photoUrl).catch(() => null) : null;
+  if (photo) {
+    const scale = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
+    const [w, h] = [photo.naturalWidth * scale, photo.naturalHeight * scale];
+    ctx.drawImage(photo, (W - w) / 2, (H - h) / 2, w, h);
+    drawPhotoNumbers(ctx, W, H, content, margin);
+    return canvasToBlob(canvas, "image/png");
+  }
+
+  drawPoster(ctx, H, margin, content);
   return canvasToBlob(canvas, "image/png");
+};
+
+/** False when the browser cannot put an image on the clipboard */
+export const copyImage = async (blob: Blob): Promise<boolean> => {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 /** Opens the native share sheet with the image (Instagram is there on phones), else downloads it. */

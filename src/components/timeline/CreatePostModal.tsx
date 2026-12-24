@@ -4,11 +4,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AtSign, Camera, ImagePlus, Images, Loader2 } from "lucide-react";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Button } from "@/components/ui/button";
-import { Button as GlassButton } from "@/components/glass/AppButton";
+import { Button } from "@/components/glass/AppButton";
 import { Card } from "@/components/ui/card";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { SOFT_BUTTON } from "@/components/admin/dashboard/styles";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { Switch } from "@/components/liquid-glass/controls/Switch";
@@ -19,10 +17,8 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { PublicProfile } from "@/types/user";
 import type { ComposerResult, PostMention, WorkoutSummary } from "@/types/timeline";
-import type { WorkoutType } from "@/types/workout";
 import { renderPostImage, uploadPostImage, type PostAspect } from "@/lib/postImages";
 import { splitMentions } from "@/utils/mentions";
-import { summaryStats } from "@/utils/workoutSummaryStats";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 
@@ -99,8 +95,8 @@ export function CreatePostModal({
     if (!workoutSummary) return undefined;
     return {
       summary: workoutSummary,
-      stats: summaryStats(workoutSummary, t.timeline.summary, language === "pt" ? "pt-BR" : "en"),
-      typeLabel: t.workoutMeta.types[workoutSummary.workoutType as WorkoutType] ?? workoutSummary.workoutType,
+      labels: t.timeline.summary,
+      locale: language === "pt" ? "pt-BR" : "en",
     };
   }, [workoutSummary, t, language]);
 
@@ -339,7 +335,7 @@ export function CreatePostModal({
                 }}
                 placeholder={t.timeline.create.placeholder}
                 aria-label={tc.captionLabel}
-                rows={isMobile ? 2 : 5}
+                rows={isMobile ? 2 : workoutSummary ? 3 : 5}
                 data-big-text=""
                 className={cn(
                   "block w-full resize-none overflow-hidden bg-transparent outline-hidden placeholder:text-muted-foreground focus:ring-0",
@@ -507,14 +503,14 @@ export function CreatePostModal({
               </Card>
             )}
             <div className="flex gap-3">
-              <GlassButton type="button" variant="outline" disabled={submitting} onClick={() => cameraInputRef.current?.click()} className="!h-14 min-w-0 flex-1 rounded-full !text-base font-semibold [&_svg]:!size-5">
+              <Button type="button" variant="outline" disabled={submitting} onClick={() => cameraInputRef.current?.click()} className="!h-14 min-w-0 flex-1 rounded-full !text-base font-semibold [&_svg]:!size-5">
                 <Camera />
                 {tc.camera}
-              </GlassButton>
-              <GlassButton type="button" variant="outline" disabled={submitting} onClick={() => galleryInputRef.current?.click()} className="!h-14 min-w-0 flex-1 rounded-full !text-base font-semibold [&_svg]:!size-5">
+              </Button>
+              <Button type="button" variant="outline" disabled={submitting} onClick={() => galleryInputRef.current?.click()} className="!h-14 min-w-0 flex-1 rounded-full !text-base font-semibold [&_svg]:!size-5">
                 <Images />
                 {tc.gallery}
-              </GlassButton>
+              </Button>
             </div>
           </div>
         )}
@@ -559,15 +555,13 @@ export function CreatePostModal({
           bodyClassName="max-h-[calc(100dvh-14rem)] overflow-y-auto pb-2"
           footer={
             <div className="flex items-center gap-2">
-              <Button variant="ghost" className={SOFT_BUTTON} disabled={full} onClick={() => galleryInputRef.current?.click()}>
-                <Images className="text-primary" />
-                {tc.addPhoto}
+              <Button variant="outline" size="icon" className="!h-12 !w-12" disabled={full} onClick={() => galleryInputRef.current?.click()} aria-label={tc.addPhoto}>
+                <Images />
               </Button>
-              <Button variant="ghost" className={SOFT_BUTTON} disabled={submitting} onClick={startMention}>
-                <AtSign className="text-primary" />
-                {tc.people}
+              <Button variant="outline" size="icon" className="!h-12 !w-12" disabled={submitting} onClick={startMention} aria-label={tc.peopleLabel}>
+                <AtSign />
               </Button>
-              <Button className="relative ml-auto h-11 overflow-hidden rounded-full px-8" disabled={!canPost} onClick={handleSubmit}>
+              <Button className="relative !h-14 min-w-0 flex-1 overflow-hidden rounded-full !text-base font-bold" disabled={!canPost} onClick={handleSubmit}>
                 {submitContent}
               </Button>
             </div>
@@ -619,24 +613,24 @@ export function CreatePostModal({
         <div className={cn("mx-auto flex max-w-lg gap-3 px-4", keyboardOpen ? "pb-3" : "pb-[max(0.75rem,env(safe-area-inset-bottom))]")}>
           {!submitting && (
             <>
-              <GlassButton type="button" variant="outline" onClick={startMention} aria-label={tc.peopleLabel} className={ROUND_BUTTON}>
+              <Button type="button" variant="outline" onClick={startMention} aria-label={tc.peopleLabel} className={ROUND_BUTTON}>
                 <AtSign />
-              </GlassButton>
+              </Button>
               {/* More photos; with none yet, these two are in the photo area */}
               {photos.length > 0 && photos.length < MAX_PHOTOS && (
                 <>
-                  <GlassButton type="button" variant="outline" onClick={() => cameraInputRef.current?.click()} aria-label={tc.camera} className={ROUND_BUTTON}>
+                  <Button type="button" variant="outline" onClick={() => cameraInputRef.current?.click()} aria-label={tc.camera} className={ROUND_BUTTON}>
                     <Camera />
-                  </GlassButton>
-                  <GlassButton type="button" variant="outline" onClick={() => galleryInputRef.current?.click()} aria-label={tc.gallery} className={ROUND_BUTTON}>
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => galleryInputRef.current?.click()} aria-label={tc.gallery} className={ROUND_BUTTON}>
                     <Images />
-                  </GlassButton>
+                  </Button>
                 </>
               )}
             </>
           )}
           {/* Gold only once there is something to publish */}
-          <GlassButton
+          <Button
             type="button"
             variant={canPost || submitting ? "default" : "outline"}
             onClick={handleSubmit}
@@ -644,7 +638,7 @@ export function CreatePostModal({
             className="relative !h-14 min-w-0 flex-1 overflow-hidden rounded-full !text-lg font-bold"
           >
             {submitContent}
-          </GlassButton>
+          </Button>
         </div>
       </div>
 
