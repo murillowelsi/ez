@@ -486,7 +486,7 @@ export function CreatePostModal({
         {/* Workout card */}
         {workoutSummary && (
           <div className="px-4">
-            <WorkoutSummaryCard summary={workoutSummary} className="rounded-[28px]" />
+            <WorkoutSummaryCard summary={workoutSummary} className={cn("rounded-[28px]", workoutSummary.dark && "border border-white/15")} />
           </div>
         )}
 

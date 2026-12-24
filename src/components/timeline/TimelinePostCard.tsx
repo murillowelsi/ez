@@ -442,8 +442,7 @@ function PostMedia({ post, onDoubleTap, showHeartBurst }: PostMediaProps) {
               </CarouselContent>
             </Carousel>
           )}
-          {/* Not on the poster: its logo is in that corner, and the dots below say the same */}
-          {slideCount > 1 && !(summary && current === slideCount - 1) && (
+          {slideCount > 1 && (
             <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/45 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-white">
               {current + 1}/{slideCount}
             </span>

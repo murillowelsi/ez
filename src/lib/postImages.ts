@@ -1,4 +1,5 @@
 import type { WorkoutSummary } from "@/types/timeline";
+import { sportKey, type SportKey } from "@/components/timeline/sport";
 import { workoutCardModel } from "@/utils/workoutSummaryStats";
 import { EZ_LETTERS } from "@/lib/ezLetters";
 
@@ -126,11 +127,18 @@ const INK = "#161718";
 
 const font = (size: number, weight = 800) => `${weight} ${size}px ${FONT}`;
 
+let fontsReady = false;
+
+/** `fonts.load` finds nothing while the font's stylesheet is still on its way, so ask again for a moment */
 const loadFonts = async () => {
-  try {
-    await Promise.all([document.fonts?.load("800 100px Montserrat"), document.fonts?.load("600 40px Montserrat")]);
-  } catch {
-    // fall back to the system font
+  for (let i = 0; i < 20 && !fontsReady; i++) {
+    if (i) await new Promise((resolve) => setTimeout(resolve, 150));
+    try {
+      const faces = await Promise.all([800, 700, 600].map((weight) => document.fonts.load(`${weight} 40px Montserrat`)));
+      fontsReady = faces.every((found) => found.length > 0);
+    } catch {
+      return; // offline: the system font
+    }
   }
 };
 
@@ -177,27 +185,27 @@ const drawLetters = (ctx: CanvasRenderingContext2D, x: number, y: number, height
 const drawStatRow = (
   ctx: CanvasRenderingContext2D,
   stats: Stat[],
-  { left, right, base, size, color, soft }: { left: number; right: number; base: number; size: number; color: string; soft: string }
+  { left, right, base, size, color, soft, maxGap = 150, label = 0.5 }: { left: number; right: number; base: number; size: number; color: string; soft: string; maxGap?: number; label?: number }
 ) => {
   const minGap = 36;
   const widths = (scale: number) =>
     stats.map((s) => {
       ctx.font = font(size * scale);
       const value = ctx.measureText(s.value).width;
-      ctx.font = font(size * 0.5 * scale, 600);
+      ctx.font = font(size * label * scale, 600);
       return Math.max(value, ctx.measureText(s.label).width);
     });
   const total = widths(1).reduce((a, b) => a + b, 0);
   const scale = Math.min(1, (right - left - minGap * (stats.length - 1)) / total);
   const cols = widths(scale);
   const used = cols.reduce((a, b) => a + b, 0);
-  const gap = stats.length > 1 ? Math.min(150, (right - left - used) / (stats.length - 1)) : 0;
+  const gap = stats.length > 1 ? Math.min(maxGap, (right - left - used) / (stats.length - 1)) : 0;
   let x = left;
   stats.forEach((s, i) => {
     ctx.font = font(size * scale);
     ctx.fillStyle = color;
-    ctx.fillText(s.value, x, base - size * 0.72);
-    ctx.font = font(size * 0.5 * scale, 600);
+    ctx.fillText(s.value, x, base - size * (label + 0.22));
+    ctx.font = font(size * label * scale, 600);
     ctx.fillStyle = soft;
     ctx.fillText(s.label, x, base);
     x += cols[i] + gap;
@@ -233,76 +241,122 @@ const drawPhotoNumbers = (ctx: CanvasRenderingContext2D, width: number, height: 
   ctx.restore();
 };
 
-/** Without a photo: a gold poster with the number running up the side */
+/**
+ * Thin lines that say which sport it was: running lanes, waves, a wheel or a
+ * weight plate. Drawn on a 375 × 300 field whose right edge is the poster's.
+ */
+const drawSport = (ctx: CanvasRenderingContext2D, sport: SportKey) => {
+  const circle = (r: number, width: number) => {
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.arc(320, 90, r, 0, Math.PI * 2);
+    ctx.stroke();
+  };
+  if (sport === "strength") {
+    circle(150, 14);
+    circle(118, 5);
+    circle(62, 9);
+    circle(22, 9);
+    return;
+  }
+  if (sport === "bike") {
+    circle(150, 11);
+    circle(17, 7);
+    // Spokes leave the hub sideways and cross each other, as on a real wheel
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const hub = (i * Math.PI) / 12;
+      const rim = hub + (i % 2 ? 0.75 : -0.75);
+      ctx.moveTo(320 + Math.cos(hub) * 20, 90 + Math.sin(hub) * 20);
+      ctx.lineTo(320 + Math.cos(rim) * 145, 90 + Math.sin(rim) * 145);
+    }
+    ctx.stroke();
+    return;
+  }
+  ctx.lineWidth = 6;
+  if (sport === "swim") {
+    ctx.translate(375, 0);
+    ctx.rotate(Math.PI / 4);
+    for (let row = 0; row < 5; row++) {
+      ctx.beginPath();
+      for (let x = -420; x <= 420; x += 6) ctx.lineTo(x, 46 + row * 30 + Math.sin(x / 13) * 8);
+      ctx.stroke();
+    }
+    return;
+  }
+  for (let lane = 0; lane < 6; lane++) {
+    const r = 165 - lane * 24;
+    ctx.beginPath();
+    // The bend at the bottom left; both ends leave through the edges
+    ctx.moveTo(175 + lane * 24, -400);
+    ctx.arcTo(175 + lane * 24, 180 - lane * 24, 600, 180 - lane * 24, r);
+    ctx.lineTo(600, 180 - lane * 24);
+    ctx.stroke();
+  }
+};
+
+/** Without a photo: a gold poster with the sport in thin lines, the main number big at the bottom */
 const drawPoster = (ctx: CanvasRenderingContext2D, H: number, margin: number, content: StoryContent) => {
   const { stats, records } = workoutNumbers(content);
+  const [hero, ...rest] = stats;
   const color = content.inverted ? BRAND_GOLD : INK;
   const soft = content.inverted ? "rgba(181,132,60,0.85)" : "rgba(22,23,24,0.78)";
+  // 0 on the low card in the feed, 1 on a story: there is room for everything to grow
+  const tall = Math.min(1, Math.max(0, (H - 864) / (1920 - 864)));
+  const left = 52 + 28 * tall;
+  const width = 1080 - left * 2;
   ctx.fillStyle = content.inverted ? INK : BRAND_GOLD;
   ctx.fillRect(0, 0, 1080, H);
 
-  const [hero, ...rest] = stats;
-  if (hero) {
-    ctx.font = font(100);
-    const m = ctx.measureText(hero.value);
-    const long = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
-    // As long as the poster is tall, but never so thick that it reaches the column beside it
-    const size = Math.min(((H - margin * 2) * 100) / long, 620);
-    ctx.save();
-    ctx.translate(80 + size * 0.72, H - margin);
-    ctx.rotate(-Math.PI / 2);
-    ctx.font = font(size);
-    ctx.fillStyle = color;
-    ctx.fillText(hero.value, (m.actualBoundingBoxLeft * size) / 100, 0);
-    ctx.restore();
-  }
+  ctx.save();
+  const zoom = 2.88 * (1 + 0.4 * tall);
+  const sport = sportKey(content.summary.workoutType);
+  // The waves come out of the corner itself
+  ctx.translate(1080 - 375 * zoom, sport === "swim" ? 0 : 260 * tall);
+  ctx.scale(zoom, zoom);
+  ctx.globalAlpha = 0.2;
+  ctx.strokeStyle = color;
+  drawSport(ctx, sport);
+  ctx.restore();
 
-  drawLetters(ctx, 1000, margin, 100, color, "right");
-  const left = 680;
-  const width = 320;
-  const column = [...rest, ...(records ? [records] : [])].slice(0, 3);
+  drawLetters(ctx, left, margin, 70 + 30 * tall, color);
+
   let y = H - margin;
-  [...column].reverse().forEach((s) => {
-    ctx.font = font(34, 600);
-    ctx.fillStyle = soft;
-    ctx.fillText(s.label, left, y, width);
-    ctx.font = font(60);
-    ctx.fillStyle = color;
-    ctx.fillText(s.value, left, y - 50, width);
-    y -= 160;
-  });
-  ctx.font = font(46);
-  ctx.fillStyle = color;
-  const lines = wrap(ctx, content.summary.workoutName, width).slice(0, 5);
-  lines.forEach((line, i) => ctx.fillText(line, left, y - (lines.length - 1 - i) * 54, width));
-};
-
-/** The same poster in a wide, low box: the number lies down */
-const drawBanner = (ctx: CanvasRenderingContext2D, H: number, content: StoryContent) => {
-  const { stats, records } = workoutNumbers(content);
-  const [hero, ...rest] = stats;
-  ctx.fillStyle = BRAND_GOLD;
-  ctx.fillRect(0, 0, 1080, H);
-  drawLetters(ctx, 1010, 70, 72, INK, "right");
-  ctx.font = font(50);
-  ctx.fillStyle = INK;
-  const lines = wrap(ctx, content.summary.workoutName, 700).slice(0, 2);
-  lines.forEach((line, i) => ctx.fillText(line, 70, 112 + i * 58, 740));
   const row = [...rest, ...(records ? [records] : [])].slice(0, 3);
-  if (row.length) drawStatRow(ctx, row, { left: 70, right: 1010, base: H - 70, size: 64, color: INK, soft: "rgba(22,23,24,0.78)" });
-  if (!hero) return;
-  const top = 112 + (lines.length - 1) * 58 + 40;
-  const bottom = H - (row.length ? 210 : 70);
-  ctx.font = font(100);
-  const size = Math.min((940 * 100) / ctx.measureText(hero.value).width, (bottom - top) / 0.74);
-  ctx.font = font(size);
-  ctx.fillStyle = INK;
-  ctx.fillText(hero.value, 70, (top + bottom) / 2 + size * 0.36);
+  if (row.length) {
+    const size = 58 + 10 * tall;
+    drawStatRow(ctx, row, { left, right: left + width, base: y, size, maxGap: 280, label: 0.6, color, soft });
+    y -= size * 1.5 + 82 + 14 * tall;
+  }
+  if (hero) {
+    // The unit is small beside the number; letters sit closer than the font puts them
+    const [value, unit = ""] = hero.value.split(" ");
+    const parts = [...value].map((text) => ({ text, size: 1 })).concat([...unit].map((text) => ({ text, size: 0.4 })));
+    ctx.font = font(100);
+    const steps = parts.map((c, i) => (ctx.measureText(c.text).width / 100 - 0.05) * c.size + (i === value.length - 1 && unit ? 0.1 : 0));
+    const size = Math.min((width * (0.9 + 0.1 * tall)) / steps.reduce((a, b) => a + b, 0), 290 + 60 * tall);
+    let x = left - size * 0.02;
+    ctx.fillStyle = color;
+    parts.forEach((c, i) => {
+      ctx.font = font(size * c.size);
+      ctx.fillText(c.text, x, y);
+      x += steps[i] * size;
+    });
+    y -= size * 0.72 + 44 + 20 * tall;
+  }
+  const nameSize = 49 + 15 * tall;
+  ctx.font = font(nameSize, 700);
+  ctx.fillStyle = color;
+  const lines = wrap(ctx, content.summary.workoutName, width).slice(0, 2);
+  lines.forEach((line, i) => ctx.fillText(line, left, y - (lines.length - 1 - i) * nameSize * 1.15, width));
 };
 
 /** The poster on the page itself (feed, new post, finished workout), as wide as `width` CSS pixels */
-export const paintPoster = async (canvas: HTMLCanvasElement, width: number, height: number, content: WorkoutNumbers) => {
-  await loadFonts();
+export const paintPoster = async (canvas: HTMLCanvasElement, width: number, height: number, content: WorkoutNumbers, isCurrent = () => true) => {
+  if (!fontsReady) await loadFonts();
+  // Something newer was drawn while the font loaded
+  if (!isCurrent()) return;
   const ratio = Math.min(3, window.devicePixelRatio || 1);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
@@ -310,9 +364,7 @@ export const paintPoster = async (canvas: HTMLCanvasElement, width: number, heig
   if (!ctx) return;
   const scale = canvas.width / 1080;
   ctx.scale(scale, scale);
-  const H = canvas.height / scale;
-  if (H < 1000) drawBanner(ctx, H, content);
-  else drawPoster(ctx, H, 80, content);
+  drawPoster(ctx, canvas.height / scale, 52, { ...content, inverted: content.summary.dark });
 };
 
 /** What the poster says, for screen readers */

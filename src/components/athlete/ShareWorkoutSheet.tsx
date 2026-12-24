@@ -19,7 +19,8 @@ interface Props {
   /** The athlete already posted this workout on the feed */
   alreadyPosted?: boolean;
   /** Omit when the workout is already a feed post (sharing from the feed) */
-  onPostToFeed?: () => void;
+  /** Gets the colours chosen here, so the post looks like the preview */
+  onPostToFeed?: (dark: boolean) => void;
   /** Photo of the post being shared: starts the image with it (can still be changed) */
   initialPhotoUrl?: string;
 }
@@ -49,8 +50,9 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
       setPreview(null);
     } else {
       setPhotoUrl(initialPhotoUrl ?? null);
+      setInverted(!!summary.dark);
     }
-  }, [open, initialPhotoUrl]);
+  }, [open, initialPhotoUrl, summary.dark]);
 
   // Live preview of the final image: photo + workout stats on top
   useEffect(() => {
@@ -116,7 +118,7 @@ const ShareWorkoutSheet = ({ open, onOpenChange, summary, alreadyPosted, onPostT
       footer={
         <div className="flex w-full gap-3">
           {onPostToFeed && !sticker && (
-            <Button type="button" variant="outline" className={bigButton} onClick={onPostToFeed} aria-label={alreadyPosted ? ts.postAgain : ts.postToFeed}>
+            <Button type="button" variant="outline" className={bigButton} onClick={() => onPostToFeed(inverted)} aria-label={alreadyPosted ? ts.postAgain : ts.postToFeed}>
               {alreadyPosted ? <Check className="text-success-ink" strokeWidth={3} /> : <LayoutGrid />}
               {ts.feed}
             </Button>

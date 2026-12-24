@@ -26,6 +26,7 @@ export interface WorkoutSummary {
   records?: number; // new personal records in this session
   highlights?: SummaryHighlight[]; // heaviest set of the main exercises
   rpe?: number; // perceived effort 1–10
+  dark?: boolean; // poster in gold on black, as the athlete chose when sharing
 }
 
 export interface SummaryHighlight {

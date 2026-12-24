@@ -738,7 +738,8 @@ const AthleteWorkoutView = () => {
         onOpenChange={setShowShareSheet}
         summary={shareWorkoutSummary}
         alreadyPosted={alreadyPosted}
-        onPostToFeed={() => {
+        onPostToFeed={(dark) => {
+          setShareWorkoutSummary((prev) => prev && { ...prev, dark });
           setShowShareSheet(false);
           setShowShareModal(true);
         }}

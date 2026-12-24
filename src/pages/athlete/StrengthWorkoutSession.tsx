@@ -909,7 +909,8 @@ const StrengthWorkoutSession = () => {
         open={showShareSheet}
         onOpenChange={setShowShareSheet}
         summary={shareSummary}
-        onPostToFeed={() => {
+        onPostToFeed={(dark) => {
+          setShareSummary((prev) => prev && { ...prev, dark });
           setShowShareSheet(false);
           setShowShareModal(true);
         }}
