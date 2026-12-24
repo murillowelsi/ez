@@ -529,6 +529,8 @@
     "edit": "Edit",
     "create": "Create",
     "loading": "Loading...",
+    "loadingStuck": "This is taking too long. Check your connection.",
+    "reload": "Reload",
     "saving": "Saving...",
     "error": "Error",
     "close": "Close",

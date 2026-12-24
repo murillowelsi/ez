@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { Button } from "@/components/glass/AppButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
+import { useStuckLoading } from "@/hooks/useStuckLoading";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,6 +13,7 @@ import { cn } from "@/lib/utils";
  *   reloading (render the skeleton only while there is nothing to show);
  * - hidden for the first 300 ms, but the space is reserved, so fast loads
  *   neither flash nor make the layout jump;
+ * - never endless: useStuckLoading reconnects, then reloads or offers a button;
  * - announced to screen readers (role=status + aria-busy + "Loading…").
  */
 interface FrameProps {
@@ -23,12 +26,21 @@ interface FrameProps {
 export const SkeletonFrame = ({ children, className, label }: FrameProps) => {
   const { t } = useLanguage();
   const visible = useDelayedFlag(true, 300);
+  const stuck = useStuckLoading();
   return (
     <div role="status" aria-busy="true" aria-live="polite" className={className}>
       <span className="sr-only">{label ?? t.common.loading}</span>
       <div aria-hidden="true" className={cn("transition-opacity duration-fast", visible ? "opacity-100" : "opacity-0")}>
         {children}
       </div>
+      {stuck && (
+        <div className="flex flex-col items-center gap-3 px-4 py-6 text-center">
+          <p className="text-sm text-muted-foreground">{t.common.loadingStuck}</p>
+          <Button type="button" variant="outline" onClick={() => window.location.reload()}>
+            {t.common.reload}
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
