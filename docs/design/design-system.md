@@ -328,7 +328,7 @@ Nenhum `catch` termina só no `console.error`. Cada erro escolhe um dos níveis:
 
 | Nível | Quando | Padrão |
 |---|---|---|
-| Campo | validação | texto `text-caption text-destructive-ink` com `AlertCircle` 16 abaixo do campo; `aria-invalid` + `aria-describedby` |
+| Campo | validação | texto `text-caption text-destructive-ink` com `AlertCircle` 16 abaixo do campo (`FieldError`); `aria-invalid` + `aria-describedby`. O `<form>` leva `noValidate`: nunca o balão do navegador |
 | Seção ou tela | falha ao carregar dados | `ErrorState` no lugar do conteúdo: ícone `AlertTriangle` em círculo `bg-destructive/12`, título com o que falhou, descrição com o que fazer, **[Tentar de novo]** + ação secundária ("Voltar ao início") |
 | Ação em segundo plano | salvar, curtir, enviar | toast de erro com ação **Tentar de novo** (ver 8.5) e reversão da UI otimista |
 | Rota | 404, id inválido, sem permissão | página com logo, título, descrição e [Ir para o início]. Usar o `errorElement` do router. Resolve "carregando para sempre com id inválido" (4.7 de 18/10) |

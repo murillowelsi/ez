@@ -599,7 +599,10 @@
     "loggedIn": "Sessão iniciada com sucesso.",
     "showPassword": "Mostrar senha",
     "hidePassword": "Ocultar senha",
-    "accountNotSetUp": "Sua conta ainda não está liberada no app. Fale com o seu treinador."
+    "accountNotSetUp": "Sua conta ainda não está liberada no app. Fale com o seu treinador.",
+    "emailMissing": "Digite seu email.",
+    "emailInvalid": "Este email está incompleto.",
+    "passwordMissing": "Digite sua senha."
   },
   "admin": {
     "results": {

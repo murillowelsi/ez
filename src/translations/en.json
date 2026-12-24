@@ -599,7 +599,10 @@
     "loggedIn": "You have successfully logged in.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "accountNotSetUp": "Your account isn't set up in the app yet. Contact your coach."
+    "accountNotSetUp": "Your account isn't set up in the app yet. Contact your coach.",
+    "emailMissing": "Enter your email.",
+    "emailInvalid": "This email isn't complete.",
+    "passwordMissing": "Enter your password."
   },
   "admin": {
     "results": {

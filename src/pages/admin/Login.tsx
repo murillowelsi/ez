@@ -1,15 +1,17 @@
 import runPhoto from "@/assets/login-run.webp";
 import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { FieldError } from "@/components/ui/field-error";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { AlertCircle, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { auth } from "../../lib/firebase";
+import { isEmail } from "../../lib/email";
 import { getErrorMessage } from "../../lib/errors";
 
 const AdminLogin = () => {
@@ -18,6 +20,8 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // One field at a time, in the order they are filled in
+  const [fieldError, setFieldError] = useState<{ field: "email" | "password"; text: string } | null>(null);
   // Set after a successful sign-in; AuthContext then reads the role
   const [justSignedIn, setJustSignedIn] = useState(false);
   const { user, isAdmin, isAthlete, userRole, loading: authLoading } = useAuth();
@@ -49,9 +53,21 @@ const AdminLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    const invalid = !email.trim()
+      ? ({ field: "email", text: t.auth.emailMissing } as const)
+      : !isEmail(email)
+        ? ({ field: "email", text: t.auth.emailInvalid } as const)
+        : !password
+          ? ({ field: "password", text: t.auth.passwordMissing } as const)
+          : null;
+    setFieldError(invalid);
+    if (invalid) {
+      document.getElementById(invalid.field)?.focus();
+      return;
+    }
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email.trim(), password);
       setJustSignedIn(true);
     } catch (err: unknown) {
       console.error("Login error:", err);
@@ -60,6 +76,9 @@ const AdminLogin = () => {
       setLoading(false);
     }
   };
+
+  const errorOf = (field: "email" | "password") => (fieldError?.field === field ? fieldError.text : null);
+  const describedBy = (field: "email" | "password") => (errorOf(field) ? `${field}-error` : error ? "login-error" : undefined);
 
   // While auth settles (or the role is read right after signing in), keep the
   // form on screen with the button busy instead of a full-screen spinner.
@@ -82,7 +101,7 @@ const AdminLogin = () => {
         </h1>
         <p className="mt-3 text-base text-muted-foreground">{t.auth.signInDescription}</p>
 
-        <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-3">
+        <form noValidate onSubmit={handleSubmit} className="mt-7 flex flex-col gap-3">
           <Label htmlFor="email" className="sr-only">{t.common.email}</Label>
           <GlassInput
             id="email"
@@ -92,16 +111,17 @@ const AdminLogin = () => {
             clearable={false}
             placeholder={t.common.email}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            onChange={(e) => { setEmail(e.target.value); if (errorOf("email")) setFieldError(null); }}
+            aria-required
             autoComplete="email"
             autoCapitalize="none"
             disabled={busy}
-            aria-invalid={!!error}
-            aria-describedby={error ? "login-error" : undefined}
+            aria-invalid={!!error || !!errorOf("email")}
+            aria-describedby={describedBy("email")}
             className="w-full"
             inputClassName={fieldText}
           />
+          <FieldError id="email-error">{errorOf("email")}</FieldError>
 
           <Label htmlFor="password" className="sr-only">{t.admin.userForm.password}</Label>
           <GlassInput
@@ -124,23 +144,19 @@ const AdminLogin = () => {
             clearable={false}
             placeholder={t.admin.userForm.password}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
+            onChange={(e) => { setPassword(e.target.value); if (errorOf("password")) setFieldError(null); }}
+            aria-required
             autoComplete="current-password"
             disabled={busy}
-            aria-invalid={!!error}
-            aria-describedby={error ? "login-error" : undefined}
+            aria-invalid={!!error || !!errorOf("password")}
+            aria-describedby={describedBy("password")}
             className="w-full"
             inputClassName={fieldText}
           />
+          <FieldError id="password-error">{errorOf("password")}</FieldError>
 
           {/* Error stays in the form until the next attempt (design system 8.4) */}
-          {error && (
-            <p id="login-error" role="alert" className="flex items-start gap-2 px-2 py-1 text-sm font-medium text-destructive-ink">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              {error}
-            </p>
-          )}
+          <FieldError id="login-error">{error}</FieldError>
 
           <GlassButton
             type="submit"

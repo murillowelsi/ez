@@ -142,10 +142,10 @@ export const PainHistory = ({ athleteId, className }: { athleteId: string; class
       </CardContent>
 
       <ResponsiveModal open={formOpen} onOpenChange={setFormOpen} title={tr.addPain} size="sm">
-        <form onSubmit={handleAdd} className="space-y-4">
+        <form noValidate onSubmit={handleAdd} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="pain-location">{tr.location}</Label>
-            <GlassInput id="pain-location" required maxLength={100} value={form.location} placeholder={tr.locationPlaceholder} className="w-full"
+            <GlassInput id="pain-location" aria-required maxLength={100} value={form.location} placeholder={tr.locationPlaceholder} className="w-full"
               onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))} />
           </div>
           {/* Dragging these must not drag the sheet */}

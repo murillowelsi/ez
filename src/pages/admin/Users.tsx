@@ -1,3 +1,4 @@
+import { FieldError } from "@/components/ui/field-error";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,7 @@ import { GlassTabs } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { useToast } from "@/hooks/use-toast";
+import { isEmail } from "@/lib/email";
 import { createUser, deleteUser, disableUser, enableUser, getAllUsers, updateUser } from "@/services/usersService";
 import { getAllAssignmentsWithDetails } from "@/services/workoutAssignmentsService";
 import type { User, UserFormData, UserRole } from "@/types/user";
@@ -115,11 +117,18 @@ const AdminUsers = () => {
     }
   };
 
+  const [newUserErrors, setNewUserErrors] = useState<{ email?: string; password?: string }>({});
+
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserForm.displayName.trim() || !newUserForm.email.trim()) return;
-    if (!newUserForm.password || newUserForm.password.length < 6) {
-      toast({ title: t.common.error, description: t.admin.userForm.toast.passwordTooShort, variant: "destructive" });
+    const invalid = {
+      email: isEmail(newUserForm.email) ? undefined : t.auth.emailInvalid,
+      password: newUserForm.password.length < 6 ? t.admin.userForm.toast.passwordTooShort : undefined,
+    };
+    setNewUserErrors(invalid);
+    if (invalid.email || invalid.password) {
+      document.getElementById(invalid.email ? "new-email" : "new-password")?.focus();
       return;
     }
     setCreating(true);
@@ -391,34 +400,47 @@ const AdminUsers = () => {
         open={isNewUserOpen}
         onOpenChange={(open) => {
           setIsNewUserOpen(open);
-          if (!open) setNewUserForm({ email: "", displayName: "", role: "athlete", password: "" });
+          if (!open) {
+            setNewUserForm({ email: "", displayName: "", role: "athlete", password: "" });
+            setNewUserErrors({});
+          }
         }}
         title={t.admin.userForm.createTitle}
         >
-        <form onSubmit={handleCreateUser} className="space-y-5">
+        <form noValidate onSubmit={handleCreateUser} className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-2.5">
               <Label className="pl-4" htmlFor="new-displayName">{t.admin.userForm.displayName} *</Label>
-              <Input id="new-displayName" className="h-11 rounded-full px-4" required autoFocus autoComplete="off"
+              <Input id="new-displayName" className="h-11 rounded-full px-4" aria-required autoFocus autoComplete="off"
                 placeholder={t.admin.userForm.displayNamePlaceholder}
                 value={newUserForm.displayName}
                 onChange={(e) => setNewUserForm((prev) => ({ ...prev, displayName: e.target.value }))} />
             </div>
             <div className="flex flex-col gap-2.5">
               <Label className="pl-4" htmlFor="new-email">{t.common.email} *</Label>
-              <Input id="new-email" type="email" className="h-11 rounded-full px-4" required autoComplete="off"
+              <Input id="new-email" type="email" className="h-11 rounded-full px-4" aria-required autoComplete="off"
+                aria-invalid={!!newUserErrors.email} aria-describedby={newUserErrors.email ? "new-email-error" : undefined}
                 placeholder={t.admin.userForm.emailPlaceholder}
                 value={newUserForm.email}
-                onChange={(e) => setNewUserForm((prev) => ({ ...prev, email: e.target.value }))} />
+                onChange={(e) => {
+                  setNewUserForm((prev) => ({ ...prev, email: e.target.value }));
+                  setNewUserErrors((prev) => ({ ...prev, email: undefined }));
+                }} />
+              <FieldError id="new-email-error">{newUserErrors.email}</FieldError>
             </div>
           </div>
           <div className="flex flex-col gap-2.5">
             <Label className="pl-4" htmlFor="new-password">{t.admin.userForm.password} *</Label>
-            <Input id="new-password" type="password" className="h-11 rounded-full px-4" required minLength={6}
+            <Input id="new-password" type="password" className="h-11 rounded-full px-4" aria-required
+              aria-invalid={!!newUserErrors.password} aria-describedby={newUserErrors.password ? "new-password-error" : undefined}
               autoComplete="new-password"
               placeholder={t.admin.userForm.passwordPlaceholder}
               value={newUserForm.password}
-              onChange={(e) => setNewUserForm((prev) => ({ ...prev, password: e.target.value }))} />
+              onChange={(e) => {
+                setNewUserForm((prev) => ({ ...prev, password: e.target.value }));
+                setNewUserErrors((prev) => ({ ...prev, password: undefined }));
+              }} />
+            <FieldError id="new-password-error">{newUserErrors.password}</FieldError>
           </div>
           <div className="flex flex-col gap-2.5">
             <p className="pl-4 text-sm font-medium">{t.common.role}</p>
@@ -439,10 +461,10 @@ const AdminUsers = () => {
         title={t.admin.userForm.editTitle}
         description={t.admin.userForm.editDescription}
         >
-        <form onSubmit={handleEditSubmit} className="space-y-5">
+        <form noValidate onSubmit={handleEditSubmit} className="space-y-5">
           <div className="flex flex-col gap-2.5">
             <Label className="pl-4" htmlFor="edit-displayName">{t.admin.userForm.displayName} *</Label>
-            <Input id="edit-displayName" className="h-11 rounded-full px-4" required autoFocus disabled={saving}
+            <Input id="edit-displayName" className="h-11 rounded-full px-4" aria-required autoFocus disabled={saving}
               placeholder={t.admin.userForm.displayNamePlaceholder}
               value={editForm.displayName}
               onChange={(e) => setEditForm((prev) => ({ ...prev, displayName: e.target.value }))} />
