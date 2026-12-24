@@ -1,22 +1,20 @@
-import { ANIMATION_BACKDROP, ExerciseAnimation } from "@/components/workout/ExerciseAnimation";
-import { exerciseInstructions, openRepsFor, openRepsStill, workoutExerciseTitle } from "@/data/openReps";
+import { workoutExerciseTitle } from "@/data/openReps";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { BackButton } from "@/components/BackButton";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
-import { formatHold, parseTimedReps } from "@/utils/timedReps";
 import WorkoutChecklistDrawer from "@/components/athlete/WorkoutChecklistDrawer";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
+import { Card } from "@/components/ui/card";
+import { ActionMenu } from "@/components/ui/action-menu";
+import { ExerciseHowTo } from "@/components/athlete/session/ExerciseHowTo";
+import { ExerciseThumb, exerciseMedia } from "@/components/athlete/session/ExerciseMedia";
+import { workoutTotals } from "@/components/athlete/workoutTotals";
+import { PlanViz } from "@/components/timeline/workout-viz/PlanViz";
+import { formatPrescription } from "@/utils/exercisePrescription";
 import { ToastAction } from "@/components/ui/toast";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { useAuth } from "@/contexts/AuthContext";
 import { CreatePostModal } from "@/components/timeline/CreatePostModal";
 import { createMentionNotifications, createTimelinePost, hasPostForAssignment } from "@/services/timelineService";
@@ -37,10 +35,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActivityData } from "@/types/workoutAssignment";
 import type { Exercise, WorkoutExercise } from "@/types/exercise";
-import {
-  getYouTubeThumbnail,
-  getYouTubeVideoId,
-} from "@/types/exercise";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import type { WorkoutStage, WorkoutType } from "@/types/workout";
 import { useAthleteZones } from "@/hooks/useAthleteZones";
@@ -49,22 +43,21 @@ import { durationUnitLabel, workoutLabels, type WorkoutLabels } from "@/utils/wo
 import { pacePer100m, pacePerKm, swimDistanceMeters } from "@/utils/activityFormat";
 import { formatDuration as formatElapsed, nextDurationInput, normalizeDurationInput, parseDuration, type DurationInputMode } from "@/utils/durationInput";
 import {
+  Check,
   CheckCircle2,
-  ChevronDown,
   Circle,
   ClipboardList,
-  Dumbbell,
   Loader2,
+  MoreHorizontal,
   Play,
-  X,
+  RotateCcw,
   Share2,
 } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { formatDate } from "@/lib/dates";
 import { DetailSkeleton } from "@/components/feedback/skeletons";
-import { WorkoutPlanCard } from "@/components/athlete/WorkoutPlanCard";
 import { WorkoutSummaryCard } from "@/components/timeline/WorkoutSummaryCard";
 import { sportKey } from "@/components/timeline/sport";
 import { stepSeconds } from "@/components/timeline/workout-viz/planModel";
@@ -177,7 +170,7 @@ const StepRow = ({ stage, sport, workoutType, zones, t, nested = false }: { stag
       <span
         aria-hidden
         className="relative z-10 mt-1.5 h-3 w-3 shrink-0 rounded-full ring-4 ring-background"
-        style={{ backgroundColor: `hsl(var(--sport-${sport}) / ${easy ? 0.4 : 1})` }}
+        style={{ backgroundColor: `color-mix(in srgb, hsl(var(--sport-${sport})) ${easy ? 40 : 100}%, hsl(var(--background)))` }}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
@@ -229,211 +222,22 @@ const StageTimeline = ({ stages, sport, workoutType, zones, t }: { stages: Worko
   </ol>
 );
 
-// Exercise item component for strength workouts
-const ExerciseItem = ({
-  workoutExercise,
-  exercise,
-  index: _index,
-  t,
-}: {
-  workoutExercise: WorkoutExercise;
-  exercise?: Exercise;
-  index: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
-}) => {
-  const { language } = useLanguage();
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [instructionsOpen, setInstructionsOpen] = useState(false);
-
-  // Use exercise from lookup, or fall back to denormalized data stored with workout
-  const exerciseName = workoutExerciseTitle(workoutExercise, exercise, language) || t.athlete.workoutView.exercisesSection;
-  const videoUrl = exercise?.videoUrl || workoutExercise.exerciseVideoUrl;
-  const thumbnailUrl = exercise?.thumbnailUrl || workoutExercise.exerciseThumbnailUrl;
-  const gifUrl = exercise?.gifUrl || workoutExercise.exerciseGifUrl;
-  const muscleGroups = exercise?.muscleGroups || workoutExercise.exerciseMuscleGroups;
-
-  const videoId = videoUrl ? getYouTubeVideoId(videoUrl) : null;
-  const thumbnail = videoId
-    ? getYouTubeThumbnail(videoId)
-    : thumbnailUrl || null;
-  const holdSeconds = parseTimedReps(workoutExercise.reps);
-  const animation = openRepsFor({ videoUrl, exerciseId: workoutExercise.exerciseId, exerciseDbId: exercise?.exerciseDbId });
-  const instructions = exerciseInstructions(
-    animation,
-    language,
-    exercise?.instructions || workoutExercise.exerciseInstructions,
-    exercise
-  );
-  const hasGif = !!animation || !!gifUrl;
-  const mediaUrl = animation ? openRepsStill(animation) : gifUrl || thumbnail;
-
+/** One exercise: its picture, name and target. Tap for the movement and how to do it. */
+const ExerciseItem = ({ item, exercise }: { item: WorkoutExercise; exercise?: Exercise }) => {
+  const { t, language } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const target = formatPrescription(item, t);
   return (
-    <div className="rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all overflow-hidden">
-      <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-        <CollapsibleTrigger className="w-full">
-          <div className="p-4 flex items-center gap-3">
-            <div className="p-2.5 rounded-xl shrink-0 flex items-center justify-center" style={{ backgroundColor: "#f59e0b1a", color: "#d97706" }}>
-              <Dumbbell className="h-4 w-4" />
-            </div>
-            <div className="flex-1 text-left min-w-0">
-              <p className="font-semibold text-sm line-clamp-2 wrap-break-word">{exerciseName}</p>
-              <p className="text-xs text-muted-foreground">
-                {workoutExercise.sets} {t.athlete.workoutView.sets.toLowerCase()} × {holdSeconds ? formatHold(holdSeconds) : `${workoutExercise.reps || "10"} ${t.athlete.workoutView.reps.toLowerCase()}`}
-                {workoutExercise.restSeconds > 0 && ` · ${workoutExercise.restSeconds}s ${t.athlete.workoutView.rest.toLowerCase()}`}
-              </p>
-            </div>
-            <ChevronDown className={cn("h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200", isExpanded && "rotate-180")} />
-          </div>
-        </CollapsibleTrigger>
-
-        <CollapsibleContent>
-          <div className="px-4 pb-4 pt-2 border-t border-border/50 space-y-3">
-            {/* Media - Inline Player or Thumbnail */}
-            {mediaUrl && (
-              isPlaying ? (
-                <div className={cn(
-                  "relative rounded-lg overflow-hidden",
-                  hasGif ? "aspect-square max-w-xs mx-auto" : "aspect-video"
-                )}>
-                  {animation ? (
-                    <ExerciseAnimation id={animation} alt={exerciseName} className="w-full h-full" />
-                  ) : hasGif ? (
-                    <img
-                      src={gifUrl}
-                      alt={exerciseName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : videoId ? (
-                    <iframe
-                      src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&rel=0&modestbranding=1`}
-                      title={exerciseName}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                      allowFullScreen
-                      className="w-full h-full"
-                    />
-                  ) : null}
-                  <CloseButton size="sm" onClick={(e) => { e.stopPropagation(); setIsPlaying(false); }} className="!absolute right-2 top-2 z-10" />
-                </div>
-              ) : (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsPlaying(true);
-                  }}
-                  className={cn(
-                    "relative w-full rounded-lg overflow-hidden group",
-                    animation ? cn("block", ANIMATION_BACKDROP) : "bg-muted",
-                    hasGif ? "aspect-square max-w-xs mx-auto" : "aspect-video"
-                  )}
-                >
-                  <img
-                    src={mediaUrl}
-                    alt={exerciseName}
-                    className={cn("w-full h-full", animation ? "object-contain" : "object-cover")}
-                  />
-                  {!hasGif && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center">
-                        <Play className="h-8 w-8 text-black ml-1" />
-                      </div>
-                    </div>
-                  )}
-                  <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                    {hasGif ? t.athlete.workoutView.viewAnimation : t.athlete.workoutView.watchVideo}
-                  </div>
-                </button>
-              )
-            )}
-
-            {/* Exercise Details */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="bg-muted/50 p-3 rounded-lg">
-                <p className="text-xs text-muted-foreground uppercase font-medium">
-                  {t.athlete.workoutView.sets}
-                </p>
-                <p className="font-medium mt-1">{workoutExercise.sets}</p>
-              </div>
-              <div className="bg-muted/50 p-3 rounded-lg">
-                <p className="text-xs text-muted-foreground uppercase font-medium">
-                  {holdSeconds ? t.athlete.session.timeHeader : t.athlete.workoutView.reps}
-                </p>
-                <p className="font-medium mt-1">{holdSeconds ? formatHold(holdSeconds) : workoutExercise.reps || "10"}</p>
-              </div>
-              {workoutExercise.restSeconds > 0 && (
-                <div className="bg-muted/50 p-3 rounded-lg">
-                  <p className="text-xs text-muted-foreground uppercase font-medium">
-                    {t.athlete.workoutView.rest}
-                  </p>
-                  <p className="font-medium mt-1">{workoutExercise.restSeconds}s</p>
-                </div>
-              )}
-              {workoutExercise.weight && (
-                <div className="bg-muted/50 p-3 rounded-lg">
-                  <p className="text-xs text-muted-foreground uppercase font-medium">
-                    {t.athlete.workoutView.weight}
-                  </p>
-                  <p className="font-medium mt-1">{workoutExercise.weight}</p>
-                </div>
-              )}
-            </div>
-
-            {/* Muscle Groups */}
-            {muscleGroups && muscleGroups.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {muscleGroups.map((mg) => (
-                  <Badge key={mg} variant="secondary" className="text-xs">
-                    {t.workout.muscleGroups[mg] || mg}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            {/* Instructions */}
-            {instructions && (
-              <div className="bg-muted/50 rounded-lg overflow-hidden">
-                <button
-                  className="flex items-center justify-between w-full p-3 text-left"
-                  onClick={(e) => { e.stopPropagation(); setInstructionsOpen((v) => !v); }}
-                >
-                  <p className="text-xs text-muted-foreground uppercase font-medium">{t.athlete.session.howToPerform}</p>
-                  <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", instructionsOpen && "rotate-180")} />
-                </button>
-                {instructionsOpen && (
-                  <p className="text-sm px-3 pb-3 leading-relaxed whitespace-pre-wrap">{instructions}</p>
-                )}
-              </div>
-            )}
-
-            {/* Notes */}
-            {workoutExercise.notes && (
-              <div className="bg-muted/50 p-3 rounded-lg">
-                <p className="text-xs text-muted-foreground uppercase font-medium">
-                  {t.athlete.workoutView.notes}
-                </p>
-                <p className="text-sm mt-1">{workoutExercise.notes}</p>
-              </div>
-            )}
-
-            {/* Watch Video Button (if no media preview but has video/gif data) */}
-            {(videoId || hasGif) && !mediaUrl && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsPlaying(true);
-                }}
-              >
-                <Play className="h-4 w-4 mr-2" />
-                {hasGif ? t.athlete.workoutView.viewAnimation : t.athlete.workoutView.watchVideo}
-              </Button>
-            )}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-    </div>
+    <>
+      <GlassRow onClick={() => setOpen(true)} className="rounded-3xl">
+        <ExerciseThumb media={exerciseMedia(item, exercise)} className="h-14 w-14" />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 text-base font-semibold leading-snug">{workoutExerciseTitle(item, exercise, language) || t.athlete.session.exerciseFallback}</span>
+          <span className="block truncate text-sm font-normal tabular-nums text-muted-foreground">{target}</span>
+        </span>
+      </GlassRow>
+      <ExerciseHowTo open={open} onOpenChange={setOpen} item={item} exercise={exercise} target={target} />
+    </>
   );
 };
 
@@ -891,25 +695,11 @@ const AthleteWorkoutView = () => {
     draft && (!assignment.completedAt || draft.updatedAt > assignment.completedAt.getTime())
       ? getDraftProgress(draft)
       : null;
-  const sessionLink = (
-    <Link
-      to={`/athlete/workout/${id}/session`}
-      className={cn(
-        buttonVariants({ size: "lg" }),
-        "w-full h-[52px] text-base font-bold rounded-[14px] bg-primary hover:bg-primary/90 text-primary-foreground"
-      )}
-    >
-      <Play className="h-5 w-5 mr-2" />
-      {draftProgress || isCompleted ? t.athlete.workoutView.resumeWorkout : t.athlete.workoutView.startWorkout}
-      {draftProgress && (
-        <span className="ml-2 text-sm font-medium tabular-nums opacity-75">
-          {t.athlete.workoutView.resumeProgress
-            .replace("{{percent}}", String(draftProgress.percent))
-            .replace("{{minutes}}", String(draftProgress.minutes))}
-        </span>
-      )}
-    </Link>
-  );
+  const isStrength = workout.type === "strength";
+  const totals = workoutTotals(workout, t, language === "pt" ? "pt-BR" : "en");
+  const date = assignment.completedAt ?? assignment.scheduledDate;
+  // Two buttons side by side once done, so smaller letters
+  const bigButton = cn("!h-14 min-w-0 flex-1 rounded-full font-bold", isCompleted ? "!text-base" : "!text-lg");
 
   // Share any completed workout, any time (feed post or image)
   const handleOpenShare = () => {
@@ -960,156 +750,106 @@ const AthleteWorkoutView = () => {
       />
     )}
     <AthletePortalLayout showHeader={false} hideBottomNav>
-      {/* Content */}
-      <div className="flex-1 overflow-auto pb-24">
-        {/* Own header (back + workout name + checklist) replaces the app header, so there's one bar, not two */}
-        <div className="sticky top-0 z-40 flex items-center px-2 h-14 bg-background/90 backdrop-blur-sm border-b border-border/50">
-          <BackButton onClick={() => navigate("/athlete/calendar")} label={t.athlete.workoutView.goBack} />
-          {/* The name lives in the card below; the bar only says where you are */}
-          <p className="absolute left-1/2 -translate-x-1/2 text-[17px] font-semibold">{t.athlete.workoutView.title}</p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => setShowChecklistDrawer(true)}
-            className="ml-auto h-11 w-11 rounded-full"
-            aria-label={t.athlete.workoutView.checklist}
-            title={t.athlete.workoutView.checklist}
+      {/* Own header (back, what and when, the rest behind "⋯"), so there's one bar, not two */}
+      <header className="sticky top-0 z-40 bg-background pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-14 max-w-lg items-center gap-3 px-4 lg:max-w-5xl">
+          <BackButton className="!h-10 w-10" onClick={() => navigate("/athlete/calendar")} label={t.athlete.workoutView.goBack} />
+          <div className="min-w-0 flex-1 text-center">
+            <p className="truncate text-sm font-semibold">{t.workoutMeta.types[workout.type] ?? workout.type}</p>
+            {date && <p className="text-xs text-muted-foreground first-letter:uppercase">{formatDate(date, "weekdayShort", language)}</p>}
+          </div>
+          <ActionMenu
+            title={workout.name}
+            items={[
+              { icon: ClipboardList, label: t.athlete.workoutView.checklist, onClick: () => setShowChecklistDrawer(true) },
+              // Done without logging sets; it asks first
+              { icon: CheckCircle2, label: t.athlete.workoutView.markAsDone, onClick: handleToggleComplete, loading: completing, hidden: !isStrength || isCompleted },
+              { icon: Circle, label: t.athlete.workoutView.markIncomplete, onClick: handleToggleComplete, loading: completing, hidden: isStrength || !isCompleted },
+              { icon: RotateCcw, label: t.athlete.workoutView.resetWorkout, onClick: () => setShowResetConfirm(true), loading: resetting, destructive: true, hidden: !isStrength || !isCompleted },
+            ]}
           >
-            <ClipboardList className="h-5 w-5" />
-          </Button>
+            <Button type="button" variant="outline" size="icon" aria-label={t.common.actions}>
+              <MoreHorizontal />
+            </Button>
+          </ActionMenu>
         </div>
+      </header>
 
-        {/* Workout card: the plan, or the real numbers once done (same card as the feed) */}
-        <div className="p-4">
+      <div className="mx-auto w-full max-w-lg px-4 pt-3 pb-32 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:pb-10">
+        <div className="space-y-5 lg:sticky lg:top-20">
           {isCompleted ? (
+            // The real numbers, in the same card as the feed
             <div className="space-y-3">
-              <div className="overflow-hidden rounded-3xl border">
+              <div className="overflow-hidden rounded-[28px] border">
                 <WorkoutSummaryCard summary={buildWorkoutSummary(assignment, allAssignments)} variant="poster" />
               </div>
-              <p className="flex items-center gap-1.5 px-1 text-sm text-success-ink">
-                <CheckCircle2 className="h-4 w-4" aria-hidden />
-                {t.athlete.workoutView.completedBadge}
-                {assignment.completedAt && <span className="text-muted-foreground">· {formatDate(assignment.completedAt, "weekdayShort", language)}</span>}
-                {/* The sets/steps actually done live on the activity page (same data, one place) */}
-                <Link to={`/athlete/activity/${assignment.id}`} className="ml-auto -my-2 py-2 font-semibold text-primary-ink">
-                  {t.athlete.workoutView.viewDone}
-                </Link>
-              </p>
-              {workout.notes?.trim() && (
-                <div className="rounded-xl bg-foreground/4 px-3 py-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t.athlete.workoutView.fromCoach}</p>
-                  <p className="mt-0.5 text-sm whitespace-pre-wrap">{workout.notes}</p>
-                </div>
-              )}
+              {/* The sets/steps actually done live on the activity page (same data, one place) */}
+              <Button type="button" variant="outline" className="!h-12 w-full rounded-full !text-base font-semibold" onClick={() => navigate(`/athlete/activity/${assignment.id}`)}>
+                {t.athlete.workoutView.viewDone}
+              </Button>
             </div>
           ) : (
-            <WorkoutPlanCard workout={workout} date={assignment.scheduledDate} />
-          )}
-        </div>
-
-        {/* Stages or Exercises */}
-        <div className="px-4 pb-4">
-          {workout.type === "strength" ? (
             <>
-              <h2 className="mb-3 text-base font-bold">{t.athlete.workoutView.exercisesSection}</h2>
-              <div className="space-y-3">
-                {workout.exercises?.map((workoutExercise, index) => {
-                  const exercise = getExerciseByIdOrName(workoutExercise);
-                  return (
-                    <ExerciseItem
-                      key={workoutExercise.id}
-                      workoutExercise={workoutExercise}
-                      exercise={exercise}
-                      index={index}
-                      t={t}
-                    />
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <>
-              <h2 className="mb-2 text-base font-bold">{t.athlete.workoutView.stagesSection}</h2>
-              <StageTimeline stages={workout.stages} sport={sportKey(workout.type)} workoutType={workout.type} zones={zones} t={t} />
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Action Button */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/95 backdrop-blur-lg border-t border-border/50 safe-area-bottom">
-        {isCompleted && (
-          <Button
-            onClick={handleOpenShare}
-            size="lg"
-            variant="outline"
-            className="w-full h-12 mb-2 text-base font-semibold rounded-xl"
-          >
-            <Share2 className="h-5 w-5 mr-2" />
-            {t.athlete.share.button}
-          </Button>
-        )}
-        {workout.type === "strength" && !isCompleted ? (
-          <div className="flex flex-col gap-1">
-            {sessionLink}
-            {/* Done without logging sets: the same handler (and confirm) as before, now one place only */}
-            <Button
-              type="button"
-              onClick={handleToggleComplete}
-              disabled={completing}
-              variant="ghost"
-              className="h-10 w-full text-sm font-medium text-muted-foreground"
-            >
-              {completing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              {t.athlete.workoutView.markAsDone}
-            </Button>
-          </div>
-        ) : workout.type === "strength" && isCompleted ? (
-          <div className="flex flex-col gap-2">
-            {sessionLink}
-            <Button
-              onClick={() => setShowResetConfirm(true)}
-              disabled={resetting}
-              size="lg"
-              variant="ghost"
-              className="w-full h-10 text-sm font-medium rounded-xl text-muted-foreground"
-            >
-              {resetting ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : (
-                <X className="h-4 w-4 mr-2" />
+              <h1 className="pt-2 text-center text-2xl font-bold leading-tight text-balance wrap-break-word">{workout.name}</h1>
+              {totals.length > 0 && (
+                <dl className="flex">
+                  {totals.map((x) => (
+                    <div key={x.label} className="flex min-w-0 flex-1 flex-col-reverse text-center">
+                      <dt className="text-sm text-muted-foreground">{x.label}</dt>
+                      <dd className="whitespace-nowrap font-display text-2xl font-extrabold tabular-nums">{x.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
-              {t.athlete.workoutView.resetWorkout}
-            </Button>
+              {!isStrength && (
+                <PlanViz workout={workout} label={t.athlete.workoutView.stagesChart.replace("{{n}}", String(workout.stages?.length ?? 0))} />
+              )}
+            </>
+          )}
+
+          {workout.notes?.trim() && (
+            <Card className="rounded-[28px] px-5 py-4">
+              <p className="text-sm font-semibold text-primary-ink">{t.athlete.workoutView.fromCoach}</p>
+              <p className="mt-0.5 whitespace-pre-wrap">{workout.notes}</p>
+            </Card>
+          )}
+
+          {/* The one thing to do: always in reach on a phone, under the numbers on a computer */}
+          <div className="fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-background from-60% to-transparent px-4 pt-8 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:bg-none lg:p-0">
+            <div className="mx-auto flex max-w-lg gap-3">
+              {isStrength && (
+                <Button type="button" variant={isCompleted ? "outline" : "default"} className={bigButton} onClick={() => navigate(`/athlete/workout/${id}/session`)}>
+                  {!isCompleted && <Play className="fill-current" />}
+                  {isCompleted ? t.athlete.workoutView.resumeShort : draftProgress ? t.athlete.workoutView.resumeWorkout : t.athlete.workoutView.startWorkout}
+                  {draftProgress && !isCompleted && <span className="text-base font-semibold tabular-nums opacity-75">{draftProgress.percent}%</span>}
+                </Button>
+              )}
+              {isCompleted ? (
+                <Button type="button" className={bigButton} onClick={handleOpenShare}>
+                  <Share2 />
+                  {t.athlete.share.button}
+                </Button>
+              ) : (
+                !isStrength && (
+                  <Button type="button" className={bigButton} onClick={handleToggleComplete} disabled={completing}>
+                    {completing ? <Loader2 className="animate-spin" /> : <Check strokeWidth={3} />}
+                    {t.athlete.workoutView.completeWorkout}
+                  </Button>
+                )
+              )}
+            </div>
           </div>
-        ) : (
-          <Button
-            onClick={handleToggleComplete}
-            disabled={completing}
-            size="lg"
-            className={cn(
-              "w-full h-[52px] text-base font-bold rounded-[14px]",
-              isCompleted
-                ? "bg-muted text-muted-foreground hover:bg-muted/80"
-                : "bg-primary text-primary-foreground hover:bg-primary/90"
-            )}
-          >
-            {completing ? (
-              <Loader2 className="h-5 w-5 animate-spin mr-2" />
-            ) : isCompleted ? (
-              <>
-                <Circle className="h-5 w-5 mr-2" />
-                {t.athlete.workoutView.markIncomplete}
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="h-5 w-5 mr-2" />
-                {t.athlete.workoutView.completeWorkout}
-              </>
-            )}
-          </Button>
-        )}
+        </div>
+
+        <div className="mt-6 lg:mt-0">
+          {isStrength ? (
+            <div className="space-y-2.5">
+              {workout.exercises?.map((item) => <ExerciseItem key={item.id} item={item} exercise={getExerciseByIdOrName(item)} />)}
+            </div>
+          ) : (
+            <StageTimeline stages={workout.stages} sport={sportKey(workout.type)} workoutType={workout.type} zones={zones} t={t} />
+          )}
+        </div>
       </div>
 
       <ResponsiveConfirm

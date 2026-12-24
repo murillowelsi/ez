@@ -9,7 +9,7 @@ O site público e o Raise Your Hands têm desenho próprio e ficam de fora.
 |---|---|---|
 | Formulário, lista ou conteúdo | `ResponsiveModal` | Sempre |
 | Opções de um item (⋮) | `ActionMenu` | No celular, sim. No desktop é um menu suspenso e fecha ao clicar fora |
-| Pergunta antes de agir | `ResponsiveConfirm` | Não: tem Cancelar |
+| Pergunta antes de agir | `ResponsiveConfirm` | Não: tem Cancelar. Com uma segunda resposta (`alternative`), o X entra no lugar do Cancelar: nunca três botões |
 
 ## Cabeçalho
 
