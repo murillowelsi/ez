@@ -30,14 +30,14 @@ const PricingSection = () => {
   const mobileOrder = [...plans].sort((a, b) => Number(b.popular) - Number(a.popular));
 
   return (
-    <section id="pricing" className="section bg-muted">
-      <div className="container mx-auto">
-        <SectionHeading title={tp.title} highlight={tp.titleHighlight} subtitle={tp.subtitle} />
+    <section id="pricing" className="scroll-mt-16 border-t bg-background py-14 md:py-20">
+      <div className="container mx-auto max-w-6xl px-4 md:px-6">
+        <SectionHeading align="left" title={tp.title} highlight={tp.titleHighlight} subtitle={tp.subtitle} />
 
         <div
           className={cn(
-            "-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 pt-4",
-            "md:mx-auto md:grid md:max-w-6xl md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
+            "scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 pt-4",
+            "md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
           )}
         >
           {mobileOrder.map((plan) => (

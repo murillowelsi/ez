@@ -1,3 +1,5 @@
+import CoachSection from "@/components/CoachSection";
+import FinalCallSection from "@/components/FinalCallSection";
 import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
@@ -7,8 +9,8 @@ import PricingSection from "@/components/PricingSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 
 /**
- * Lean home (docs/design/public-site-v2 PS-2): hero → how it works → plans →
- * testimonials → latest YouTube video (thumbnail preview; player loads on tap).
+ * Public home: who the coach is, how it works, plans, proof, one last call.
+ * Only facts that already exist on the site; images live in public/images/landing.
  */
 const Index = () => {
   return (
@@ -17,9 +19,11 @@ const Index = () => {
       <div className="flex-1">
         <HeroSection />
         <HowItWorksSection />
+        <CoachSection />
         <PricingSection />
         <TestimonialsSection />
         <LatestVideoSection />
+        <FinalCallSection />
       </div>
       <Footer />
     </div>

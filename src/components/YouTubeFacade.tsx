@@ -3,12 +3,15 @@ import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface YouTubeFacadeProps {
-  videoId: string;
+  /** Without it, `list` must be set: the player opens the first (newest) video of that playlist */
+  videoId?: string;
   title: string;
-  /** From /api/youtube-latest when available; otherwise YouTube's static thumbnail. */
+  /** Own cover image; otherwise YouTube's static thumbnail of the video. */
   thumbnail?: string;
   /** Playlist id: the player opens this playlist starting at `videoId` */
   list?: string;
+  /** The page shows the title itself; it still names the play button and the player */
+  hideTitle?: boolean;
 }
 
 /**
@@ -16,15 +19,18 @@ interface YouTubeFacadeProps {
  * cookies) until the visitor presses play. Then it loads the player from
  * youtube-nocookie.com, which doesn't set tracking cookies before playback.
  */
-const YouTubeFacade = ({ videoId, title, thumbnail, list }: YouTubeFacadeProps) => {
+const YouTubeFacade = ({ videoId, title, thumbnail, list, hideTitle }: YouTubeFacadeProps) => {
   const { t } = useLanguage();
   const [playing, setPlaying] = useState(false);
+  // Older or low-resolution videos have no large thumbnail
+  const [largeThumb, setLargeThumb] = useState(true);
+  const thumbBase = `https://i.ytimg.com/vi/${encodeURIComponent(videoId ?? "")}`;
 
   if (playing) {
     return (
       <iframe
         className="h-full w-full"
-        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${list ? `list=${encodeURIComponent(list)}&` : ""}autoplay=1&rel=0`}
+        src={`https://www.youtube-nocookie.com/embed/${videoId ? encodeURIComponent(videoId) : "videoseries"}?${list ? `list=${encodeURIComponent(list)}&` : ""}autoplay=1&rel=0`}
         title={title || t.youtube.playerTitle}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerPolicy="strict-origin-when-cross-origin"
@@ -41,13 +47,16 @@ const YouTubeFacade = ({ videoId, title, thumbnail, list }: YouTubeFacadeProps) 
       className="group relative block h-full w-full overflow-hidden bg-black focus-visible:outline-hidden"
     >
       <img
-        src={thumbnail || `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`}
+        src={thumbnail || `${thumbBase}/hqdefault.jpg`}
+        srcSet={!thumbnail && largeThumb ? `${thumbBase}/hqdefault.jpg 480w, ${thumbBase}/hq720.jpg 1280w` : undefined}
+        sizes="(min-width: 1152px) 640px, (min-width: 768px) 55vw, 100vw"
+        onError={() => setLargeThumb(false)}
         alt=""
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity duration-150 group-hover:opacity-100"
+        className="absolute inset-0 h-full w-full object-cover object-[50%_var(--cover-y,50%)] opacity-90 transition-opacity duration-150 group-hover:opacity-100"
       />
-      {title && (
+      {title && !hideTitle && (
         <span className="absolute inset-x-0 top-0 bg-linear-to-b from-black/70 to-transparent p-4 text-left text-sm font-semibold text-white md:text-base">
           <span className="line-clamp-2">{title}</span>
         </span>

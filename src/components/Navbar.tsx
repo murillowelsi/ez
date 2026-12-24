@@ -30,7 +30,7 @@ const Navbar = () => {
 
   return (
     <nav className="bg-background/80 backdrop-blur-lg fixed w-full z-50 border-b border-border/50">
-      <div className="container mx-auto px-4 md:px-6 py-5 flex justify-between items-center">
+      <div className="container mx-auto px-4 md:px-6 h-16 flex justify-between items-center">
         <a
           href="/#home"
           className="flex items-center gap-2 hover:opacity-80 transition-opacity"
@@ -44,7 +44,7 @@ const Navbar = () => {
         </a>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center space-x-8">
+        <div className="hidden lg:flex items-center space-x-6 xl:space-x-8 whitespace-nowrap">
           <a
             href="/#home"
             className="font-semibold text-muted-foreground hover:text-primary transition-colors relative group"
@@ -89,7 +89,7 @@ const Navbar = () => {
 
           <Link
             to="/app"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <AppIcon size={16} aria-hidden="true" />
             {appLabel}
@@ -97,10 +97,10 @@ const Navbar = () => {
         </div>
 
         {/* Mobile: utility buttons + Sheet trigger */}
-        <div className="md:hidden flex items-center gap-1">
+        <div className="lg:hidden flex items-center gap-1">
           <Link
             to="/app"
-            className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <AppIcon size={16} aria-hidden="true" />
             {appLabel}

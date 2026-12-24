@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchLatestVideo, parseLatestVideo, UPSTREAM_ATTEMPTS } from "../../api/youtube-latest.js";
+import { fetchLatestVideo, parseLatestVideo, parsePlaylistPage, UPSTREAM_ATTEMPTS, videosPlaylistId } from "../../api/youtube-latest.js";
 
 const FEED = `<?xml version="1.0"?><feed>
 <entry><yt:videoId>abcdefghijk</yt:videoId><title>Treino &amp; prova</title>
@@ -20,24 +20,44 @@ describe("youtube-latest", () => {
     });
   });
 
-  it("retries a flaky feed and returns the video", async () => {
-    vi.useFakeTimers();
-    const fetchImpl = vi.fn().mockResolvedValueOnce(fail(500)).mockResolvedValueOnce(ok(FEED));
-    const p = fetchLatestVideo("UC", fetchImpl);
-    await vi.runAllTimersAsync();
-    await expect(p).resolves.toMatchObject({ id: "abcdefghijk" });
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
-    vi.useRealTimers();
+  it("reads the playlist with the channel's full videos", () => {
+    expect(videosPlaylistId("UCabc")).toBe("UULFabc");
   });
 
-  it("gives up after all attempts", async () => {
+  it("takes the first video of the right playlist from the page", () => {
+    const html = String.raw`"/watch?v=otherother1\u0026list=PLx" "/watch?v=newestvideo\u0026list=UULFabc\u0026index=1" "/watch?v=oldervideo1\u0026list=UULFabc"`;
+    expect(parsePlaylistPage(html, "UULFabc")).toBe("newestvideo");
+    expect(parsePlaylistPage("<html></html>", "UULFabc")).toBeNull();
+  });
+
+  it("uses only the feed when it answers", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(ok(FEED));
+    await expect(fetchLatestVideo("UCabc", fetchImpl)).resolves.toMatchObject({ id: "abcdefghijk" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to the playlist page and oEmbed when the feed is down", async () => {
+    const fetchImpl = vi.fn(async (url: string) => {
+      if (url.includes("/feeds/")) return fail(503);
+      if (url.includes("/oembed")) return ok('{"title":"Treino de corrida "}');
+      return ok('"/watch?v=newestvideo&list=UULFabc"');
+    });
+    await expect(fetchLatestVideo("UCabc", fetchImpl as never)).resolves.toMatchObject({ id: "newestvideo", title: "Treino de corrida" });
+  });
+
+  it("still returns the video when the title is unavailable", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchImpl = vi.fn(async (url: string) => (url.includes("/playlist") ? ok('"/watch?v=newestvideo&list=UULFabc"') : fail(503)));
+    await expect(fetchLatestVideo("UCabc", fetchImpl as never)).resolves.toMatchObject({ id: "newestvideo", title: "" });
+  });
+
+  it("gives up after trying both sources in every round", async () => {
     vi.useFakeTimers();
     const fetchImpl = vi.fn().mockResolvedValue(fail(404));
-    const p = fetchLatestVideo("UC", fetchImpl);
-    const assertion = expect(p).rejects.toThrow("Upstream status 404");
+    const assertion = expect(fetchLatestVideo("UCabc", fetchImpl)).rejects.toThrow("Upstream status 404");
     await vi.runAllTimersAsync();
     await assertion;
-    expect(fetchImpl).toHaveBeenCalledTimes(UPSTREAM_ATTEMPTS);
+    expect(fetchImpl).toHaveBeenCalledTimes(UPSTREAM_ATTEMPTS * 2);
     vi.useRealTimers();
   });
 });

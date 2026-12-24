@@ -17,6 +17,8 @@ const ENDPOINT = '/api/youtube-latest';
 // Last good answer, so the preview shows at once and survives a YouTube hiccup.
 export const VIDEO_CACHE_KEY = 'ez-latest-video-v1';
 const RETRY_DELAY_MS = 1500;
+// The skeleton never waits longer than this on a hanging request
+const REQUEST_TIMEOUT_MS = 8000;
 
 export const readCachedVideo = (): YouTubeVideo | null => {
   try {
@@ -38,7 +40,10 @@ const writeCachedVideo = (v: YouTubeVideo) => {
 };
 
 async function requestLatest(): Promise<YouTubeVideo> {
-  const response = await fetch(ENDPOINT, { headers: { Accept: 'application/json' } });
+  const response = await fetch(ENDPOINT, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
   // In plain `vite` dev there is no /api: the SPA fallback returns HTML.
   const isJson = response.headers.get('content-type')?.includes('application/json');
   if (!response.ok || !isJson) throw new Error(`Failed to fetch latest video (${response.status})`);
@@ -76,7 +81,7 @@ export const useLatestYouTubeVideo = () => {
         }
       }
     }
-    // Keep showing the cached video, if any; the UI falls back to the channel link otherwise
+    // Keep showing the cached video, if any; otherwise the UI lets the player find the newest one
     setLoading(false);
   }, []);
 

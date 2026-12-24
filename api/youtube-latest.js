@@ -1,11 +1,16 @@
 /**
  * Vercel Serverless Function: GET /api/youtube-latest
  *
- * Fetches the public YouTube RSS feed of the coach's channel server-side (no CORS
- * proxy) and returns a small JSON payload for the public site:
+ * Finds the newest video of the coach's channel server-side and returns a small
+ * JSON payload for the public site:
  *   { video: { id, title, publishedAt, thumbnail } }
  *
- * - No API keys or secrets: the RSS feed is public.
+ * Two public sources, because the RSS feed has spells of answering 404/503 to everyone:
+ *   1. the RSS feed (small and fast);
+ *   2. the playlist page YouTube keeps with the channel's videos, plus oEmbed for the title.
+ * Both read the "UULF" playlist: full videos, newest first, without Shorts (the site's frame is 16:9).
+ *
+ * - No API keys or secrets: everything read here is public.
  * - Only allow-listed channel IDs are fetched, so this is not an open proxy.
  * - Responses are cached on the Vercel CDN (s-maxage + stale-while-revalidate),
  *   so YouTube is hit at most a few times per hour.
@@ -16,11 +21,17 @@
 export const DEFAULT_CHANNEL_ID = 'UCfraTOODwkSAJSWz1R47g_g';
 const ALLOWED_CHANNEL_IDS = new Set([DEFAULT_CHANNEL_ID]);
 
-const FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id=';
-const UPSTREAM_TIMEOUT_MS = 4000;
-// YouTube's RSS feed fails now and then (404/5xx/timeout): try a few times.
-export const UPSTREAM_ATTEMPTS = 3;
-const RETRY_DELAYS_MS = [300, 900];
+const FEED_URL = 'https://www.youtube.com/feeds/videos.xml?playlist_id=';
+const PLAYLIST_URL = 'https://www.youtube.com/playlist?list=';
+const OEMBED_URL = 'https://www.youtube.com/oembed?format=json&url=';
+const FEED_TIMEOUT_MS = 2000;
+const PAGE_TIMEOUT_MS = 5000;
+/** Rounds over both sources before giving up */
+export const UPSTREAM_ATTEMPTS = 2;
+const RETRY_DELAY_MS = 400;
+
+/** UCxxxx (channel) -> UULFxxxx (playlist with its full videos) */
+export const videosPlaylistId = (channelId) => channelId.replace(/^UC/, 'UULF');
 
 // CDN: fresh for 15 min, then serve stale for up to 1 day while revalidating.
 // stale-if-error: if a revalidation fails, keep serving the last good answer for up to 7 days.
@@ -72,22 +83,55 @@ export function parseLatestVideo(xml) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Fetch and parse the feed, retrying transient failures. Returns a video or throws. */
+async function get(fetchImpl, url, timeout, headers) {
+  const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(timeout) });
+  if (!res.ok) throw new Error(`Upstream status ${res.status}`);
+  return res.text();
+}
+
+async function fromFeed(playlistId, fetchImpl) {
+  const xml = await get(fetchImpl, FEED_URL + playlistId, FEED_TIMEOUT_MS, {
+    Accept: 'application/atom+xml, application/xml;q=0.9',
+  });
+  const video = parseLatestVideo(xml);
+  if (!video) throw new Error('No usable entry in feed');
+  return video;
+}
+
+/** First video linked from the playlist page. The link carries the playlist id, so nothing else on the page matches. */
+export function parsePlaylistPage(html, playlistId) {
+  const m = html.match(new RegExp(`watch\\?v=([A-Za-z0-9_-]{11})(?:\\\\u0026|&amp;|&)list=${playlistId}`));
+  return m ? m[1] : null;
+}
+
+async function fromPlaylistPage(playlistId, fetchImpl) {
+  const html = await get(fetchImpl, PLAYLIST_URL + playlistId, PAGE_TIMEOUT_MS, { 'Accept-Language': 'en' });
+  const id = parsePlaylistPage(html, playlistId);
+  if (!id) throw new Error('No video in playlist page');
+
+  // The title is a nicety: without it the video still shows
+  let title = '';
+  try {
+    const watchUrl = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
+    title = String(JSON.parse(await get(fetchImpl, OEMBED_URL + watchUrl, FEED_TIMEOUT_MS)).title ?? '').trim();
+  } catch (err) {
+    console.warn('youtube-latest: no title from oEmbed:', err);
+  }
+  return { id, title, publishedAt: '', thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
+}
+
+/** Newest video from the first source that answers, going over them again once. Returns a video or throws. */
 export async function fetchLatestVideo(channelId, fetchImpl = fetch) {
+  const playlistId = videosPlaylistId(channelId);
   let lastError;
   for (let attempt = 0; attempt < UPSTREAM_ATTEMPTS; attempt++) {
-    if (attempt > 0) await sleep(RETRY_DELAYS_MS[attempt - 1] ?? 900);
-    try {
-      const upstream = await fetchImpl(FEED_URL + encodeURIComponent(channelId), {
-        headers: { Accept: 'application/atom+xml, application/xml;q=0.9' },
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      });
-      if (!upstream.ok) throw new Error(`Upstream status ${upstream.status}`);
-      const video = parseLatestVideo(await upstream.text());
-      if (!video) throw new Error('No usable entry in feed');
-      return video;
-    } catch (err) {
-      lastError = err;
+    if (attempt > 0) await sleep(RETRY_DELAY_MS);
+    for (const source of [fromFeed, fromPlaylistPage]) {
+      try {
+        return await source(playlistId, fetchImpl);
+      } catch (err) {
+        lastError = err;
+      }
     }
   }
   throw lastError;

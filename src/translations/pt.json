@@ -10,39 +10,33 @@
     "openApp": "Abrir app"
   },
   "hero": {
-    "title": "Torne-se um Atleta Mais Forte e Rápido com",
+    "title": "Torne-se um atleta mais forte e rápido com",
     "titleHighlight": "Edgar Zanin",
     "subtitle": "Do primeiro passo ao alto rendimento. Acompanhamento personalizado para garantir que você não apenas chegue lá, mas se supere.",
     "startButton": "Comece agora",
     "learnButton": "Saiba Mais",
-    "achievementShelf": "Minhas Conquistas",
-    "ironmanTitle": "70.3 Finisher",
-    "ironmanDescription": "1.9 km 🏊🏻 | 90 km 🚴🏻 | 21.1 km 🏃🏻",
-    "fullIronmanTitle": "Ironman Finisher",
-    "fullIronmanDescription": "3.8 km 🏊🏻 | 180 km 🚴🏻 | 42.2 km 🏃🏻",
     "records": {
-      "5k": "5K PB",
-      "10k": "10K PB",
-      "halfMarathon": "Meia Maratona",
       "marathon": "Maratona"
     },
-    "imageAlt": "Edgar Zanin, atleta de Ironman"
+    "imageAlt": "Edgar Zanin correndo na pista de atletismo"
   },
   "about": {
     "title": "Sobre",
     "titleHighlight": "Mim",
     "name": "Edgar Alan Zanin",
     "profession": "Treinador de Fitness & Triatleta",
-    "bio1": "De Triatleta a Treinador de Fitness, vivo e respiro desporto no sul da Inglaterra. A minha paixão pela corrida levou-me rapidamente ao universo das provas de resistência, começando pela conclusão de um desafiador Ironman 70.3 e um Ironman Full.",
-    "bio2": "Essa trajetória deu-me a experiência prática e o conhecimento técnico para saber o que é preciso para alcançar objetivos que, hoje, parecem inatingíveis. O meu compromisso? Juntar a disciplina de um Ironman à ciência do fitness para que você possa atingir a sua melhor forma física e mental.",
+    "bio1": "De triatleta a treinador de fitness, vivo e respiro esporte no sul da Inglaterra. A paixão pela corrida logo me levou às provas de resistência, começando por um Ironman 70.3 desafiador e um Ironman completo.",
+    "bio2": "Essa trajetória me deu a experiência prática e o conhecimento técnico para saber o que é preciso para alcançar objetivos que hoje parecem inatingíveis. Meu compromisso? Unir a disciplina de um Ironman à ciência do fitness para que você chegue à sua melhor forma física e mental.",
     "certificationHighlight": "Edgar Zanin é Personal Trainer nível 3 certificado pela YMCA Awards (Reino Unido), com formação aprofundada em anatomia, fisiologia, nutrição, segurança e programação de exercícios.",
     "stats": {
       "certified": "Certificado",
       "certifiedDesc": "Formação profissional",
-      "clients": "50+ Clientes",
-      "clientsDesc": "Histórias de sucesso",
-      "experience": "7+ Anos",
-      "experienceDesc": "De experiência"
+      "clients": "50+",
+      "clientsDesc": "clientes",
+      "experience": "7+",
+      "experienceDesc": "anos de experiência",
+      "level": "Nível 3",
+      "levelDesc": "YMCA Awards"
     },
     "youtube": "Último Vídeo do YouTube"
   },
@@ -74,45 +68,33 @@
     "imageAlt": "Edgar Zanin com um grupo de corrida no Porto"
   },
   "achievements": {
+    "course": "Ironman completo",
+    "courseHalf": "Ironman 70.3",
+    "swim": "natação",
+    "bike": "bicicleta",
+    "run": "corrida",
+    "scale": "As duas provas desenhadas na mesma escala.",
+    "marathonNote": "Maratona, abaixo de 3 horas",
+    "bikeAlt": "Edgar Zanin de bicicleta em uma ponte sobre o rio Douro, no Porto",
     "title": "Minhas",
-    "titleHighlight": "Conquistas",
-    "subtitle": "Recordes pessoais e conquistas competitivas que demonstram minha dedicação ao fitness e aos esportes de resistência.",
-    "major": {
-      "title": "Principais Realizações",
-      "fullIronman": {
-        "title": "Finalizador de Ironman Completo",
-        "description": "Completei o desafio máximo de resistência - um triatlo Ironman completo consistindo em 3.8 km de natação, 180 km de bicicleta e uma maratona completa de 42.2 km de corrida."
-      },
-      "ironman": {
-        "title": "Finalizador de Ironman 70.3",
-        "description": "Completei o desafiador triatlo de meia distância Ironman, consistindo em 1.9 km de natação, 90 km de bicicleta e 21.1 km de corrida."
-      },
-      "marathon": {
-        "title": "Maratona Sub-3 Horas",
-        "description": "Terminei uma maratona completa em menos de 3 horas (2:56:09), uma conquista que me coloca no percentil superior de corredores de maratona em todo o mundo."
-      },
-      "podiums": {
-        "title": "Múltiplos Pódios",
-        "description": "Alcancei numerosos top-3 em eventos de corrida locais e regionais em várias distâncias."
-      }
-    },
-    "personalBests": {
-      "title": "Melhores Marcas Pessoais em Corrida",
-      "quote": "Cada recorde pessoal representa incontáveis horas de treinamento, disciplina e determinação. Eu trago essa mesma dedicação para ajudar meus clientes a atingirem seus objetivos de fitness."
-    }
+    "titleHighlight": "conquistas",
+    "podiums": "Pódios",
+    "podiumsText": "Várias vezes entre os três primeiros em corridas locais e regionais, em diferentes distâncias."
   },
   "testimonials": {
     "title": "Depoimentos de",
-    "titleHighlight": "Clientes",
+    "titleHighlight": "clientes",
     "subtitle": "Veja o que alguns dos meus clientes têm a dizer sobre a experiência de treino.",
     "murilloWelsi": {
       "text": "Os treinos de fortalecimento com o Edgar ajudaram-me a reduzir dores e evitar pequenas lesões. Sinto-me mais estável e a correr melhor no dia a dia."
     },
+    "pause": "Pausar depoimentos",
+    "play": "Rodar depoimentos",
     "previous": "Depoimento anterior",
     "next": "Próximo depoimento"
   },
   "footer": {
-    "description": "Personal Trainer & Triatleta baseado no Bournemouth, Inglaterra, especializado em treino de resistência e otimização de desempenho.",
+    "description": "Personal trainer e triatleta em Bournemouth, Inglaterra, especializado em treino de resistência e melhora de desempenho.",
     "quickLinks": "Links Rápidos",
     "services": "Serviços",
     "getInTouch": "Entre em Contato",
@@ -122,10 +104,10 @@
     "athleteArea": "Área do atleta"
   },
   "youtube": {
-    "title": "Vídeos &",
-    "titleHighlight": "Conteúdo",
-    "subtitle": "Acompanhe meus treinos, dicas e motivação no meu canal do YouTube",
-    "loading": "A carregar o vídeo mais recente...",
+    "title": "Último",
+    "titleHighlight": "vídeo",
+    "subtitle": "Treinos, provas e bastidores, direto do canal do Edgar no YouTube.",
+    "loading": "Carregando o vídeo mais recente...",
     "unavailable": "Não é possível mostrar o vídeo mais recente agora.",
     "watchOnYouTube": "Ver no YouTube",
     "retry": "Tentar novamente",
@@ -137,13 +119,13 @@
   },
   "pricing": {
     "title": "Planos &",
-    "titleHighlight": "Preços",
+    "titleHighlight": "preços",
     "subtitle": "Escolha o plano ideal para seus objetivos",
     "pricePlaceholder": "30€",
     "plans": {
       "basic": {
         "name": "Plano Básico",
-        "price": "40£",
+        "price": "£40",
         "features": [
           "Plano de treino personalizado",
           "Acompanhamento por WhatsApp"
@@ -151,7 +133,7 @@
       },
       "standard": {
         "name": "Plano Standard",
-        "price": "60£",
+        "price": "£60",
         "features": [
           "Avaliação inicial completa",
           "Plano de treino personalizado",
@@ -161,12 +143,12 @@
       },
       "premium": {
         "name": "Plano Premium",
-        "price": "80£",
+        "price": "£80",
         "features": [
           "Avaliação inicial completa",
           "Plano de treino personalizado",
           "Acompanhamento por WhatsApp",
-          "1 sessão 1:1 por mês",
+          "1 sessão individual por mês",
           "1 videochamada por mês"
         ]
       }
@@ -179,12 +161,12 @@
   },
   "certifications": {
     "title": "Certificações",
-    "subtitle": "& Qualificações Profissionais",
-    "text": "Sou um Personal Trainer certificado pela YMCA Awards, uma das instituições mais reconhecidas no Reino Unido. Possuo qualificação de Nível 3 em Personal Training, com formação completa em anatomia, fisiologia, nutrição, prescrição de exercícios e acompanhamento de alunos.",
+    "subtitle": "profissionais",
+    "text": "Sou personal trainer certificado pela YMCA Awards, uma das instituições mais reconhecidas do Reino Unido. Tenho qualificação de Nível 3 em Personal Training, com formação completa em anatomia, fisiologia, nutrição, prescrição de exercícios e acompanhamento de alunos.",
     "items": [
       "Diploma YMCA Level 3 em Personal Training",
-      "Certificação em Anatomia e Fisiologia do Exercício",
-      "Planejamento e Instrução de Exercício em Ginásio",
+      "Certificação em anatomia e fisiologia do exercício",
+      "Planejamento e instrução de exercícios em academia",
       "Nutrição aplicada à atividade física",
       "Segurança e bem-estar no ambiente fitness"
     ],
@@ -195,23 +177,23 @@
   },
   "contact": {
     "title": "Entre em",
-    "titleHighlight": "Contato",
+    "titleHighlight": "contato",
     "chatNow": "Conversar agora",
-    "subtitle": "Vamos conversar sobre seus objetivos fitness. Estou aqui para ajudar você a alcançar seus melhores resultados.",
+    "subtitle": "Vamos conversar sobre os seus objetivos. Estou aqui para ajudar você a alcançar seus melhores resultados.",
     "info": {
-      "title": "Informações de Contato",
+      "title": "Informações de contato",
       "phone": "Telefone",
       "whatsapp": "WhatsApp",
       "email": "Email",
       "location": "Localização",
-      "locationDesc": "Atendo clientes em todo o Bournemouth e também ofereço treinos online personalizados",
+      "locationDesc": "Atendo clientes em toda Bournemouth e também ofereço treinos online personalizados.",
       "city": "Bournemouth, Inglaterra"
     },
     "hours": {
-      "title": "Horário de Funcionamento",
-      "weekdays": "Dias Úteis",
+      "title": "Horário de atendimento",
+      "weekdays": "Dias úteis",
       "weekdaysHours": "6:00 - 20:00",
-      "weekends": "Fins de Semana",
+      "weekends": "Fins de semana",
       "weekendsHours": "8:00 - 14:00"
     },
     "phoneCard": {
@@ -227,7 +209,7 @@
     "weekdaysText": "Segunda a Sexta",
     "weekendsText": "Sábado e Domingo",
     "form": {
-      "title": "Envie-me uma Mensagem",
+      "title": "Envie uma mensagem",
       "name": "Seu Nome",
       "namePlaceholder": "João Silva",
       "email": "Endereço de Email",
@@ -1226,7 +1208,15 @@
       "clockInvalid": "Use mm:ss (ex.: 4:30)"
     },
     "quick": {
-      "nameWords": {"running": "Corrida", "cycling": "Bike", "swimming": "Natação", "strength": "Força", "at": "a", "easy": "leve", "rest": "descanso"},
+      "nameWords": {
+        "running": "Corrida",
+        "cycling": "Bike",
+        "swimming": "Natação",
+        "strength": "Força",
+        "at": "a",
+        "easy": "leve",
+        "rest": "descanso"
+      },
       "tabQuick": "Rápido",
       "tabLibrary": "Da biblioteca",
       "tabsLabel": "De onde vem o treino",
@@ -2728,5 +2718,36 @@
       "colQty": "Qtd.",
       "colValue": "Valor"
     }
+  },
+  "landing": {
+    "plans": "Ver planos",
+    "whatsapp": "Falar no WhatsApp",
+    "records": "Recordes do Edgar",
+    "half": "Meia maratona",
+    "steps": [
+      {
+        "title": "Primeira conversa",
+        "text": "Você conta ao Edgar o seu objetivo, a sua rotina e o seu histórico de treino."
+      },
+      {
+        "title": "Seu plano no app",
+        "text": "Os treinos entram no seu calendário, com séries, ritmos e a animação dos exercícios."
+      },
+      {
+        "title": "Acompanhamento no WhatsApp",
+        "text": "Você registra o que fez no app e fala com o Edgar quando algo precisa mudar."
+      }
+    ],
+    "appAlt": "Tela inicial do app EZ com o treino do dia e a semana do atleta",
+    "aboutTitle": "Quem vai treinar você também compete",
+    "aboutLink": "Conhecer o Edgar",
+    "aboutAlt": "Edgar Zanin correndo uma prova de rua",
+    "finalTitle": "Qual é o seu próximo objetivo?",
+    "finalText": "Conte ao Edgar o que você quer alcançar. A conversa começa pelo WhatsApp.",
+    "headline": [
+      "Mais forte.",
+      "Mais rápido."
+    ],
+    "intro": "Treine com Edgar Zanin, do primeiro passo ao alto rendimento. Presencial em Bournemouth ou online, de onde você estiver."
   }
 }
