@@ -9,7 +9,7 @@ export interface WeekDayCount {
   isFuture: boolean;
 }
 
-export interface TeamWeek {
+export interface WeekStats {
   days: WeekDayCount[];
   planned: number;
   done: number;
@@ -18,7 +18,7 @@ export interface TeamWeek {
 }
 
 /** "8 of 14 · 57%" for this week (Mon–Sun), coach-planned only, with the count per day (CD-2) */
-export function teamWeekStats(assignments: AssignmentWithDetails[], now: Date = new Date()): TeamWeek {
+export function weekStats(assignments: AssignmentWithDetails[], now: Date = new Date()): WeekStats {
   const start = startOfWeek(now, { weekStartsOn: 1 });
   const today = startOfDay(now);
   const planned = assignments.filter((a) => !a.selfLogged);

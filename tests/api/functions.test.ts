@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // ─── Fake Admin SDK ───────────────────────────────────────────────────────────
 const chats: Record<string, { participantIds: string[] }> = {
   a_coach: { participantIds: ["coach", "a"] },
-  team_t1: { participantIds: ["coach", "a", "b"] },
 };
 const sent: string[] = [];
 const timers: Record<string, unknown> = {};
@@ -96,11 +95,10 @@ describe("/api/notify", () => {
     expect((await post({ ...base, recipientId: "b" })).code).toBe(403);
   });
 
-  it("200 and one push on the happy path (1:1 and team chat)", async () => {
+  it("200 and one push on the happy path", async () => {
     const r = await post(base);
     expect(r.code).toBe(200);
     expect(r.body).toEqual({ sent: 1 });
-    expect((await post({ ...base, chatId: "team_t1", recipientId: "b" })).code).toBe(200);
   });
 
   it("405 for GET", async () => {

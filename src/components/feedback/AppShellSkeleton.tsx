@@ -21,13 +21,13 @@ const screenFor = (path: string) => {
     if (path === "/admin") return <StatsSkeleton />;
     if (path.startsWith("/admin/calendar")) return <CalendarSkeleton />;
     if (/\/(new|edit)\b/.test(path)) return <FormSkeleton />;
-    if (/^\/admin\/(athletes|teams)\/[^/]+/.test(path)) return <DetailSkeleton />;
+    if (/^\/admin\/athletes\/[^/]+/.test(path)) return <DetailSkeleton />;
     return <ListSkeleton />;
   }
   if (path === "/athlete" || path === "/app") return <TodaySkeleton />;
   if (path.startsWith("/athlete/calendar")) return <CalendarSkeleton />;
   if (path.startsWith("/athlete/timeline")) return <FeedSkeleton />;
-  if (/^\/athlete\/(workout|activity|events|teams)\/[^/]+/.test(path)) return <DetailSkeleton />;
+  if (/^\/athlete\/(workout|activity|events)\/[^/]+/.test(path)) return <DetailSkeleton />;
   return <ListSkeleton />;
 };
 

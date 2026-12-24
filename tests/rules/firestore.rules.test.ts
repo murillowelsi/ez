@@ -38,8 +38,8 @@ const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8081").s
 const COACH = "coach";
 const ANA = "ana";
 const BRUNO = "bruno";
-const OUTSIDER = "outsider"; // logged in, not in the team, no chats
-const TEAM = "team1";
+const OUTSIDER = "outsider"; // logged in, no chats
+const CHAT = `${ANA}_${COACH}`;
 
 let env: RulesTestEnvironment;
 
@@ -74,25 +74,13 @@ beforeEach(async () => {
     await setDoc(doc(db, "users", BRUNO), user("athlete", "bruno"));
     await setDoc(doc(db, "users", OUTSIDER), user("athlete", "outsider"));
 
-    await setDoc(doc(db, "teams", TEAM), {
-      name: "Team",
-      coachId: COACH,
-      inviteToken: "secret-invite-token",
-      memberIds: [ANA, BRUNO],
-    });
-    await setDoc(doc(db, "chats", `team_${TEAM}`), {
-      participantIds: [COACH, ANA, BRUNO],
-      isGroup: true,
-      teamId: TEAM,
-      groupName: "Team",
-    });
     await setDoc(doc(db, "chats", `${ANA}_${COACH}`), {
       participantIds: [COACH, ANA],
       athleteId: ANA,
     });
-    await setDoc(doc(db, "chats", `team_${TEAM}`, "messages", "m1"), {
-      text: "Bom treino a todos",
-      senderId: BRUNO,
+    await setDoc(doc(db, "chats", CHAT, "messages", "m1"), {
+      text: "Bom treino",
+      senderId: COACH,
       read: false,
     });
 
@@ -140,16 +128,6 @@ describe("keeps working (passes today, must stay green)", () => {
     await assertSucceeds(getDoc(doc(as(COACH), "users", ANA)));
   });
 
-  it("a new user creates their own users doc as athlete", async () => {
-    await assertSucceeds(
-      setDoc(doc(as("newbie"), "users", "newbie"), {
-        email: "newbie@ez.test",
-        displayName: "newbie",
-        role: "athlete",
-      }),
-    );
-  });
-
   it("a logged-in user likes someone else's post (only likedBy changes)", async () => {
     await assertSucceeds(updateDoc(doc(as(ANA), "timeline_posts", "p1"), { likedBy: arrayUnion(ANA) }));
   });
@@ -161,7 +139,7 @@ describe("keeps working (passes today, must stay green)", () => {
   });
 
   it("a participant marks another participant's message as read", async () => {
-    await assertSucceeds(updateDoc(doc(as(ANA), "chats", `team_${TEAM}`, "messages", "m1"), { read: true }));
+    await assertSucceeds(updateDoc(doc(as(ANA), "chats", CHAT, "messages", "m1"), { read: true }));
   });
 
   it("an athlete records completion on their own assignment", async () => {
@@ -176,17 +154,22 @@ describe("keeps working (passes today, must stay green)", () => {
     );
   });
 
-  it("a team member reads the team group chat", async () => {
-    await assertSucceeds(getDoc(doc(as(ANA), "chats", `team_${TEAM}`)));
+  it("an athlete reads their own chat; an outsider cannot", async () => {
+    await assertSucceeds(getDoc(doc(as(ANA), "chats", CHAT)));
+    await assertFails(getDoc(doc(as(OUTSIDER), "chats", CHAT)));
   });
 
-  // JoinTeam → createOrGetGroupChat reads the chat before adding the new member
-  it("a member who just joined reads the group chat before being added; an outsider cannot", async () => {
-    await env.withSecurityRulesDisabled((ctx) =>
-      updateDoc(doc(ctx.firestore(), "teams", TEAM), { memberIds: arrayUnion("newbie") }),
-    );
-    await assertSucceeds(getDoc(doc(as("newbie"), "chats", `team_${TEAM}`)));
-    await assertFails(getDoc(doc(as(OUTSIDER), "chats", `team_${TEAM}`)));
+  it("an athlete checks and starts a new chat with a coach", async () => {
+    const chat = doc(as(BRUNO), "chats", `${BRUNO}_${COACH}`);
+    await assertSucceeds(getDoc(chat));
+    await assertSucceeds(setDoc(chat, { participantIds: [COACH, BRUNO], athleteId: BRUNO, unreadCount: {} }));
+  });
+
+  it("nobody but the coach creates accounts, and the removed teams collections are closed", async () => {
+    await assertFails(setDoc(doc(as("newbie"), "users", "newbie"), { email: "newbie@ez.test", displayName: "newbie", role: "athlete" }));
+    await assertSucceeds(setDoc(doc(as(COACH), "users", "newbie"), { email: "newbie@ez.test", displayName: "newbie", role: "athlete" }));
+    await assertFails(getDocs(collection(visitor(), "teams")));
+    await assertFails(getDoc(doc(as(COACH), "teamInvites", "x")));
   });
 
   it("another user cannot write my fcmTokens", async () => {
@@ -217,13 +200,10 @@ describe("keeps working (passes today, must stay green)", () => {
     await assertSucceeds(setDoc(doc(dm(), "r1b"), reminder({ text: "🏁 Today's the day! City Triathlon — good luck!" })));
   });
 
-  it("an athlete cannot post as the coach without the reminder marker or in a team chat", async () => {
+  it("an athlete cannot post as the coach without the reminder marker", async () => {
     await seedEvents();
     await assertFails(
       setDoc(doc(dm(), "r2"), { text: "fake", senderId: COACH, read: false, createdAt: serverTimestamp() }),
-    );
-    await assertFails(
-      setDoc(doc(as(ANA), "chats", `team_${TEAM}`, "messages", "r3"), reminder()),
     );
   });
 
@@ -265,8 +245,6 @@ describe("security holes (FAIL today on purpose; green once firestore.rules is f
   // PENDING (skip) until the user approves the data-model proposal
   // (OpenBot/Shared/ez-project/notes/backend-data-model-proposal.md):
   // - users: feed/chat/mentions read other users' docs; needs a public profile split (b).
-  // - teams: /join looks a team up by inviteToken without auth; needs teamInvites or
-  //   /api/join-team (a). The rule change is ready on branch backend/teams-read-lock.
   it.skip("[risk 2] an athlete cannot read another athlete's users doc", async () => {
     await assertFails(getDoc(doc(as(ANA), "users", BRUNO)));
   });
@@ -275,18 +253,11 @@ describe("security holes (FAIL today on purpose; green once firestore.rules is f
     await assertFails(getDocs(collection(as(ANA), "users")));
   });
 
-  it.skip("[risk 2] a visitor cannot read a team doc (inviteToken, memberIds)", async () => {
-    await assertFails(getDoc(doc(visitor(), "teams", TEAM)));
-  });
-
-  it.skip("[risk 2] a visitor cannot list teams", async () => {
-    await assertFails(getDocs(collection(visitor(), "teams")));
-  });
-
-  it("[risk 2] a non-member cannot add themselves to a team group chat", async () => {
+  it("[risk 2] an outsider cannot add themselves to a chat, nor a participant add others", async () => {
     await assertFails(
-      updateDoc(doc(as(OUTSIDER), "chats", `team_${TEAM}`), { participantIds: arrayUnion(OUTSIDER) }),
+      updateDoc(doc(as(OUTSIDER), "chats", CHAT), { participantIds: arrayUnion(OUTSIDER) }),
     );
+    await assertFails(updateDoc(doc(as(ANA), "chats", CHAT), { participantIds: arrayUnion(OUTSIDER) }));
   });
 
   // Risk 3 — HIGH: writes without ownership
@@ -322,12 +293,12 @@ describe("security holes (FAIL today on purpose; green once firestore.rules is f
 
   it("[risk 3] a chat participant cannot edit another participant's message", async () => {
     await assertFails(
-      updateDoc(doc(as(ANA), "chats", `team_${TEAM}`, "messages", "m1"), { text: "hacked" }),
+      updateDoc(doc(as(ANA), "chats", CHAT, "messages", "m1"), { text: "hacked" }),
     );
   });
 
   it("[risk 3] a chat participant cannot delete another participant's message", async () => {
-    await assertFails(deleteDoc(doc(as(ANA), "chats", `team_${TEAM}`, "messages", "m1")));
+    await assertFails(deleteDoc(doc(as(ANA), "chats", CHAT, "messages", "m1")));
   });
 
   it("[risk 3] an athlete cannot change athleteId on their own assignment", async () => {

@@ -2,20 +2,15 @@ import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarPlus, ChevronDown, Ellipsis, Link2, MessagesSquare, Plus } from "lucide-react";
+import { CalendarPlus, ChevronDown, Ellipsis, Plus } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import {
   GlassDropdownMenu,
   GlassDropdownMenuContent,
   GlassDropdownMenuItem,
-  GlassDropdownMenuSeparator,
   GlassDropdownMenuTrigger,
 } from "@/components/liquid-glass/glass-dropdown-menu";
-import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useToast } from "@/hooks/use-toast";
-import { ChatService } from "@/services/chat";
-import type { Team } from "@/types/team";
 import type { WorkoutType } from "@/types/workout";
 
 const TYPES: WorkoutType[] = ["running", "cycling", "swimming", "strength"];
@@ -23,32 +18,16 @@ const newWorkoutPath = (type: WorkoutType) => (type === "strength" ? "/admin/wor
 
 /**
  * Header actions (CD-3, layout A): "Assign workout" is the one primary button;
- * the rest (new workout, team message, invite) live in "Actions". Feed posts
+ * new workouts live in "Actions". Feed posts
  * start from the + in the top bar.
  * Phones: the same list in a sheet, and Assign as a floating button.
  * All reuse flows that already exist; nothing new is stored.
  */
-export function QuickActions({ teams, onAssign }: { teams: Team[]; onAssign: () => void }) {
+export function QuickActions({ onAssign }: { onAssign: () => void }) {
   const { t } = useLanguage();
   const tv = t.admin.dashboard.v2;
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { toast } = useToast();
   const [sheet, setSheet] = useState(false);
-
-  const messageTeam = async (team: Team) => {
-    if (!user) return;
-    const chat = await ChatService.createOrGetGroupChat(team.id, team.name, user.uid, team.memberIds);
-    navigate("/admin/chat", { state: { openChatId: chat.id } });
-  };
-  const inviteTeam = async (team: Team) => {
-    await navigator.clipboard.writeText(`${window.location.origin}/join/${team.inviteToken}`);
-    toast({ title: tv.inviteCopied, description: team.name });
-  };
-
-  // Phone sheet rows: one per team when there are several
-  const perTeam = (label: string, run: (team: Team) => void) =>
-    teams.map((team) => ({ key: `${label}-${team.id}`, label: teams.length > 1 ? `${label} · ${team.name}` : label, run: () => run(team) }));
 
   return (
     <div className="flex items-center gap-2">
@@ -65,19 +44,6 @@ export function QuickActions({ teams, onAssign }: { teams: Team[]; onAssign: () 
               <GlassDropdownMenuItem key={type} onSelect={() => navigate(newWorkoutPath(type))}>
                 <Plus />
                 {tv.newWorkout}: {t.workoutMeta.types[type]}
-              </GlassDropdownMenuItem>
-            ))}
-            <GlassDropdownMenuSeparator />
-            {perTeam(tv.teamMessage, messageTeam).map((x) => (
-              <GlassDropdownMenuItem key={x.key} onSelect={x.run}>
-                <MessagesSquare />
-                {x.label}
-              </GlassDropdownMenuItem>
-            ))}
-            {perTeam(tv.inviteAthlete, inviteTeam).map((x) => (
-              <GlassDropdownMenuItem key={x.key} onSelect={x.run}>
-                <Link2 />
-                {x.label}
               </GlassDropdownMenuItem>
             ))}
           </GlassDropdownMenuContent>
@@ -98,23 +64,6 @@ export function QuickActions({ teams, onAssign }: { teams: Team[]; onAssign: () 
                   </GlassRow>
                 ))}
               </div>
-            </div>
-            <div className="space-y-2">
-              {[
-                ...perTeam(tv.teamMessage, messageTeam).map((x) => ({ ...x, icon: MessagesSquare })),
-                ...perTeam(tv.inviteAthlete, inviteTeam).map((x) => ({ ...x, icon: Link2 })),
-              ].map((row) => (
-                <GlassRow
-                  key={row.key}
-                  onClick={() => {
-                    setSheet(false);
-                    row.run();
-                  }}
-                >
-                  <row.icon className="h-5 w-5 shrink-0" aria-hidden />
-                  {row.label}
-                </GlassRow>
-              ))}
             </div>
           </div>
       </ResponsiveModal>

@@ -25,7 +25,7 @@ service cloud.firestore {
     }
 
     // Users collection
-    // - Self-registration (team invite) may only create an athlete profile with no subscription.
+    // - Accounts are created by the coach; nobody creates their own users doc.
     // - A user may only change their own photo; role and subscription fields are admin-only.
     // NOTE: still readable by any signed-in user (feed/chat read names and photos).
     //       Splitting a minimal public profile out of users is a pending data-model change.
@@ -34,17 +34,8 @@ service cloud.firestore {
         return request.auth != null && request.auth.uid == userId;
       }
 
-      function isValidSelfRegistration() {
-        let d = request.resource.data;
-        return d.keys().hasOnly(["displayName", "email", "role", "subscriptionStatus",
-                                 "subscriptionPlan", "photoURL", "createdAt", "updatedAt"])
-          && d.get("role", "athlete") == "athlete"
-          && d.get("subscriptionStatus", "inactive") == "inactive"
-          && d.get("subscriptionPlan", "none") == "none";
-      }
-
       allow read: if request.auth != null;
-      allow create: if isAdmin() || (isSelf() && isValidSelfRegistration());
+      allow create: if isAdmin();
       allow update: if isAdmin() ||
         (isSelf() && changedKeys().hasOnly(["photoURL"]));
       allow delete: if isAdmin();
@@ -119,7 +110,7 @@ service cloud.firestore {
     match /workoutAssignments/{assignmentId} {
       allow read: if request.auth != null &&
         (isAdmin() || resource.data.athleteId == request.auth.uid);
-      // Athletes can create their own assignment (e.g., auto-assign on team join, self-logged session)
+      // Athletes can create their own assignment (self-logged session)
       allow create: if isAdmin() ||
         (request.auth != null && request.resource.data.athleteId == request.auth.uid);
       allow delete: if isAdmin() ||
@@ -241,74 +232,23 @@ service cloud.firestore {
     }
 
     // Chat rules: Admin can read/write any chat. Participants can read/write their own.
-    // Team group chats (id team_<teamId>) only ever contain the team's coach and members.
     match /chats/{chatId} {
-      function isTeamChat() {
-        return chatId.matches('team_.+');
-      }
-
-      function team() {
-        return get(/databases/$(database)/documents/teams/$(chatId.replace('^team_', '')));
-      }
-
-      function teamRoster() {
-        return team().data.get("memberIds", []).concat([team().data.coachId]);
-      }
-
-      // Participants may only be added (never dropped), and only team coach/members;
-      // groupName may only follow the team name.
-      function isValidTeamRosterChange() {
-        let before = resource.data.participantIds;
-        let after = request.resource.data.participantIds;
-        return after.hasAll(before)
-          && teamRoster().hasAll(after.removeAll(before))
-          && request.resource.data.get("groupName", "") in
-               [resource.data.get("groupName", ""), team().data.name];
-      }
-
       function isValidParticipantUpdate() {
-        return changedKeys().hasOnly(["lastMessage", "lastMessageTime", "unreadCount",
-                                      "participantIds", "groupName"])
-          && (!changedKeys().hasAny(["participantIds", "groupName"])
-              || (isTeamChat() && isValidTeamRosterChange()));
-      }
-
-      // A team member who is not yet in the group chat adds themself (join via invite)
-      function isValidTeamSelfJoin() {
-        return isTeamChat()
-          && request.auth.uid in team().data.memberIds
-          && request.auth.uid in request.resource.data.participantIds
-          && changedKeys().hasOnly(["participantIds", "unreadCount", "groupName"])
-          && isValidTeamRosterChange();
-      }
-
-      function isValidCreate() {
-        return (!isTeamChat() && request.auth.uid in request.resource.data.participantIds)
-          || (isTeamChat()
-              && request.auth.uid in teamRoster()
-              && teamRoster().hasAll(request.resource.data.participantIds)
-              && request.resource.data.teamId == chatId.replace('^team_', ''));
+        return changedKeys().hasOnly(["lastMessage", "lastMessageTime", "unreadCount"]);
       }
 
       allow read: if request.auth != null && (
         isAdmin() ||
         (resource != null && request.auth.uid in resource.data.participantIds) ||
-        // A team member who is not in the group chat yet (just joined) reads it to add themself
-        (resource != null && isTeamChat() && request.auth.uid in team().data.memberIds) ||
-        // Allow reading non-existent docs (no data to leak): 1-to-1 IDs contain the uid,
-        // group chat IDs are team_<teamId> — allow any authenticated user to check existence.
-        (resource == null && (
-          chatId.matches('.*' + request.auth.uid + '.*') ||
-          chatId.matches('team_.*')
-        ))
+        // Allow reading non-existent docs (no data to leak): chat IDs contain the uid
+        (resource == null && chatId.matches('.*' + request.auth.uid + '.*'))
       );
 
-      allow create: if request.auth != null && (isAdmin() || isValidCreate());
+      allow create: if request.auth != null && (isAdmin() || request.auth.uid in request.resource.data.participantIds);
 
       allow update: if request.auth != null && (
         isAdmin() ||
-        (request.auth.uid in resource.data.participantIds && isValidParticipantUpdate()) ||
-        isValidTeamSelfJoin()
+        (request.auth.uid in resource.data.participantIds && isValidParticipantUpdate())
       );
 
       allow delete: if isAdmin();
@@ -328,8 +268,7 @@ service cloud.firestore {
         function isEventReminderFromCoach() {
           let chat = get(/databases/$(database)/documents/chats/$(chatId)).data;
           let d = request.resource.data;
-          return !chatId.matches('team_.*')
-            && chat.get("athleteId", "") == request.auth.uid
+          return chat.get("athleteId", "") == request.auth.uid
             && d.keys().hasOnly(["text", "senderId", "senderName", "createdAt", "read", "kind", "eventId"])
             && d.kind == "event_reminder"
             && d.senderId in chat.participantIds
@@ -363,53 +302,6 @@ service cloud.firestore {
       allow read: if request.auth != null &&
         (isAdmin() || resource.data.athleteId == request.auth.uid);
       allow create, update, delete: if isAdmin();
-    }
-
-    // Team invite, doc id = the team's inviteToken. The token is the secret:
-    // whoever has the /join link reads this one doc; nobody can list invites.
-    // Only the team's coach writes it, mirroring the team's name and photo.
-    match /teamInvites/{token} {
-      function isCoachMirrorOfTeam() {
-        let d = request.resource.data;
-        let team = getAfter(/databases/$(database)/documents/teams/$(d.teamId)).data;
-        return d.keys().hasOnly(["teamId", "teamName", "teamPhotoURL", "coachId", "createdAt", "updatedAt"])
-          && team.coachId == request.auth.uid
-          && team.inviteToken == token
-          && d.coachId == request.auth.uid
-          && d.teamName == team.name
-          && d.get("teamPhotoURL", null) == team.get("photoURL", null);
-      }
-
-      allow get: if true;
-      allow list: if false;
-      allow create: if request.auth != null && isCoachMirrorOfTeam();
-      allow update: if request.auth != null && isCoachMirrorOfTeam()
-        && request.resource.data.teamId == resource.data.teamId;
-      allow delete: if request.auth != null &&
-        (isAdmin() || resource.data.coachId == request.auth.uid);
-    }
-
-    // Teams collection
-    match /teams/{teamId} {
-      // Public read: allows unauthenticated lookup by inviteToken on the join page
-      allow read: if true;
-
-      // Only an admin (coach) can create a team, as its own coach; only the coach deletes it
-      allow create: if isAdmin()
-        && request.resource.data.coachId == request.auth.uid;
-      allow delete: if request.auth != null
-        && resource.data.coachId == request.auth.uid;
-
-      // Coach can update anything.
-      // An authenticated user can append only their own UID to memberIds (team join).
-      allow update: if request.auth != null && (
-        resource.data.coachId == request.auth.uid
-        || (
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(["memberIds", "updatedAt"])
-          && request.resource.data.memberIds.hasAll(resource.data.memberIds)
-          && request.resource.data.memberIds.removeAll(resource.data.memberIds).hasOnly([request.auth.uid])
-        )
-      );
     }
 
     // Timeline posts: all authenticated users can read; authors create as themselves.

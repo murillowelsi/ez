@@ -10,7 +10,6 @@ export interface ChatItem {
     id: string;
     text: string;
     senderId: string;
-    senderName?: string;
     /** null while the server time isn't known yet */
     at: Date | null;
     read: boolean;
@@ -19,7 +18,7 @@ export interface ChatItem {
 
 export type ChatRow =
     | { kind: "day"; key: string; date: Date }
-    | { kind: "block"; key: string; senderId: string; senderName?: string; mine: boolean; items: ChatItem[] };
+    | { kind: "block"; key: string; senderId: string; mine: boolean; items: ChatItem[] };
 
 /**
  * Day separators + blocks: consecutive messages from one person, on the same day,
@@ -46,7 +45,7 @@ export function groupChatRows(items: ChatItem[], me: string): ChatRow[] {
         if (joins && block) {
             block.items.push(item);
         } else {
-            block = { kind: "block", key: `b-${item.id}`, senderId: item.senderId, senderName: item.senderName, mine: item.senderId === me, items: [item] };
+            block = { kind: "block", key: `b-${item.id}`, senderId: item.senderId, mine: item.senderId === me, items: [item] };
             rows.push(block);
         }
         if (at) lastAt = at;

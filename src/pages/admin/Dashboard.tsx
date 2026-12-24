@@ -8,26 +8,24 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { getAllAssignmentsWithDetails } from "@/services/workoutAssignmentsService";
 import { runScheduledDayBackfillOnce } from "@/services/scheduledDayMigration";
-import { getTeamsByCoach } from "@/services/teamsService";
 import { getAllUsers, getUserById } from "@/services/usersService";
 import { getAllEvents } from "@/services/athleteEventsService";
 import { subscribeToAllTestimonials } from "@/services/testimonialsService";
 import type { AssignmentWithDetails } from "@/types/workoutAssignment";
 import type { AthleteEvent } from "@/types/athleteEvent";
 import type { Testimonial } from "@/types/testimonial";
-import type { Team } from "@/types/team";
 import type { User } from "@/types/user";
 import { addDays, endOfDay, startOfDay, subDays } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { StatsSkeleton } from "@/components/feedback/skeletons";
-import { groupByWorkout, teamWeekStats, upcomingRaces } from "@/utils/coachDashboard";
+import { groupByWorkout, weekStats, upcomingRaces } from "@/utils/coachDashboard";
 
 /**
  * Coach dashboard, layout A (docs/design/coach-dashboard): three questions in order —
  * who needs me (main column, with actions), what happens today, how the week goes.
  * Inventory numbers, the trend chart, the athletes table, highlights, the date strip,
- * recent activity, teams and the separate "tomorrow" block are gone.
+ * recent activity and the separate "tomorrow" block are gone.
  */
 const AdminDashboard = () => {
   const { user } = useAuth();
@@ -37,7 +35,6 @@ const AdminDashboard = () => {
 
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(true);
-  const [teams, setTeams] = useState<Team[]>([]);
   const [assignments, setAssignments] = useState<AssignmentWithDetails[]>([]);
   const [allAthletes, setAllAthletes] = useState<User[]>([]);
   const [events, setEvents] = useState<AthleteEvent[]>([]);
@@ -50,16 +47,14 @@ const AdminDashboard = () => {
     const loadData = async () => {
       if (!user) return;
       try {
-        const [userData, allUsers, coachTeams, allAssignments, allEvents] = await Promise.all([
+        const [userData, allUsers, allAssignments, allEvents] = await Promise.all([
           getUserById(user.uid),
           getAllUsers(),
-          getTeamsByCoach(user.uid),
           getAllAssignmentsWithDetails(),
           getAllEvents(),
         ]);
         if (userData) setDisplayName(userData.displayName || user.email?.split("@")[0] || "Coach");
         setAllAthletes(allUsers.filter((u) => u.role === "athlete"));
-        setTeams(coachTeams);
         setAssignments(allAssignments);
         setEvents(allEvents);
       } catch (error) {
@@ -75,7 +70,7 @@ const AdminDashboard = () => {
 
   // One-time backfill of the timezone-safe scheduledDay field on legacy documents
   useEffect(() => {
-    if (user) runScheduledDayBackfillOnce(user.uid);
+    if (user) runScheduledDayBackfillOnce();
   }, [user]);
 
   useEffect(() => subscribeToAllTestimonials(setTestimonials), []);
@@ -113,7 +108,7 @@ const AdminDashboard = () => {
       .sort((x, y) => y.score - x.score || x.athlete.displayName.localeCompare(y.athlete.displayName));
   }, [allAthletes, assignments]);
 
-  const week = useMemo(() => teamWeekStats(assignments), [assignments]);
+  const week = useMemo(() => weekStats(assignments), [assignments]);
   const today = useMemo(() => groupByWorkout(assignments, new Date()), [assignments]);
   const races = useMemo(() => upcomingRaces(events), [events]);
   const pendingTestimonials = useMemo(
@@ -143,7 +138,7 @@ const AdminDashboard = () => {
     <AdminLayout>
       <DashboardPrototype
         greeting={firstName ? `${greeting}, ${firstName}` : greeting}
-        actions={<QuickActions teams={teams} onAssign={() => openAssign()} />}
+        actions={<QuickActions onAssign={() => openAssign()} />}
         athletes={allAthletes}
         attention={attention}
         today={today}

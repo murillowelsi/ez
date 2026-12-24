@@ -41,7 +41,6 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
     { href: "/admin", label: t.admin.nav.home, exact: true },
     { href: "/admin/users", label: t.admin.nav.users },
     { href: "/admin/workouts", label: t.admin.nav.workouts },
-    { href: "/admin/teams", label: t.admin.nav.teams },
     { href: "/admin/calendar", label: t.admin.nav.calendar },
     { href: "/admin/subscriptions", label: t.admin.nav.subscriptions },
     { href: "/admin/chat", label: t.admin.nav.chat },

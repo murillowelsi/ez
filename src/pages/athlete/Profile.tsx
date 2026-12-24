@@ -26,7 +26,6 @@ import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
 import { subscribeToAssignmentsByAthlete } from "@/services/workoutAssignmentsService";
 import { subscribeToEventsByAthlete } from "@/services/athleteEventsService";
 import { getUserById } from "@/services/usersService";
-import { getTeamsByMember } from "@/services/teamsService";
 import { formatTotalTime, groupByMonth, useAthleteStats, type AthleteStats } from "@/hooks/useAthleteStats";
 import { dateLocale, formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -52,7 +51,6 @@ const AthleteProfile = () => {
   const [loading, setLoading] = useState(true);
   const [eventSheetOpen, setEventSheetOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<AthleteEvent | null>(null);
-  const [teamNames, setTeamNames] = useState<string[]>([]);
 
   useEffect(() => {
     if (!user) return;
@@ -64,9 +62,6 @@ const AthleteProfile = () => {
       setLoading(false);
     });
     const unsubE = subscribeToEventsByAthlete(user.uid, setEvents);
-    getTeamsByMember(user.uid)
-      .then((teams) => setTeamNames(teams.map((team) => team.name).sort((a, b) => a.localeCompare(b))))
-      .catch(() => setTeamNames([]));
     return () => {
       unsubA();
       unsubE();
@@ -157,7 +152,6 @@ const AthleteProfile = () => {
         <AthleteCard
           name={displayName}
           photoURL={photoURL}
-          teamNames={teamNames}
           stats={stats}
           onSettings={() => setIsMenuOpen(true)}
         />
@@ -323,20 +317,17 @@ const AthleteProfile = () => {
 const AthleteCard = ({
   name,
   photoURL,
-  teamNames,
   stats,
   onSettings,
 }: {
   name: string;
   photoURL?: string | null;
-  teamNames: string[];
   stats: AthleteStats;
   onSettings: () => void;
 }) => {
   const { t, language } = useLanguage();
   const tc = t.athlete.profile.card;
   const month = formatDate(new Date(), "month", language).replace(".", "");
-  const extraTeams = teamNames.length - 1;
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
 
   return (
@@ -365,16 +356,8 @@ const AthleteCard = ({
         />
         <div className="min-w-0">
           <h1 className="truncate font-display text-[22px] font-extrabold leading-tight">{name}</h1>
-          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-            {teamNames.length > 0 ? (
-              <>
-                <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{teamNames[0]}</span>
-                {extraTeams > 0 && <span className="shrink-0">+{extraTeams}</span>}
-              </>
-            ) : (
-              t.athlete.role
-            )}
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {t.athlete.role}
           </p>
         </div>
       </div>

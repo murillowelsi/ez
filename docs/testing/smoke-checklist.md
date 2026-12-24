@@ -7,7 +7,7 @@ Setup: `npm run emulators`, `npm run seed`, `npm run dev:emu`, open http://local
 Report each item as ✓, ✗ (with steps, expected, actual, severity) or "not tested".
 
 ## 1. Login and roles
-- [ ] `/login` as `coach@ez.test` → lands on `/admin`, dashboard shows 4 athletes, 1 team, today's activity.
+- [ ] `/login` as `coach@ez.test` → lands on `/admin`, dashboard shows 4 athletes, today's activity.
 - [ ] Logout from the user menu → back to the public site or login; `/admin` now redirects to login.
 - [ ] `/login` as `ana@ez.test` → lands on `/athlete`, "Today" shows the swim workout.
 - [ ] As Ana, open `/admin` → blocked (redirect, no coach data).
@@ -17,7 +17,6 @@ Report each item as ✓, ✗ (with steps, expected, actual, severity) or "not te
 - [ ] Dashboard → Quick assign (or Calendar): assign "Bike: endurance Z2" to Ana and Bruno for tomorrow.
 - [ ] Calendar shows it on the right day for both.
 - [ ] Log in as Ana → it appears under the right day in Home and Calendar (same calendar day, no timezone shift).
-- [ ] Team page "Equipe Tri Demo" lists Ana, Bruno and Carla; the group chat opens.
 
 ## 3. Athlete: strength session
 - [ ] As Ana, open tomorrow's "Força B" → exercises and target sets/reps/rest are listed.
@@ -44,7 +43,6 @@ Report each item as ✓, ✗ (with steps, expected, actual, severity) or "not te
 ## 7. Public site (logged out)
 - [ ] `/`, `/about`, `/contact` load without console errors in EN and PT.
 - [ ] Testimonials show the 2 approved ones, not Ana's pending one.
-- [ ] `/join/demo-invite-token` shows the team join page.
 - [ ] Mobile: menu opens and closes, no horizontal scroll.
 
 ## Not covered here

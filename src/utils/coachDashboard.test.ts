@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByWorkout, reminderText, teamWeekStats, upcomingRaces } from "./coachDashboard";
+import { groupByWorkout, reminderText, weekStats, upcomingRaces } from "./coachDashboard";
 import type { AssignmentWithDetails } from "@/types/workoutAssignment";
 
 // Thursday 12 Nov 2026; week Mon 9 – Sun 15
@@ -16,9 +16,9 @@ const a = (id: string, day: number, opts: { done?: boolean; extra?: boolean; wor
     athlete: { displayName: opts.athlete ?? id },
   }) as unknown as AssignmentWithDetails;
 
-describe("teamWeekStats", () => {
+describe("weekStats", () => {
   it("counts the week's coach plan per day", () => {
-    const s = teamWeekStats([a("1", 9, { done: true }), a("2", 11), a("3", 12, { done: true }), a("4", 15), a("x", 10, { done: true, extra: true }), a("old", 2, { done: true })], NOW);
+    const s = weekStats([a("1", 9, { done: true }), a("2", 11), a("3", 12, { done: true }), a("4", 15), a("x", 10, { done: true, extra: true }), a("old", 2, { done: true })], NOW);
     expect([s.done, s.planned, s.pct]).toEqual([2, 4, 50]);
     expect(s.days.map((x) => `${x.done}/${x.planned}`)).toEqual(["1/1", "0/0", "0/1", "1/1", "0/0", "0/0", "0/1"]);
     expect(s.days[3].isToday).toBe(true);

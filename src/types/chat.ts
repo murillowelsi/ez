@@ -12,14 +12,8 @@ export interface Message {
 export interface Chat {
   id: string;
   participantIds: string[];
-  // 1-to-1 fields
   athleteName?: string;
   athleteId?: string;
-  // Group chat fields
-  isGroup?: boolean;
-  teamId?: string;
-  groupName?: string;
-  // Common
   lastMessage?: string;
   lastMessageTime?: Timestamp;
   unreadCount?: Record<string, number>;

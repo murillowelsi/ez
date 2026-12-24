@@ -52,7 +52,7 @@ interface PresetProps {
 
 const Line = ({ className }: { className?: string }) => <Skeleton className={cn("h-4", className)} />;
 
-/** Rows of [avatar/icon 40 + two lines]. Lists of workouts, athletes, teams, chats. */
+/** Rows of [avatar/icon 40 + two lines]. Lists of workouts, athletes, chats. */
 export const ListSkeleton = ({
   rows = 6,
   avatar = true,

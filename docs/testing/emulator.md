@@ -28,20 +28,19 @@ Password for every account: `ez-demo-123`
 
 | Account | Role | What it covers |
 |---|---|---|
-| `coach@ez.test` | admin (coach) | Coach portal: dashboard, athletes, workouts, team, chat, feed, testimonials |
-| `ana@ez.test` | athlete | Team member; unread chat; pending testimonial; race in 45 days; skipped workout |
-| `bruno@ez.test` | athlete | Team member; partial session (60%); 10 km race in 12 days |
-| `carla@ez.test` | athlete | Team member; trial plan; self-logged run; past test event |
-| `diego@ez.test` | athlete | Not in the team; expired subscription; only old history |
+| `coach@ez.test` | admin (coach) | Coach portal: dashboard, athletes, workouts, chat, feed, testimonials |
+| `ana@ez.test` | athlete | unread chat; pending testimonial; race in 45 days; skipped workout |
+| `bruno@ez.test` | athlete | partial session (60%); 10 km race in 12 days |
+| `carla@ez.test` | athlete | trial plan; self-logged run; past test event |
+| `diego@ez.test` | athlete | expired subscription; only old history |
 
-Log in at `/login`. Team invite link: `/join/demo-invite-token`.
+Log in at `/login`.
 
 ## What the seed creates
 
 - 5 users, 6 custom exercises, 5 workouts (2 strength, run intervals, bike Z2, swim technique).
 - 29 workout assignments: past ones completed with sets, loads, RPE and notes; today's and the next week's still open; one skipped, one partial, one self-logged; Carla's swim yesterday (1100 m, per-stage times).
-- Team "Equipe Tri Demo" (3 athletes) with team-level assignments and a group chat.
-- 1:1 chats coach ↔ each team athlete, with messages and unread counts.
+- 1:1 chats coach ↔ Ana, Bruno and Carla, with messages and unread counts.
 - 13 timeline posts (more than one feed page of 10, so "load more" is testable), with likes, comments and notifications:
 
   | Post id (`timeline_posts/…`) | Covers |

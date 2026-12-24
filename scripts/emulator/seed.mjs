@@ -9,7 +9,7 @@
  *   same documents (dates are recomputed relative to today).
  * - Refuses to run unless it talks to the emulator with a demo-* project.
  * - Every name, e-mail and number here is invented. Never add real data.
- * - SEED_LEGACY=1 skips publicProfiles and teamInvites (the state production is
+ * - SEED_LEGACY=1 skips publicProfiles (the state production is
  *   in before the backfill in scripts/migrations/), to test the fallbacks and the
  *   backfill script itself.
  */
@@ -81,7 +81,7 @@ const users = [
   { uid: ANA, email: "ana@ez.test", displayName: "Ana Teste", role: "athlete", status: "active", plan: "monthly" },
   { uid: BRUNO, email: "bruno@ez.test", displayName: "Bruno Teste", role: "athlete", status: "active", plan: "quarterly" },
   { uid: CARLA, email: "carla@ez.test", displayName: "Carla Teste", role: "athlete", status: "trial", plan: "monthly" },
-  // Not in the team, subscription lapsed: covers the "lapsed" state in the coach dashboard.
+  // Subscription lapsed: covers the "lapsed" state in the coach dashboard.
   { uid: DIEGO, email: "diego@ez.test", displayName: "Diego Teste", role: "athlete", status: "expired", plan: "yearly" },
 ];
 const nameOf = Object.fromEntries(users.map((u) => [u.uid, u.displayName]));
@@ -277,23 +277,6 @@ assign("demo-as-carla-run-selflog", CARLA, "demo-wk-run-intervals", -3,
 assign("demo-as-diego-run-old", DIEGO, "demo-wk-run-intervals", -40,
   done(-40, 7, { totalTime: 3000, rpe: 7, activityData: { elapsedTime: 3000, distance: 9.8, avgHeartRate: 155, avgPace: 312 } }));
 
-// ─── Team ────────────────────────────────────────────────────────────────────
-const TEAM_ID = "demo-team-tri";
-const INVITE_TOKEN = "demo-invite-token";
-const team = {
-  name: "Equipe Tri Demo",
-  color: "#3b82f6",
-  coachId: COACH,
-  inviteToken: INVITE_TOKEN,
-  memberIds: [ANA, BRUNO, CARLA],
-  assignedWorkouts: [
-    { workoutId: "demo-wk-run-intervals", scheduledDate: ts(addDays(3)), scheduledDay: dayString(addDays(3)) },
-    { workoutId: "demo-wk-strength-lower", scheduledDate: ts(addDays(5)), scheduledDay: dayString(addDays(5)) },
-  ],
-  createdAt: ts(addDays(-60)),
-  updatedAt: NOW,
-};
-
 // ─── Chats ───────────────────────────────────────────────────────────────────
 const chats = [];
 const chat = (id, base, messages) => {
@@ -323,19 +306,6 @@ for (const [athleteId, key] of [[ANA, "ana"], [BRUNO, "bruno"], [CARLA, "carla"]
     { from: athleteId, text: "Fechado, obrigado!", at: at(-1, 20, 40), read: !unread },
   ]);
 }
-chat(`team_${TEAM_ID}`, {
-  participantIds: [COACH, ANA, BRUNO, CARLA],
-  isGroup: true,
-  teamId: TEAM_ID,
-  groupName: team.name,
-  unreadCount: { [COACH]: 0, [ANA]: 2, [BRUNO]: 0, [CARLA]: 1 },
-}, [
-  { from: COACH, text: "Pessoal, treino coletivo de corrida no sábado às 7h.", at: at(-1, 10) },
-  { from: BRUNO, text: "Tô dentro 💪", at: at(-1, 10, 20) },
-  { from: CARLA, text: "Vou também. Alguém dá carona?", at: at(-1, 11, 5), read: false },
-  { from: COACH, text: "Levem gel e água, vai ser 1h15.", at: at(0, 7, 30), read: false },
-]);
-
 // ─── Timeline ────────────────────────────────────────────────────────────────
 const posts = [
   {
@@ -616,13 +586,6 @@ for (const a of assignments) {
   const { id, ...rest } = a;
   put(db.doc(`workoutAssignments/${id}`), rest);
 }
-put(db.doc(`teams/${TEAM_ID}`), team);
-if (!LEGACY) {
-  // What /join reads before login (the token is the doc id)
-  put(db.doc(`teamInvites/${INVITE_TOKEN}`), {
-    teamId: TEAM_ID, teamName: team.name, teamPhotoURL: null, coachId: COACH, createdAt: team.createdAt, updatedAt: NOW,
-  });
-}
 for (const c of chats) {
   put(db.doc(`chats/${c.id}`), c.data);
   for (const m of c.messages) put(db.doc(`chats/${c.id}/messages/${m.id}`), m.data);
@@ -656,6 +619,5 @@ console.log(`Seeded project ${PROJECT_ID} (emulator ${process.env.FIRESTORE_EMUL
 console.log(`  ${users.length} users, ${workouts.length} workouts, ${assignments.length} assignments, ${chats.length} chats, ${posts.length} timeline posts`);
 console.log(`  Logins (password for all: ${PASSWORD}):`);
 for (const u of users) console.log(`    ${u.role.padEnd(8)} ${u.email}`);
-console.log(`  Team invite: /join/${INVITE_TOKEN}`);
-if (LEGACY) console.log("  SEED_LEGACY=1: no publicProfiles / teamInvites (pre-backfill state)");
+if (LEGACY) console.log("  SEED_LEGACY=1: no publicProfiles (pre-backfill state)");
 process.exit(0);

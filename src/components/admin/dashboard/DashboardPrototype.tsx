@@ -23,7 +23,7 @@ import type { User } from "@/types/user";
 import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ChatService } from "@/services/chat";
-import type { RaceNotice, TeamWeek, WorkoutGroup } from "@/utils/coachDashboard";
+import type { RaceNotice, WeekStats, WorkoutGroup } from "@/utils/coachDashboard";
 
 const SYSTEM_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif';
 const GROUP = "overflow-hidden rounded-[22px] bg-card";
@@ -36,7 +36,7 @@ interface Props {
   actions: React.ReactNode;
   attention: AttentionItem[];
   today: WorkoutGroup[];
-  week: TeamWeek;
+  week: WeekStats;
   races: RaceNotice[];
   pendingTestimonials: number;
   athleteName: (id: string) => string;

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/BackButton";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check, CheckCheck, MoreVertical, Trash2, Users2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CheckCheck, MoreVertical, Trash2 } from "lucide-react";
 import { Message } from "@/types/chat";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
@@ -15,12 +15,6 @@ import { isNearBottom, unseenItems } from "./chatScroll";
 import { groupChatRows, newMessageId, type ChatItem } from "./chatGroups";
 import { chatOutbox, useChatOutbox } from "./chatOutbox";
 
-export interface SenderInfo {
-    photoURL?: string;
-    /** Coach names stand out in group chats */
-    isCoach?: boolean;
-}
-
 interface ChatWindowProps {
     /** Keys the per-conversation draft */
     chatId: string;
@@ -28,13 +22,10 @@ interface ChatWindowProps {
     currentUserId: string;
     /** Saves the message under `messageId` (the same id on a retry); rejects on failure */
     onSendMessage: (text: string, messageId: string) => Promise<void>;
-    /** Avatar and role of a group member */
-    senderInfo?: (senderId: string) => SenderInfo | undefined;
     participantName: string;
     participantPhotoURL?: string;
-    /** Line under the name: "Your coach", "Athlete", "4 people" */
+    /** Line under the name: "Your coach", "Athlete" */
     subtitle?: string;
-    isGroup?: boolean;
     onBack?: () => void;
     onDelete?: () => void;
 }
@@ -80,11 +71,9 @@ export default function ChatWindow({
     messages,
     currentUserId,
     onSendMessage,
-    senderInfo,
     participantName,
     participantPhotoURL,
     subtitle,
-    isGroup,
     onBack,
     onDelete,
 }: ChatWindowProps) {
@@ -109,7 +98,6 @@ export default function ChatWindow({
             id: m.id,
             text: m.text,
             senderId: m.senderId,
-            senderName: m.senderName,
             at: m.createdAt?.seconds ? new Date(m.createdAt.seconds * 1000) : null,
             read: m.read,
             status: local.get(m.id)?.status ?? (m.createdAt ? "sent" : "sending"),
@@ -240,9 +228,9 @@ export default function ChatWindow({
 
                     <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-1">
                         <CachedAvatar
-                            src={!isGroup ? participantPhotoURL : undefined}
+                            src={participantPhotoURL}
                             alt={participantName}
-                            fallback={isGroup ? <Users2 className="h-4 w-4" /> : participantName[0]?.toUpperCase()}
+                            fallback={participantName[0]?.toUpperCase()}
                             className="h-9 w-9 shrink-0"
                             fallbackClassName="bg-surface-2 text-sm font-semibold"
                         />
@@ -291,9 +279,6 @@ export default function ChatWindow({
                                     key={row.key}
                                     mine={row.mine}
                                     items={row.items}
-                                    senderName={isGroup && !row.mine ? row.senderName : undefined}
-                                    sender={isGroup && !row.mine ? senderInfo?.(row.senderId) : undefined}
-                                    showAvatar={!!isGroup && !row.mine}
                                     lastMineId={lastMineId}
                                     onRetry={retry}
                                 />
@@ -367,16 +352,12 @@ export default function ChatWindow({
 interface MessageBlockProps {
     mine: boolean;
     items: ChatItem[];
-    /** Group chats: name above the first bubble, avatar beside the last */
-    senderName?: string;
-    sender?: SenderInfo;
-    showAvatar: boolean;
     lastMineId?: string;
     onRetry: (item: ChatItem) => void;
 }
 
 /** Consecutive messages from one person: one time, the "tail" only on the last bubble */
-function MessageBlock({ mine, items, senderName, sender, showAvatar, lastMineId, onRetry }: MessageBlockProps) {
+function MessageBlock({ mine, items, lastMineId, onRetry }: MessageBlockProps) {
     const { t, language } = useLanguage();
     const tc = t.chatComponent;
     const last = items[items.length - 1];
@@ -386,21 +367,7 @@ function MessageBlock({ mine, items, senderName, sender, showAvatar, lastMineId,
 
     return (
         <div className={cn("mt-2 flex items-end gap-2", mine && "justify-end")}>
-            {showAvatar && (
-                <CachedAvatar
-                    src={sender?.photoURL}
-                    alt={senderName ?? ""}
-                    fallback={senderName?.[0]?.toUpperCase()}
-                    className="mb-5 h-6 w-6 shrink-0"
-                    fallbackClassName={cn("text-[11px] font-bold", sender?.isCoach ? "bg-primary text-primary-foreground" : "bg-surface-2")}
-                />
-            )}
             <div className={cn("flex max-w-[78%] min-w-0 flex-col gap-0.5", mine ? "items-end" : "items-start")}>
-                {senderName && (
-                    <span className={cn("px-3 text-xs font-semibold", sender?.isCoach ? "text-primary-ink" : "text-muted-foreground")}>
-                        {senderName}
-                    </span>
-                )}
                 {items.map((item, i) => {
                     const first = i === 0;
                     const isLast = i === items.length - 1;

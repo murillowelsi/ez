@@ -10,7 +10,7 @@ interface AssignWorkoutDialogProps {
   onSuccess?: () => void;
 }
 
-/** Assign a library workout to athletes or a team on one or more days. */
+/** Assign a library workout to athletes on one or more days. */
 export const AssignWorkoutDialog = ({ workout, open, onOpenChange, onSuccess }: AssignWorkoutDialogProps) => {
   const { t } = useLanguage();
   const ta = t.admin.assign;

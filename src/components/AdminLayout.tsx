@@ -69,7 +69,6 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
     { href: "/admin", label: t.admin.nav.home, icon: Home },
     { href: "/admin/users", label: t.admin.nav.users, icon: Users },
     { href: "/admin/workouts", label: t.admin.nav.workouts, icon: Dumbbell },
-    { href: "/admin/teams", label: t.admin.nav.teams, icon: Shield },
     { href: "/admin/calendar", label: t.admin.nav.calendar, icon: CalendarDays },
     { href: "/admin/timeline", label: t.admin.nav.timeline, icon: LayoutGrid },
     { href: "/admin/testimonials", label: t.admin.nav.testimonials, icon: MessageSquareQuote },

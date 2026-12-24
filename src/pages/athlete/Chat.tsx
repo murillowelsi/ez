@@ -8,12 +8,11 @@ import { ChatService } from "@/services/chat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Chat, Message } from "@/types/chat";
-import { MessageSquarePlus, Plus, Search, MessageSquare, Users2 } from "lucide-react";
+import { MessageSquarePlus, Plus, Search, MessageSquare } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { toast } from "sonner";
 import { getPublicProfilesByRole } from "@/services/usersService";
-import { getTeamsByMember } from "@/services/teamsService";
 import type { PublicProfile } from "@/types/user";
 import { Button } from "@/components/glass/AppButton";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -40,11 +39,7 @@ export default function AthleteChat() {
     const [createdChat, setCreatedChat] = useState<Chat | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(true);
-    // Teams the athlete still belongs to — group chats of teams they left stay hidden
-    const [memberTeamIds, setMemberTeamIds] = useState<Set<string> | null>(null);
-    // Team list and coach names settled (loaded or failed): until then the list would
-    // show team chats the athlete already left and "Coach" placeholders, then change
-    const [teamsReady, setTeamsReady] = useState(false);
+    // Coach names settled (loaded or failed): until then the list would show "Coach" placeholders
     const [adminsReady, setAdminsReady] = useState(false);
 
     // Admin selection state
@@ -75,15 +70,6 @@ export default function AthleteChat() {
         loadAdmins();
     }, []);
 
-
-    useEffect(() => {
-        if (!user) return;
-        getTeamsByMember(user.uid)
-            .then((teams) => setMemberTeamIds(new Set(teams.map((team) => team.id))))
-            .catch((error) => console.error("Error loading teams:", error))
-            .finally(() => setTeamsReady(true));
-    }, [user]);
-
     // Subscribe to athlete's chats
     useEffect(() => {
         if (!user) return;
@@ -101,19 +87,12 @@ export default function AthleteChat() {
         return () => unsubscribe();
     }, [user]);
 
-    const visibleChats = useMemo(
-        () => memberTeamIds
-            ? chats.filter((c) => !c.isGroup || !c.teamId || memberTeamIds.has(c.teamId))
-            : chats,
-        [chats, memberTeamIds]
-    );
-
     const selectedChat = useMemo(
         () => selectedChatId
-            ? visibleChats.find((c) => c.id === selectedChatId)
+            ? chats.find((c) => c.id === selectedChatId)
                 ?? (createdChat?.id === selectedChatId ? createdChat : null)
             : null,
-        [selectedChatId, visibleChats, createdChat]
+        [selectedChatId, chats, createdChat]
     );
 
     const openChat = (chatId: string) => {
@@ -173,14 +152,7 @@ export default function AthleteChat() {
         await ChatService.sendMessage(selectedChat.id, user.uid, text, user.displayName || user.email || "Athlete", undefined, undefined, messageId);
     };
 
-    const getChatSubtitle = (chat: Chat) => {
-        if (!chat.isGroup) return t.chatComponent.yourCoach;
-        const n = chat.participantIds.length;
-        return n === 1 ? t.chatComponent.membersOne : t.chatComponent.membersOther.replace("{{n}}", String(n));
-    };
-
     const getChatDisplayName = (chat: Chat) => {
-        if (chat.isGroup) return chat.groupName || "Team";
         const otherId = chat.participantIds.find(id => id !== user?.uid);
         if (otherId && adminMap[otherId]) {
             return adminMap[otherId].name;
@@ -189,7 +161,6 @@ export default function AthleteChat() {
     };
 
     const getChatPhotoURL = (chat: Chat): string | undefined => {
-        if (chat.isGroup) return undefined;
         const otherId = chat.participantIds.find(id => id !== user?.uid);
         if (otherId && adminMap[otherId]) {
             return adminMap[otherId].photoURL;
@@ -201,7 +172,7 @@ export default function AthleteChat() {
         a.displayName.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    if (loading || !teamsReady || !adminsReady) {
+    if (loading || !adminsReady) {
         // Skeleton rows instead of a bare spinner, inside the normal page chrome
         return (
             <AthletePortalLayout title={t.athlete.chat.title}>
@@ -242,7 +213,7 @@ export default function AthleteChat() {
                             description={t.push.invite.chatAthleteDescription}
                             className="mx-3 mt-3"
                         />
-                        {visibleChats.length === 0 ? (
+                        {chats.length === 0 ? (
                             <div className="flex flex-col items-center justify-center h-40 text-muted-foreground p-4 text-center">
                                 <MessageSquare className="h-8 w-8 mb-2 opacity-50" />
                                 <p className="text-sm">{t.athlete.chat.noConversations}</p>
@@ -255,7 +226,7 @@ export default function AthleteChat() {
                                 </Button>
                             </div>
                         ) : (
-                            visibleChats.map(chat => {
+                            chats.map(chat => {
                                 const displayName = getChatDisplayName(chat);
                                 const unreadCount = user ? (chat.unreadCount?.[user.uid] || 0) : 0;
 
@@ -269,9 +240,9 @@ export default function AthleteChat() {
                                         )}
                                     >
                                         <CachedAvatar
-                                            src={!chat.isGroup ? getChatPhotoURL(chat) : undefined}
+                                            src={getChatPhotoURL(chat)}
                                             alt={displayName}
-                                            fallback={chat.isGroup ? <Users2 className="h-5 w-5" /> : displayName[0]?.toUpperCase()}
+                                            fallback={displayName[0]?.toUpperCase()}
                                             className="h-12 w-12 shrink-0 ring-2 ring-primary"
                                             fallbackClassName="text-base font-semibold"
                                         />
@@ -317,14 +288,12 @@ export default function AthleteChat() {
                         <ChatWindow
                             key={selectedChat.id}
                             chatId={selectedChat.id}
-                            senderInfo={(id) => adminMap[id] ? { photoURL: adminMap[id].photoURL, isCoach: true } : undefined}
                             messages={messages}
                             currentUserId={user?.uid || ""}
                             onSendMessage={handleSendMessage}
                             participantName={getChatDisplayName(selectedChat)}
                             participantPhotoURL={getChatPhotoURL(selectedChat)}
-                            subtitle={getChatSubtitle(selectedChat)}
-                            isGroup={selectedChat.isGroup}
+                            subtitle={t.chatComponent.yourCoach}
                             onBack={closeChat}
                         />
                     ) : (

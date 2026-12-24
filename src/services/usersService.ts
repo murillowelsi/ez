@@ -46,7 +46,7 @@ const toPublicProfile = (
   role: (data.role || "athlete") as UserRole,
 });
 
-// ─── Public profiles (read by the feed, chat, teams) ─────────────────────────
+// ─── Public profiles (read by the feed, chat) ─────────────────────────
 // Read publicProfiles first. Until the backfill has run, fall back to users
 // (still readable then); once users is locked down the fallback just returns nothing.
 
@@ -111,25 +111,6 @@ export const findPublicProfileByName = async (name: string): Promise<PublicProfi
   } catch {
     return null;
   }
-};
-
-/**
- * Self-registration from a team invite: users doc (athlete, no subscription)
- * and its public profile in one batch.
- */
-export const createOwnAthleteProfile = async (uid: string, displayName: string, email: string): Promise<void> => {
-  const batch = writeBatch(db);
-  batch.set(doc(db, USERS_COLLECTION, uid), {
-    displayName,
-    email,
-    role: "athlete",
-    subscriptionStatus: "inactive",
-    subscriptionPlan: "none",
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  batch.set(doc(db, PUBLIC_PROFILES_COLLECTION, uid), publicMirror({ displayName, role: "athlete" }));
-  await batch.commit();
 };
 
 /** The signed-in user changes their own photo (users + public profile in one batch). */

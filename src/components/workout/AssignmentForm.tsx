@@ -9,15 +9,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { addTeamWorkoutAssignment, getTeamsByCoach } from "@/services/teamsService";
 import { getUsersByRole } from "@/services/usersService";
 import { assignWorkoutToMany, type AssignResult } from "@/services/workoutAssignmentsService";
-import type { Team } from "@/types/team";
 import type { User } from "@/types/user";
 import { toDayString } from "@/utils/scheduledDay";
 import { addDays, isBefore, startOfDay } from "date-fns";
 import { enUS, ptBR } from "date-fns/locale";
-import { Loader2, Search, Users2 } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { ListSkeleton } from "@/components/feedback/skeletons";
@@ -33,7 +31,7 @@ interface Props {
 
 /**
  * The single "who and when" step of assigning a workout: athletes (with
- * search) or a team, one or more days, optional weekly repeat. Used by every
+ * search), one or more days, optional weekly repeat. Used by every
  * assign entry point so they all behave the same.
  */
 export function AssignmentForm({ workoutId: source, initialDates, preSelectedAthleteIds, onDone }: Props) {
@@ -43,13 +41,10 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
   const { toast } = useToast();
   const locale = language === "pt" ? ptBR : enUS;
 
-  const [tab, setTab] = useState<"athletes" | "team">("athletes");
   const [athletes, setAthletes] = useState<User[]>([]);
-  const [teams, setTeams] = useState<Team[]>([]);
   const [loadingLists, setLoadingLists] = useState(true);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string[]>(preSelectedAthleteIds ?? []);
-  const [teamId, setTeamId] = useState("");
   const [dates, setDates] = useState<Date[]>(initialDates ?? []);
   const [repeat, setRepeat] = useState(false);
   const [weeks, setWeeks] = useState(4);
@@ -57,18 +52,17 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getUsersByRole("athlete"), user ? getTeamsByCoach(user.uid) : Promise.resolve([])])
-      .then(([athleteList, teamList]) => {
+    getUsersByRole("athlete")
+      .then((athleteList) => {
         if (cancelled) return;
         setAthletes([...athleteList].sort((a, b) => a.displayName.localeCompare(b.displayName)));
-        setTeams(teamList);
       })
       .catch(() => toast({ title: t.common.error, description: ta.loadError, variant: "destructive" }))
       .finally(() => !cancelled && setLoadingLists(false));
     return () => {
       cancelled = true;
     };
-  }, [user, toast, t, ta.loadError]);
+  }, [toast, t, ta.loadError]);
 
   const visibleAthletes = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -89,10 +83,8 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
     return [...byDay.values()].sort((a, b) => a.getTime() - b.getTime());
   }, [dates, repeat, weeks]);
 
-  const team = teams.find((tm) => tm.id === teamId);
-  const athleteIds = tab === "team" ? team?.memberIds ?? [] : selected;
   const hasPastDay = allDays.some((d) => isBefore(d, startOfDay(new Date())));
-  const canSubmit = !submitting && athleteIds.length > 0 && allDays.length > 0;
+  const canSubmit = !submitting && selected.length > 0 && allDays.length > 0;
 
   const toggle = (id: string) =>
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -107,18 +99,10 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
 
   const handleSubmit = async () => {
     if (!user || !canSubmit) return;
-    if (tab === "team" && team && team.memberIds.length === 0) {
-      toast({ title: t.common.error, description: ta.teamEmpty, variant: "destructive" });
-      return;
-    }
     setSubmitting(true);
     try {
       const workoutId = typeof source === "string" ? source : await source();
-      const result = await assignWorkoutToMany({ workoutId, athleteIds, dates: allDays }, user.uid);
-      // Team-level record so athletes who join later get these days too
-      if (tab === "team" && team && result.created > 0) {
-        await Promise.all(allDays.map((d) => addTeamWorkoutAssignment(team.id, workoutId, d)));
-      }
+      const result = await assignWorkoutToMany({ workoutId, athleteIds: selected, dates: allDays }, user.uid);
       if (result.created === 0) {
         toast({ title: ta.resultTitle, description: ta.resultNothing, variant: "destructive" });
       } else {
@@ -146,24 +130,9 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
     <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_20rem] md:items-start md:gap-x-6">
       {/* Who */}
       <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex rounded-full bg-muted p-1 self-start">
-        {(["athletes", "team"] as const).map((value) => (
-          <button
-            key={value}
-            onClick={() => setTab(value)}
-            className={cn(
-              "px-4 h-8 rounded-full text-sm font-medium transition-colors",
-              tab === value ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
-            )}
-          >
-            {value === "athletes" ? ta.tabAthletes : ta.tabTeam}
-          </button>
-        ))}
-      </div>
-
       {loadingLists ? (
         <ListSkeleton rows={4} />
-      ) : tab === "athletes" ? (
+      ) : (
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
@@ -213,29 +182,6 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
           {selected.length > 0 && (
             <p className="text-xs text-muted-foreground">{ta.selectedCount.replace("{{n}}", String(selected.length))}</p>
           )}
-        </div>
-      ) : teams.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-6">{ta.noTeams}</p>
-      ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {teams.map((tm) => (
-            <button
-              key={tm.id}
-              onClick={() => setTeamId(tm.id)}
-              className={cn(
-                "flex items-center gap-3 rounded-xl border p-3 text-left transition-colors",
-                teamId === tm.id ? "border-primary bg-primary/5" : "hover:bg-muted/60"
-              )}
-            >
-              <Users2 className="h-5 w-5 text-primary shrink-0" />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium truncate">{tm.name}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {ta.teamMembers.replace("{{n}}", String(tm.memberIds.length))}
-                </span>
-              </span>
-            </button>
-          ))}
         </div>
       )}
       </div>
@@ -301,10 +247,10 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
       {/* Summary + actions */}
       <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 border-t pt-4 md:col-span-2">
         <p className="text-xs text-muted-foreground sm:mr-auto">
-          {athleteIds.length > 0 && allDays.length > 0
+          {selected.length > 0 && allDays.length > 0
             ? ta.summary
-                .replace("{{workouts}}", String(athleteIds.length * allDays.length))
-                .replace("{{athletes}}", String(athleteIds.length))
+                .replace("{{workouts}}", String(selected.length * allDays.length))
+                .replace("{{athletes}}", String(selected.length))
                 .replace("{{days}}", String(allDays.length))
             : ""}
           {hasPastDay && <span className="text-amber-500"> · {ta.pastDate}</span>}

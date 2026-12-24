@@ -39,13 +39,7 @@ import AthleteStrengthSession from "./pages/athlete/StrengthWorkoutSession";
 import AthleteWorkoutsList from "./pages/athlete/WorkoutsList";
 import AthleteWorkoutView from "./pages/athlete/WorkoutView";
 import AdminChat from "./pages/admin/Chat";
-import AdminTeams from "./pages/admin/Teams";
-import AdminTeamDetail from "./pages/admin/TeamDetail";
-import AdminTeamStats from "./pages/admin/TeamStats";
 import AthleteChat from "./pages/athlete/Chat";
-import AthleteTeams from "./pages/athlete/Teams";
-import AthleteTeamDetail from "./pages/athlete/TeamDetail";
-import JoinTeam from "./pages/JoinTeam";
 import AdminTimeline from "./pages/admin/Timeline";
 import AdminTestimonials from "./pages/admin/Testimonials";
 import AthleteTimeline from "./pages/athlete/Timeline";
@@ -103,8 +97,6 @@ const App = () => (
                 <Route path="/about" element={<About />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/contact" element={<Contact />} />
-                {/* Team invite — public, no ProtectedRoute */}
-                <Route path="/join/:inviteToken" element={<JoinTeam />} />
 
                 {/* Login Route */}
                 <Route path="/login" element={<AdminLogin />} />
@@ -200,30 +192,6 @@ const App = () => (
                   }
                 />
                 <Route
-                  path="/admin/teams"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AdminTeams />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/teams/:teamId"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AdminTeamDetail />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/teams/:teamId/stats"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AdminTeamStats />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
                   path="/admin/timeline"
                   element={
                     <ProtectedRoute requireAdmin>
@@ -294,22 +262,6 @@ const App = () => (
                   element={
                     <ProtectedRoute requireAthlete>
                       <AthleteTimeline />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/athlete/teams"
-                  element={
-                    <ProtectedRoute requireAthlete>
-                      <AthleteTeams />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/athlete/teams/:teamId"
-                  element={
-                    <ProtectedRoute requireAthlete>
-                      <AthleteTeamDetail />
                     </ProtectedRoute>
                   }
                 />

@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 /**
- * Backfill for the data-model change "team invites + public profiles".
+ * Backfill for the data-model change "public profiles".
  * See scripts/migrations/README.md before running it against a real project.
  *
  * Steps:
  *   --profiles      publicProfiles/{uid} = { displayName, photoURL, role } mirrored from users/{uid}
- *   --invites       teamInvites/{inviteToken} = { teamId, teamName, teamPhotoURL, coachId } from teams
  *   --blog-authors  (optional, separate) posts whose authorName is an e-mail get the
  *                   author's public name (publicProfiles, else users)
- * With no step flag: --profiles and --invites.
+ * With no step flag: --profiles.
  *
  * DRY RUN BY DEFAULT: reads and reports what it would change. Writes only with --apply.
  * Idempotent: documents already in the desired state are left untouched.
- * Output has counts and document ids only: no e-mails, names of athletes or invite tokens.
+ * Output has counts and document ids only: no e-mails, or names of athletes.
  */
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
@@ -26,15 +25,15 @@ const option = (name) => {
 
 const PROJECT_ID = option("project");
 const APPLY = flag("apply");
-const explicitSteps = ["profiles", "invites", "blog-authors"].filter(flag);
-const STEPS = explicitSteps.length ? explicitSteps : ["profiles", "invites"];
+const explicitSteps = ["profiles", "blog-authors"].filter(flag);
+const STEPS = explicitSteps.length ? explicitSteps : ["profiles"];
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST;
 
-const known = new Set(["--project", PROJECT_ID, "--apply", "--profiles", "--invites", "--blog-authors"]);
+const known = new Set(["--project", PROJECT_ID, "--apply", "--profiles", "--blog-authors"]);
 const unknown = args.filter((a) => !known.has(a));
 if (!PROJECT_ID || unknown.length) {
   console.error(
-    "Usage: node scripts/migrations/backfill-public-data.mjs --project <projectId> [--profiles] [--invites] [--blog-authors] [--apply]" +
+    "Usage: node scripts/migrations/backfill-public-data.mjs --project <projectId> [--profiles] [--blog-authors] [--apply]" +
       (unknown.length ? `\nUnknown argument(s): ${unknown.join(" ")}` : "")
   );
   process.exit(2);
@@ -86,53 +85,6 @@ async function backfillProfiles() {
   if (c.orphan) console.log(`  note: ${c.orphan} profile(s) without a users doc (left as is)`);
 }
 
-// ─── teamInvites ──────────────────────────────────────────────────────────────
-async function backfillInvites() {
-  const teams = await db.collection("teams").get();
-  const c = { create: 0, update: 0, ok: 0, noToken: 0, conflict: 0 };
-
-  for (const t of teams.docs) {
-    const team = t.data();
-    if (!team.inviteToken || typeof team.inviteToken !== "string" || team.inviteToken.includes("/")) {
-      c.noToken++;
-      console.log(`  skip team ${t.id}: no usable inviteToken`);
-      continue;
-    }
-    const desired = {
-      teamId: t.id,
-      teamName: team.name ?? null,
-      teamPhotoURL: team.photoURL ?? null,
-      coachId: team.coachId ?? null,
-    };
-    const ref = db.doc(`teamInvites/${team.inviteToken}`);
-    const snap = await ref.get();
-    if (snap.exists && snap.data().teamId !== t.id) {
-      c.conflict++;
-      problems++;
-      console.log(`  CONFLICT team ${t.id}: its invite token is already used by another team (left as is)`);
-      continue;
-    }
-    if (snap.exists && Object.keys(desired).every((k) => same(snap.data()[k], desired[k]))) {
-      c.ok++;
-      continue;
-    }
-    snap.exists ? c.update++ : c.create++;
-    write(
-      ref,
-      {
-        ...desired,
-        ...(snap.exists ? {} : { createdAt: team.createdAt ?? FieldValue.serverTimestamp() }),
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      true
-    );
-  }
-
-  console.log(`teamInvites     teams: ${teams.size}`);
-  console.log(`  create ${c.create} · update ${c.update} · already in sync ${c.ok}` +
-    (c.noToken ? ` · no token ${c.noToken}` : "") + (c.conflict ? ` · conflicts ${c.conflict}` : ""));
-}
-
 // ─── blog authors (optional) ──────────────────────────────────────────────────
 async function fixBlogAuthors() {
   const posts = await db.collection("posts").get();
@@ -173,7 +125,6 @@ async function fixBlogAuthors() {
 
 // Profiles first: the blog step reads them.
 if (STEPS.includes("profiles")) await backfillProfiles();
-if (STEPS.includes("invites")) await backfillInvites();
 if (STEPS.includes("blog-authors")) {
   if (APPLY && STEPS.includes("profiles")) await writer.flush();
   await fixBlogAuthors();

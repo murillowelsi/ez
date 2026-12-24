@@ -1,4 +1,3 @@
-import { GlassTabs } from "@/components/liquid-glass";
 import { useEffect, useState } from "react";
 import { GlassFab } from "@/components/glass/GlassFab";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -8,13 +7,11 @@ import { ChatService } from "@/services/chat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Chat, Message } from "@/types/chat";
-import { Loader2, MessageSquare, Plus, Search, Users2 } from "lucide-react";
+import { MessageSquare, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getAllUsers } from "@/services/usersService";
-import { getTeamsByCoach } from "@/services/teamsService";
 import { User } from "@/types/user";
-import { Team } from "@/types/team";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
@@ -37,17 +34,11 @@ export default function AdminChat() {
 
     // New Chat Dialog
     const [isNewChatOpen, setIsNewChatOpen] = useState(false);
-    const [newChatTab, setNewChatTab] = useState<"direct" | "group">("direct");
     const [athletes, setAthletes] = useState<User[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [loadingAthletes, setLoadingAthletes] = useState(false);
 
-    // Teams for group chat
-    const [teams, setTeams] = useState<Team[]>([]);
-    const [loadingTeams, setLoadingTeams] = useState(false);
-    const [openingGroupChat, setOpeningGroupChat] = useState<string | null>(null);
-
-    // Whether current chat was opened via deep link (e.g. from TeamDetail)
+    // Whether current chat was opened via deep link
     const [openedViaDeepLink, setOpenedViaDeepLink] = useState(false);
 
     // Delete Chat
@@ -74,7 +65,7 @@ export default function AdminChat() {
         return () => unsubscribe();
     }, [user, selectedChat?.id]);
 
-    // Open specific chat when navigated here with state (e.g., from TeamDetail)
+    // Open specific chat when navigated here with state
     useEffect(() => {
         const state = location.state as { openChatId?: string } | null;
         if (!state?.openChatId || chats.length === 0) return;
@@ -101,38 +92,15 @@ export default function AdminChat() {
 
     useEffect(() => {
         if (!isNewChatOpen) return;
-        setNewChatTab("direct");
         setSearchQuery("");
         setLoadingAthletes(true);
         getAllUsers().then((users) => {
             setAthletes(users.filter((u) => u.role === "athlete"));
             setLoadingAthletes(false);
         });
-        if (user) {
-            setLoadingTeams(true);
-            getTeamsByCoach(user.uid).then((t) => {
-                setTeams(t);
-                setLoadingTeams(false);
-            }).catch(() => setLoadingTeams(false));
-        }
-    }, [isNewChatOpen, user]);
-
-    const handleOpenGroupChatFromModal = async (team: Team) => {
-        if (!user) return;
-        setOpeningGroupChat(team.id);
-        try {
-            const chat = await ChatService.createOrGetGroupChat(team.id, team.name, user.uid, team.memberIds);
-            setSelectedChat(chat);
-            setIsNewChatOpen(false);
-        } catch {
-            toast.error(t.admin.chat.toast.groupChatFailed);
-        } finally {
-            setOpeningGroupChat(null);
-        }
-    };
+    }, [isNewChatOpen]);
 
     const getChatDisplayName = (chat: Chat) => {
-        if (chat.isGroup) return chat.groupName || "Team";
         const otherId = chat.participantIds.find(id => id !== user?.uid);
         if (otherId) {
             const otherUser = allUsers.find(u => u.id === otherId);
@@ -142,18 +110,11 @@ export default function AdminChat() {
     };
 
     const getChatPhotoURL = (chat: Chat): string | undefined => {
-        if (chat.isGroup) return undefined;
         const otherId = chat.participantIds.find(id => id !== user?.uid);
         if (otherId) {
             return allUsers.find(u => u.id === otherId)?.photoURL;
         }
         return undefined;
-    };
-
-    const getChatSubtitle = (chat: Chat) => {
-        if (!chat.isGroup) return t.chatComponent.athleteRole;
-        const n = chat.participantIds.length;
-        return n === 1 ? t.chatComponent.membersOne : t.chatComponent.membersOther.replace("{{n}}", String(n));
     };
 
     const handleSendMessage = async (text: string, messageId: string) => {
@@ -197,83 +158,40 @@ export default function AdminChat() {
 
     const newChatModalContent = (
         <div className="space-y-4">
-            {/* Tabs */}
-            <GlassTabs
-                aria-label={t.admin.chat.newMessage}
-                className="!flex w-full [&>:not(canvas):not(svg)]:flex-1"
-                value={newChatTab}
-                onValueChange={(value) => { setNewChatTab(value); setSearchQuery(""); }}
-                options={[
-                    { value: "direct", label: t.admin.chat.tabDirect },
-                    { value: "group", label: t.admin.chat.tabGroup },
-                ]}
-            />
-
-            {newChatTab === "direct" ? (
-                <>
-                    <div className="relative">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder={t.admin.chat.searchAthletes}
-                            className="pl-9"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
-                    <div className="max-h-[min(55dvh,420px)] overflow-y-auto space-y-2">
-                        {loadingAthletes ? (
-                            <ListSkeleton rows={4} />
-                        ) : filteredAthletes.length === 0 ? (
-                            <p className="text-center text-muted-foreground p-4">{t.admin.chat.noAthletesFound}</p>
-                        ) : (
-                            filteredAthletes.map((athlete) => (
-                                <button
-                                    key={athlete.id}
-                                    onClick={() => handleStartChat(athlete)}
-                                    className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
-                                >
-                                    <CachedAvatar
-                                        src={athlete.photoURL}
-                                        alt={athlete.displayName}
-                                        fallback={athlete.displayName[0]?.toUpperCase()}
-                                    />
-                                    <div>
-                                        <p className="font-medium">{athlete.displayName}</p>
-                                        <p className="text-xs text-muted-foreground">{athlete.email}</p>
-                                    </div>
-                                </button>
-                            ))
-                        )}
-                    </div>
-                </>
-            ) : (
-                <div className="max-h-[min(60dvh,460px)] overflow-y-auto space-y-2">
-                    {loadingTeams ? (
-                        <ListSkeleton rows={4} />
-                    ) : teams.length === 0 ? (
-                        <p className="text-center text-muted-foreground p-4">{t.admin.chat.noTeams}</p>
-                    ) : (
-                        teams.map((team) => (
-                            <button
-                                key={team.id}
-                                onClick={() => handleOpenGroupChatFromModal(team)}
-                                disabled={openingGroupChat === team.id}
-                                className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left disabled:opacity-60"
-                            >
-                                <CachedAvatar
-                                    fallback={openingGroupChat === team.id
-                                        ? <Loader2 className="h-4 w-4 animate-spin" />
-                                        : <Users2 className="h-4 w-4" />}
-                                />
-                                <div>
-                                    <p className="font-medium">{team.name}</p>
-                                    <p className="text-xs text-muted-foreground">{team.memberIds.length} {team.memberIds.length === 1 ? t.admin.teams.member : t.admin.teams.members}</p>
-                                </div>
-                            </button>
-                        ))
-                    )}
-                </div>
-            )}
+            <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                    placeholder={t.admin.chat.searchAthletes}
+                    className="pl-9"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
+            </div>
+            <div className="max-h-[min(55dvh,420px)] overflow-y-auto space-y-2">
+                {loadingAthletes ? (
+                    <ListSkeleton rows={4} />
+                ) : filteredAthletes.length === 0 ? (
+                    <p className="text-center text-muted-foreground p-4">{t.admin.chat.noAthletesFound}</p>
+                ) : (
+                    filteredAthletes.map((athlete) => (
+                        <button
+                            key={athlete.id}
+                            onClick={() => handleStartChat(athlete)}
+                            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
+                        >
+                            <CachedAvatar
+                                src={athlete.photoURL}
+                                alt={athlete.displayName}
+                                fallback={athlete.displayName[0]?.toUpperCase()}
+                            />
+                            <div>
+                                <p className="font-medium">{athlete.displayName}</p>
+                                <p className="text-xs text-muted-foreground">{athlete.email}</p>
+                            </div>
+                        </button>
+                    ))
+                )}
+            </div>
         </div>
     );
 
@@ -323,9 +241,9 @@ export default function AdminChat() {
                                         )}
                                     >
                                         <CachedAvatar
-                                            src={!chat.isGroup ? getChatPhotoURL(chat) : undefined}
+                                            src={getChatPhotoURL(chat)}
                                             alt={displayName}
-                                            fallback={chat.isGroup ? <Users2 className="h-5 w-5" /> : displayName[0]?.toUpperCase()}
+                                            fallback={displayName[0]?.toUpperCase()}
                                             className="h-12 w-12 shrink-0 ring-2 ring-primary"
                                             fallbackClassName="text-base font-semibold"
                                         />
@@ -370,17 +288,12 @@ export default function AdminChat() {
                         <ChatWindow
                             key={selectedChat.id}
                             chatId={selectedChat.id}
-                            senderInfo={(id) => {
-                                const u = allUsers.find((x) => x.id === id);
-                                return u ? { photoURL: u.photoURL, isCoach: u.role === "admin" } : undefined;
-                            }}
                             messages={messages}
                             currentUserId={user?.uid || ""}
                             onSendMessage={handleSendMessage}
                             participantName={getChatDisplayName(selectedChat)}
                             participantPhotoURL={getChatPhotoURL(selectedChat)}
-                            subtitle={getChatSubtitle(selectedChat)}
-                            isGroup={selectedChat.isGroup}
+                            subtitle={t.chatComponent.athleteRole}
                             onBack={() => {
                             if (openedViaDeepLink) {
                                 navigate(-1);

@@ -10,7 +10,7 @@ import { ChatService } from "@/services/chat";
 import { SportIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
 import type { AssignmentWithDetails } from "@/types/workoutAssignment";
-import { reminderText, type RaceNotice, type TeamWeek, type WorkoutGroup } from "@/utils/coachDashboard";
+import { reminderText, type RaceNotice, type WeekStats, type WorkoutGroup } from "@/utils/coachDashboard";
 
 const CARD = "rounded-[20px] border bg-card p-4";
 
@@ -131,7 +131,7 @@ export function TodayCard({ groups, tomorrow }: { groups: WorkoutGroup[]; tomorr
  * "How is the week going?" (CD-2): "8 of 14 workouts done · 57%" and 7 compact
  * days (ring + done/planned). Tapping a day opens the coach calendar on it.
  */
-export function WeekCard({ week }: { week: TeamWeek }) {
+export function WeekCard({ week }: { week: WeekStats }) {
   const { t, language } = useLanguage();
   const tv = t.admin.dashboard.v2;
   return (
