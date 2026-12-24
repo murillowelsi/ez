@@ -393,7 +393,7 @@ const StageEditor = ({ stage, onChange, onDone, workoutType = "running", onEditN
       {/* Nested stages — repeat only: each row opens that stage's full editor */}
       {isRepeat && (
         <div className="col-span-2 space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{te.stagesToRepeat}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{te.stagesToRepeat}</p>
           {(stage.stages || []).map((nestedStage, index) => {
             return (
               <div key={nestedStage.id} className="flex items-center gap-1 rounded-2xl bg-foreground/5 pr-1">

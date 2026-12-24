@@ -120,7 +120,7 @@ export function SessionResults({ assignment, history = [], compact, hideStats, s
                   },
                 ].map((stat) => (
                   <div key={stat.label} className="rounded-xl bg-muted/50 p-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">{stat.label}</p>
+                    <p className="text-xs text-muted-foreground font-semibold">{stat.label}</p>
                     <p className="text-sm font-bold tabular-nums mt-0.5">{stat.value}</p>
                   </div>
                 ))}

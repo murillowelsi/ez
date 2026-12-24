@@ -1,3 +1,4 @@
+import { BikeIcon, RunIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { BackButton } from "@/components/BackButton";
 import AdminLayout from "@/components/AdminLayout";
 import AthleteRecord from "@/components/admin/AthleteRecord";
@@ -24,9 +25,8 @@ import {
   formatHours,
 } from "@/utils/workoutDuration";
 import { differenceInCalendarDays, isThisWeek } from "date-fns";
-import { ChevronRight, Dumbbell, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { CalendarAssignDialog } from "@/components/workout/CalendarAssignDialog";
-import { GrBike, GrRun, GrSwim } from "react-icons/gr";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatDate } from "@/lib/dates";
@@ -36,10 +36,10 @@ import EventCard from "@/components/athlete/EventCard";
 import { DetailSkeleton } from "@/components/feedback/skeletons";
 
 const modalityIcons = {
-  running: GrRun,
-  cycling: GrBike,
-  swimming: GrSwim,
-  strength: Dumbbell,
+  running: RunIcon,
+  cycling: BikeIcon,
+  swimming: SwimIcon,
+  strength: StrengthIcon,
 } as const;
 
 

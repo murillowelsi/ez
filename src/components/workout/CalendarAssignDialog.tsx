@@ -1,3 +1,4 @@
+import { BikeIcon, RunIcon, SportIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { BackButton } from "@/components/BackButton";
@@ -14,8 +15,7 @@ import { modalityColors } from "@/utils/modalityColors";
 import { autoName, copyStages, findSameWorkout, isComplete, quickStages } from "@/utils/quickWorkout";
 import { libraryItems, libraryTitle, matchesSearch, type LibraryItem } from "@/utils/workoutLibrary";
 import { libraryLabels, workoutLabels } from "@/utils/workoutLabels";
-import { GrBike, GrRun, GrSwim } from "react-icons/gr";
-import { ChevronRight, Dumbbell, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Plus, Search, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { WorkoutTypeTabs } from "@/components/admin/WorkoutTypeTabs";
@@ -25,15 +25,14 @@ import { AssignmentForm } from "./AssignmentForm";
 import { QuickWorkoutForm, type QuickDraft } from "./QuickWorkoutForm";
 import { formatDate } from "@/lib/dates";
 import { ListSkeleton } from "@/components/feedback/skeletons";
-import { SportIcon } from "@/components/icons/sport-icons";
 
 const NEW_WORKOUT_TYPES: WorkoutType[] = ["running", "cycling", "swimming", "strength"];
 
 const typeIcons: Record<WorkoutType, React.ElementType> = {
-  running: GrRun,
-  cycling: GrBike,
-  swimming: GrSwim,
-  strength: Dumbbell,
+  running: RunIcon,
+  cycling: BikeIcon,
+  swimming: SwimIcon,
+  strength: StrengthIcon,
 };
 
 const typeOrder: WorkoutType[] = ["running", "cycling", "swimming", "strength"];

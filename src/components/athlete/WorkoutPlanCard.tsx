@@ -1,3 +1,4 @@
+import { CardHeading } from "@/components/glass/CardHeading";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import type { CSSProperties } from "react";
 import type { Workout } from "@/types/workout";
@@ -29,28 +30,20 @@ export function WorkoutPlanCard({ workout, date }: { workout: Workout; date?: Da
 
   return (
     <GlassSurface style={style} className="p-5 [--wc-glow:0.14] dark:[--wc-glow:0.30]">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/80">
-        <span
-          className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px]"
-          style={{ backgroundColor: `hsl(var(--sport-${sport}) / 0.18)`, color: `hsl(var(--sport-${sport}))` }}
-        >
-          <SportIcon type={workout.type} className="h-4 w-4" aria-hidden />
-        </span>
-        <span className="truncate">{t.workoutMeta.types[workout.type] ?? workout.type}</span>
-        {date && (
-          <span className="ml-auto shrink-0 text-xs font-semibold normal-case tracking-normal text-muted-foreground first-letter:uppercase">
-            {formatDate(date, "weekdayShort", language)}
-          </span>
-        )}
-      </div>
-
-      <h1 className="mt-3 font-display text-[22px] font-extrabold leading-tight text-balance wrap-break-word">{workout.name}</h1>
+      <CardHeading
+        accent={`--sport-${sport}`}
+        icon={<SportIcon type={workout.type} aria-hidden />}
+        label={t.workoutMeta.types[workout.type] ?? workout.type}
+        right={date && formatDate(date, "weekdayShort", language)}
+        title={workout.name}
+        titleAs="h1"
+      />
 
       {totals.length > 0 && (
         <dl className="mt-3 flex gap-5">
           {totals.map((x) => (
             <div key={x.label} className="min-w-0">
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{x.label}</dt>
+              <dt className="text-xs font-semibold text-muted-foreground">{x.label}</dt>
               <dd className="font-display text-lg font-extrabold tabular-nums">{x.value}</dd>
             </div>
           ))}
@@ -65,7 +58,7 @@ export function WorkoutPlanCard({ workout, date }: { workout: Workout; date?: Da
 
       {workout.notes?.trim() && (
         <div className="mt-4 rounded-xl bg-foreground/4 px-3 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tw.fromCoach}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{tw.fromCoach}</p>
           <p className="mt-0.5 text-sm whitespace-pre-wrap">{workout.notes}</p>
         </div>
       )}

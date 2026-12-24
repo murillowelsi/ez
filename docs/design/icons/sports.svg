@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="612" height="792" viewBox="0 0 612 792">
+  <title>ez-sports</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <line id="swim-torso" x1="70" y1="182" x2="156" y2="148" fill="none" stroke="#161718" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="swim-arm" points="154,146 176,94 234,114" fill="none" stroke="#161718" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="swim-head" cx="200" cy="153" r="23" fill="#161718"/>
+    <path id="swim-wave1" d="M60 212 C77 212 77 226 93 226 C110 226 110 212 127 212 C143 212 143 226 160 226 C177 226 177 212 193 212 C210 212 210 226 227 226 C243 226 243 212 260 212" fill="none" stroke="#161718" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="swim-wave2" d="M60 248 C77 248 77 262 93 262 C110 262 110 248 127 248 C143 248 143 262 160 262 C177 262 177 248 193 248 C210 248 210 262 227 262 C243 262 243 248 260 248" fill="none" stroke="#161718" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="run-head" cx="482" cy="79" r="21" fill="#161718"/>
+    <circle id="lift-head" cx="450" cy="412" r="20" fill="#161718"/>
+    <line id="run-torso" x1="460" y1="126" x2="442" y2="172" fill="none" stroke="#161718" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="run-arms" points="394,154 414,120 460,120 488,150 524,138" fill="none" stroke="#161718" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="run-legs" points="368,220 418,218 441,174 482,196 470,254" fill="none" stroke="#161718" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="bike-disc" cx="92" cy="504" r="28" fill="none" stroke="#161718" stroke-width="36" stroke-miterlimit="10"/>
+    <circle id="bike-wheel-front" cx="228" cy="504" r="37" fill="none" stroke="#161718" stroke-width="18" stroke-miterlimit="10"/>
+    <line id="lift-bar" x1="342" y1="372" x2="558" y2="372" fill="none" stroke="#161718" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="lift-plates" d="M374 344 L374 400 M526 344 L526 400" fill="none" stroke="#161718" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="lift-arms" d="M410 376 L412 424 L434 450 M490 376 L488 424 L466 450" fill="none" stroke="#161718" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="lift-torso" points="432,450 468,450 462,490 438,490" fill="#161718" stroke="#161718" stroke-width="14" stroke-linejoin="round"/>
+    <path id="lift-legs" d="M440 490 L410 514 L414 556 M460 490 L490 514 L486 556" fill="none" stroke="#161718" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="bike-helmet" d="M162 374 C180 357 204 351 221 356 C236 361 243 374 240 386 C236 399 222 405 210 400 C203 397 199 392 196 386 C184 385 172 381 162 374 Z" fill="#161718" stroke="#161718" stroke-width="4" stroke-linejoin="round"/>
+    <line id="bike-torso" x1="102" y1="420" x2="166" y2="411" fill="none" stroke="#161718" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="bike-arm" points="170,411 198,440 254,428" fill="none" stroke="#161718" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="bike-leg" points="100,422 162,453 156,508" fill="none" stroke="#161718" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

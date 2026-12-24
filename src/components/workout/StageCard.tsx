@@ -1,5 +1,5 @@
+import { BikeIcon, RunIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { Button } from "@/components/ui/button";
-import { GrBike, GrRun, GrSwim } from "react-icons/gr";
 import {
   Collapsible,
   CollapsibleContent,
@@ -25,14 +25,14 @@ import { useState } from "react";
 
 const stageIcons: Record<string, React.ElementType> = {
   warmup: Flame,
-  run: GrRun,
+  run: RunIcon,
   cooldown: Wind,
   recovery: Heart,
   interval: Zap,
   repeat: Repeat,
-  bike: GrBike,
+  bike: BikeIcon,
   rest: Clock,
-  swim: GrSwim,
+  swim: SwimIcon,
 };
 
 interface StageCardProps {
@@ -155,7 +155,7 @@ const StageCard = ({
             {stage.stages && stage.stages.length > 0 && (
               <div className="px-4 pb-4 pt-3 border-t border-border/50 space-y-2">
                 {stage.stages.map((nestedStage) => {
-                  const NestedIcon = stageIcons[nestedStage.type] || GrRun;
+                  const NestedIcon = stageIcons[nestedStage.type] || RunIcon;
                   const nestedColor = stageColors[nestedStage.type];
                   const nestedIntensity = formatIntensity(nestedStage);
                   const nestedSwimmingDetails = formatSwimmingDetails(nestedStage);
@@ -197,7 +197,7 @@ const StageCard = ({
   // Regular stage
   const intensity = formatIntensity(stage);
   const swimmingDetails = formatSwimmingDetails(stage);
-  const StageIcon = stageIcons[stage.type] || GrRun;
+  const StageIcon = stageIcons[stage.type] || RunIcon;
 
   return (
     <div className="rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all overflow-hidden">

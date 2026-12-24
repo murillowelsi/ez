@@ -1,4 +1,5 @@
 import { GlassSurface } from "@/components/glass/GlassSurface";
+import { CardHeading } from "@/components/glass/CardHeading";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -8,8 +9,7 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/dates";
 import { SportIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
-import { ArtBox, RestArt, WorkoutArt } from "@/components/athlete/TodayArt";
-import { WorkoutSummaryCard } from "@/components/timeline/WorkoutSummaryCard";
+import { RestArt, WorkoutArt } from "@/components/athlete/TodayArt";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import type { TodayState } from "@/utils/homePlan";
 import { estimateWorkoutDistanceKm, estimateWorkoutDurationSec, hasFullTimeEstimate } from "@/utils/workoutDuration";
@@ -26,9 +26,9 @@ interface Props {
   onLogExtra: () => void;
 }
 
-/** Colour of the card: the sport, success when done, neutral on a rest day */
+/** Colour of the card: the sport, neutral on a rest day */
 const accentVar = (state: TodayState) =>
-  state.kind === "rest" ? "--sport-other" : state.kind === "done" ? "--success" : `--sport-${sportKey(state.assignment.workout.type)}`;
+  state.kind === "rest" ? "--sport-other" : `--sport-${sportKey(state.assignment.workout.type)}`;
 
 /**
  * Today's workout as the hero of the athlete Home (docs/design/home-athlete §2.2):
@@ -59,11 +59,14 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
     >
       {state.kind === "inProgress" && (
         <>
-          <TopLine accent={accent} icon={<SportIcon type={state.assignment.workout.type} className="h-4 w-4" aria-hidden />} right={tt.startedAgo.replace("{{n}}", String(state.minutes))}>
-            {tt.inProgress}
-          </TopLine>
-          <Title>{state.assignment.workout.name}</Title>
-          <Meta>{tt.setsProgress.replace("{{done}}", String(state.done)).replace("{{total}}", String(state.total))}</Meta>
+          <CardHeading
+            accent={accent}
+            icon={<SportIcon type={state.assignment.workout.type} aria-hidden />}
+            label={tt.inProgress}
+            right={tt.startedAgo.replace("{{n}}", String(state.minutes))}
+            title={state.assignment.workout.name}
+            meta={tt.setsProgress.replace("{{done}}", String(state.done)).replace("{{total}}", String(state.total))}
+          />
           <div
             className="mt-3 h-1.5 overflow-hidden rounded-full bg-foreground/10"
             role="progressbar"
@@ -105,17 +108,18 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
 
       {state.kind === "done" && (
         // "Next" has its own row right below, so the done card doesn't repeat it
-        <DoneBody assignment={state.assignment} assignments={assignments} accent={accent} />
+        <DoneBody assignment={state.assignment} assignments={assignments} />
       )}
 
       {state.kind === "rest" && (
         <>
-          <TopLine accent={accent} icon={<Moon className="h-4 w-4" aria-hidden />}>{tt.label}</TopLine>
-          <Title>{tt.restTitle}</Title>
-          <Meta>
-            {tt.restNone}
-            {state.next && <> {nextLine(state.next)}</>}
-          </Meta>
+          <CardHeading
+            accent={accent}
+            icon={<Moon aria-hidden />}
+            label={tt.label}
+            title={tt.restTitle}
+            meta={[tt.restNone, nextLine(state.next)].filter(Boolean).join(" ")}
+          />
           <RestArt />
           <GlassButton
             material="clear"
@@ -163,9 +167,10 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
 
   return (
     <>
-      <TopLine
+      <CardHeading
         accent={accent}
-        icon={<SportIcon type={w.type} className="h-4 w-4" aria-hidden />}
+        icon={<SportIcon type={w.type} aria-hidden />}
+        label={typeLabel}
         right={
           state.more > 0 ? (
             <Link to="/athlete/calendar" className="-my-3 inline-flex items-center gap-0.5 py-3 text-[13px] text-primary-ink">
@@ -174,13 +179,13 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
             </Link>
           ) : state.count > 1 ? (
             tt.xOfY.replace("{{i}}", String(state.index)).replace("{{n}}", String(state.count))
-          ) : undefined
+          ) : (
+            tt.label
+          )
         }
-      >
-        {typeLabel} · {tt.label}
-      </TopLine>
-      <Title>{w.name}</Title>
-      <Meta>{parts.join(" · ")}</Meta>
+        title={w.name}
+        meta={parts.join(" · ")}
+      />
       <WorkoutArt workout={w} />
       {/* Side by side: a second row of buttons would push the page past one screen */}
       <div className="flex gap-2">
@@ -203,87 +208,45 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
 function DoneBody({
   assignment,
   assignments,
-  accent,
 }: {
   assignment: AssignmentWithWorkout;
   assignments: AssignmentWithWorkout[];
-  accent: string;
 }) {
   const { t, language } = useLanguage();
   const tt = t.athlete.home.todayCard;
   // Same numbers as the feed card: time is the strength hero, not the summed load
   const summary = buildWorkoutSummary(assignment, assignments);
   const { hero, secondary } = workoutCardModel(summary, t.timeline.summary, language === "pt" ? "pt-BR" : "en");
+  // "38.50 km · 1:20:00 · 28.9 km/h", "42:10 · 10/10 sets · 3,040 kg": the line a planned workout has, with what was done
+  const parts = [...(hero ? [hero] : []), ...secondary]
+    .slice(0, 3)
+    .map((m) => (m.key === "sets" ? `${m.value} ${m.label.toLowerCase()}` : m.unit ? `${m.value} ${m.unit}` : m.value));
   const partial = assignment.completionPercentage !== undefined && assignment.completionPercentage < 100;
 
   return (
     <>
-      <TopLine
-        accent={accent}
-        icon={<Check className="h-4 w-4" aria-hidden />}
-        right={assignment.completedAt ? formatDate(assignment.completedAt, "time", language) : undefined}
-      >
-        {tt.doneToday}
-        {partial && <span className="text-warning-ink"> · {assignment.completionPercentage}%</span>}
-      </TopLine>
-      {/* The finished workout as the poster people share, or its numbers alone where there is no room */}
-      <ArtBox
-        fallback={
+      <CardHeading
+        accent={`--sport-${sportKey(assignment.workout.type)}`}
+        icon={<Check strokeWidth={3} aria-hidden />}
+        label={
           <>
-            <Title>{assignment.workout.name}</Title>
-            <div className="mt-2 flex items-end gap-4">
-        {hero && (
-          <span className="font-display text-[30px] font-extrabold leading-none tabular-nums">
-            {hero.value}
-            {hero.unit && <small className="ml-0.5 text-sm font-bold text-muted-foreground">{hero.unit}</small>}
-          </span>
-        )}
-        {secondary.slice(0, 2).map((m) => (
-          <span key={m.key} className="min-w-0 text-sm font-semibold tabular-nums">
-            <small className="block truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{m.label}</small>
-            <span className="whitespace-nowrap">
-              {m.value}
-              {m.unit && <span className="ml-0.5 text-muted-foreground">{m.unit}</span>}
-            </span>
-          </span>
-        ))}
-            </div>
+            {tt.doneToday}
+            {partial && <span className="text-warning-ink"> · {assignment.completionPercentage}%</span>}
           </>
         }
-      >
-        <WorkoutSummaryCard summary={summary} className="!absolute inset-0 !aspect-auto h-full rounded-2xl" />
-      </ArtBox>
-      {/* The whole card opens the summary, so it needs no button of its own */}
-      <Link
-          to={`/athlete/workout/${assignment.id}`}
-          state={{ back: true }}
-          aria-label={tt.viewSummary}
-          className="absolute inset-0 rounded-[inherit] outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        />
+        right={assignment.completedAt ? formatDate(assignment.completedAt, "time", language) : undefined}
+        title={assignment.workout.name}
+        meta={parts.join(" · ")}
+      />
+      <WorkoutArt workout={assignment.workout} />
+      <GlassButton asChild material="clear" size="lg" className="mt-4 w-full text-base font-bold">
+        <Link to={`/athlete/workout/${assignment.id}`} state={{ back: true }}>
+          {tt.viewSummary}
+        </Link>
+      </GlassButton>
     </>
   );
 }
-
-function TopLine({ accent, icon, right, children }: { accent: string; icon: ReactNode; right?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/80">
-      <span
-        className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px]"
-        style={{ backgroundColor: `hsl(var(${accent}) / 0.18)`, color: `hsl(var(${accent}))` }}
-      >
-        {icon}
-      </span>
-      <span className="min-w-0 truncate">{children}</span>
-      {right && <span className="ml-auto shrink-0 text-xs font-semibold normal-case tracking-normal text-muted-foreground">{right}</span>}
-    </div>
-  );
-}
-
-const Title = ({ children }: { children: ReactNode }) => (
-  <h2 className="mt-3 font-display text-[22px] font-extrabold leading-tight text-balance">{children}</h2>
-);
-
-const Meta = ({ children }: { children: ReactNode }) => <p className="mt-1 text-sm text-muted-foreground">{children}</p>;
 
 function MainAction({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
   return (

@@ -1,3 +1,4 @@
+import { BikeIcon, RunIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -5,15 +6,13 @@ import { type WorkoutType } from "@/types/workout";
 import type { User } from "@/types/user";
 import { formatHours } from "@/utils/workoutDuration";
 import { modalityAccent } from "@/utils/modalityColors";
-import { Dumbbell } from "lucide-react";
-import { GrBike, GrRun, GrSwim } from "react-icons/gr";
 import { Link } from "react-router-dom";
 
 const modalityIcons = {
-  running: GrRun,
-  cycling: GrBike,
-  swimming: GrSwim,
-  strength: Dumbbell,
+  running: RunIcon,
+  cycling: BikeIcon,
+  swimming: SwimIcon,
+  strength: StrengthIcon,
 } as const;
 
 export interface AthleteAggregate {
@@ -78,7 +77,7 @@ const AthleteOverviewCard = ({ agg }: Props) => {
                   {agg.totalPlanned > 0 ? `${weekPct}%` : "–"}
                 </span>
               </div>
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">
+              <span className="text-xs font-semibold text-muted-foreground">
                 {tp.stats.thisWeek}
               </span>
             </div>

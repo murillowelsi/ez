@@ -1,6 +1,7 @@
+import { StrengthIcon } from "@/components/icons/sport-icons";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, ChevronRight, Dumbbell, Loader2, Play } from "lucide-react";
+import { CalendarDays, ChevronRight, Loader2, Play } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 import { GlassTabs } from "@/components/liquid-glass";
@@ -116,7 +117,7 @@ const LogExtraWorkoutSheet = ({ open, onOpenChange, athleteId, date, assignments
       key={workout.id}
       onClick={() => setPicked(workout)}
       compact
-      icon={<Dumbbell className="h-5 w-5" />}
+      icon={<StrengthIcon className="h-[26px] w-[26px]" />}
       iconStyle={{ backgroundColor: "hsl(var(--sport-strength) / 0.14)", color: "hsl(var(--sport-strength))" }}
       title={workout.name}
       subtitle={
@@ -170,7 +171,7 @@ const LogExtraWorkoutSheet = ({ open, onOpenChange, athleteId, date, assignments
                 <ExerciseFrames images={exercise.exerciseImageUrls} alt="" className="aspect-[3/2] w-24 shrink-0 self-start rounded-xl" />
               ) : (
                 <span className="grid aspect-[3/2] w-24 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
-                  <Dumbbell className="h-5 w-5" aria-hidden />
+                  <StrengthIcon className="h-[26px] w-[26px]" aria-hidden />
                 </span>
               )}
               <div className="min-w-0 flex-1">

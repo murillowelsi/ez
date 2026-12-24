@@ -60,7 +60,7 @@ const EventCard = ({ event, onClick, hidePastLabel }: Props) => {
             <h3 className="font-display font-bold text-base leading-tight truncate">{event.title}</h3>
             {!(isPast && hidePastLabel) && (
               <p className={cn(
-                "text-xs font-bold tracking-wide uppercase mt-1",
+                "text-xs font-bold mt-1",
                 isPast ? "text-muted-foreground" : "text-primary"
               )}>
                 {countdown}

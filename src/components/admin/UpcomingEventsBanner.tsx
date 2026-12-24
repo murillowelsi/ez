@@ -142,7 +142,7 @@ const UpcomingEventsBanner = ({ athleteIdFilter, compact = false }: { athleteIdF
                   </p>
                   <p className="text-xs text-muted-foreground truncate">{e.athleteName}</p>
                   <p className={cn(
-                    "text-[11px] font-bold tracking-wide uppercase mt-1",
+                    "text-xs font-bold mt-1",
                     isClose ? "text-primary" : "text-muted-foreground"
                   )}>
                     {countdown}

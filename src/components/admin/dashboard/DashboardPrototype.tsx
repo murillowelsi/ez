@@ -137,7 +137,7 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
       {/* Phones: the greeting on one line, then search and actions side by side */}
       <header className="flex flex-wrap items-center gap-x-2 gap-y-3 px-1 md:items-end md:gap-3">
         <div className="mr-auto min-w-0 basis-full md:basis-auto">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{formatDate(new Date(), "weekdayLong", language)}</p>
+          <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase">{formatDate(new Date(), "weekdayLong", language)}</p>
           <h1 className="truncate text-[clamp(1.375rem,7vw,2.125rem)] font-bold leading-tight tracking-tight" style={{ fontFamily: SYSTEM_FONT }}>{greeting}</h1>
         </div>
         <GlassSearch

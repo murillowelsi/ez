@@ -1,3 +1,4 @@
+import { BikeIcon, RunIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { isSuggestedWorkoutId } from "@/data/suggestedWorkouts";
 import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -39,14 +40,12 @@ import type { WorkoutType } from "@/types/workout";
 import type { AssignmentWithDetails } from "@/types/workoutAssignment";
 import { SessionResults } from "@/components/workout/SessionResults";
 import { addDays, addMonths, startOfDay, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, isWeekend, startOfMonth, startOfWeek, subMonths } from "date-fns";
-import { GrSwim, GrBike, GrRun } from "react-icons/gr";
 import {
   Ban,
   Check,
   Clock,
   ChevronLeft,
   ChevronRight,
-  Dumbbell,
   CalendarClock,
   Loader2,
   MessageCircle,
@@ -91,10 +90,10 @@ function SportMark({ type, size = "sm" }: { type: WorkoutType; size?: "sm" | "lg
 }
 
 const workoutTypeIcons: Record<WorkoutType, React.ElementType> = {
-  running: GrRun,
-  cycling: GrBike,
-  swimming: GrSwim,
-  strength: Dumbbell,
+  running: RunIcon,
+  cycling: BikeIcon,
+  swimming: SwimIcon,
+  strength: StrengthIcon,
 };
 
 type Status = "done" | "skipped" | "late" | "planned";

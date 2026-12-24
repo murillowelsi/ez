@@ -235,10 +235,10 @@ export const ProgressSummaryChart = ({
                           <div className="font-semibold mb-1.5">{d.rangeLabel}</div>
                           <div className="grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-1 items-center">
                             <div />
-                            <div className="text-[10px] uppercase tracking-wide text-muted-foreground text-right">
+                            <div className="text-xs text-muted-foreground text-right">
                               {tp.stats.planned}
                             </div>
-                            <div className="text-[10px] uppercase tracking-wide text-muted-foreground text-right">
+                            <div className="text-xs text-muted-foreground text-right">
                               {tp.stats.done}
                             </div>
                             {rows.map((r) => (

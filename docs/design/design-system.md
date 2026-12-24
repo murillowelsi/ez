@@ -87,7 +87,8 @@ Configure em `tailwind.config.ts > theme.extend.fontSize` com `[size, { lineHeig
 | `text-body` | 16 / 24 | 400 | sans | texto padrão; inputs no mobile (evita o zoom do iOS) |
 | `text-body-sm` | 14 / 20 | 400 | sans | texto secundário, células de tabela |
 | `text-caption` | 12 / 16 | 500 | sans | metadados (data · duração), legenda de eixo |
-| `text-overline` | 11 / 16 · tracking 0.08em · maiúsculas | 600 | sans | rótulo de seção ("ESTA SEMANA"), selo |
+| rótulo pequeno | 12 / 16 · texto normal, **nunca maiúsculas** | 600 | sans | rótulo de número ou de seção ("Esta semana"). Só o mês no quadradinho de data fica em maiúsculas |
+| `CardHeading` | 13 / 20 / 14 | 600 / 800 / 400 | sans + display | topo do cartão de treino: círculo cheio de 40 na cor do esporte (com ✓ quando feito, como na semana) e, ao lado, rótulo, nome e números |
 | `text-metric-xl` | 48 / 52 · `tabular-nums` | 700 | display | timer de descanso, tempo total |
 | `text-metric-lg` | 32 / 36 · `tabular-nums` | 700 | display | KPI do dashboard, carga do PR |
 | `text-metric-md` | 20 / 24 · `tabular-nums` | 600 | sans | números em card (km, kg, pace) |
@@ -218,7 +219,8 @@ Com `prefers-reduced-motion: reduce`: troque deslize e scale por fade de até 15
 
 ## 7. Ícones
 
-- **Só lucide** (`lucide-react` 0.462). O `react-icons` hoje só traz 3 ícones de modalidade (`GrRun`, `GrSwim`, `GrBike`) em 19 arquivos.
+- **Ícones de esporte:** só os da EZ, em `components/icons/sport-icons.tsx` (`SportIcon`). Desenho original em `docs/design/icons/sports.vectorcraft`.
+- **Só lucide** (`lucide-react` 0.462).
 - **Ícones de modalidade:** crie `src/components/icons/sport-icons.tsx` com `createLucideIcon` (exportado pelo `lucide-react`): grade de 24, traço 2, pontas redondas, desenho próprio.
   | Modalidade | Ícone |
   |---|---|

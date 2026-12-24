@@ -1,3 +1,4 @@
+import { BikeIcon, RunIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { WorkoutLibrarySection } from "@/components/admin/WorkoutLibrarySection";
 import { GlassTabs } from "@/components/liquid-glass";
@@ -8,7 +9,6 @@ import { archiveWorkout, deleteWorkout, getAllWorkouts } from "@/services/workou
 import { libraryItems, librarySections, matchesSearch } from "@/utils/workoutLibrary";
 import { libraryLabels } from "@/utils/workoutLabels";
 import type { Workout } from "@/types/workout";
-import { GrSwim, GrBike, GrRun } from "react-icons/gr";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { Dumbbell, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -219,10 +219,10 @@ const AdminWorkouts = () => {
       >
         <div className="space-y-2">
           {[
-            { label: t.admin.workouts.runningWorkout,  icon: GrRun,    hex: workoutTypeColors.running,  to: "/admin/workouts/new?type=running",  type: "running" },
-            { label: t.admin.workouts.cyclingWorkout,  icon: GrBike,   hex: workoutTypeColors.cycling,  to: "/admin/workouts/new?type=cycling",  type: "cycling" },
-            { label: t.admin.workouts.swimmingWorkout, icon: GrSwim,   hex: workoutTypeColors.swimming, to: "/admin/workouts/new?type=swimming", type: "swimming" },
-            { label: t.admin.workouts.strengthWorkout, icon: Dumbbell, hex: workoutTypeColors.strength, to: "/admin/workouts/strength/new",      type: "strength" },
+            { label: t.admin.workouts.runningWorkout,  icon: RunIcon,    hex: workoutTypeColors.running,  to: "/admin/workouts/new?type=running",  type: "running" },
+            { label: t.admin.workouts.cyclingWorkout,  icon: BikeIcon,   hex: workoutTypeColors.cycling,  to: "/admin/workouts/new?type=cycling",  type: "cycling" },
+            { label: t.admin.workouts.swimmingWorkout, icon: SwimIcon,   hex: workoutTypeColors.swimming, to: "/admin/workouts/new?type=swimming", type: "swimming" },
+            { label: t.admin.workouts.strengthWorkout, icon: StrengthIcon, hex: workoutTypeColors.strength, to: "/admin/workouts/strength/new",      type: "strength" },
           ].map(({ label, icon: Icon, hex, to, type }) => {
             const count = workouts.filter((w) => w.type === type).length;
             return (

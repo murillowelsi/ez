@@ -57,7 +57,7 @@ export function QuickActions({ onAssign }: { onAssign: () => void }) {
       <ResponsiveModal open={sheet} onOpenChange={setSheet} title={tv.actions} size="sm">
           <div className="space-y-4">
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tv.newWorkout}</p>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{tv.newWorkout}</p>
               <div className="grid grid-cols-2 gap-2">
                 {TYPES.map((type) => (
                   <GlassRow key={type} onClick={() => navigate(newWorkoutPath(type))}>

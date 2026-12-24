@@ -45,7 +45,7 @@ function ActivityRow({ assignment, allAssignments }: { assignment: AssignmentWit
           className="grid size-11 shrink-0 place-items-center rounded-xl"
           style={{ backgroundColor: `hsl(var(${sport}) / 0.14)`, color: `hsl(var(${sport}))` }}
         >
-          <SportIcon type={type} className="h-5 w-5" aria-hidden />
+          <SportIcon type={type} className="h-[26px] w-[26px]" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-[15px] font-semibold">

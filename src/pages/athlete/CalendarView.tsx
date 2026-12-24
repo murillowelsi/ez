@@ -214,7 +214,7 @@ const AthleteCalendarView = () => {
         {/* The rest of the week: only days with something */}
         {view === "week" && otherDays.length > 0 && (
           <section aria-labelledby="cal-week-rest" className="space-y-3 pt-1">
-            <h2 id="cal-week-rest" className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <h2 id="cal-week-rest" className="px-1 text-xs font-semibold text-muted-foreground">
               {tc.inWeek}
             </h2>
             {otherDays.map((d) => (
@@ -349,7 +349,7 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
           style={{ backgroundColor: `hsl(var(--sport-${sport}) / 0.14)`, color: `hsl(var(--sport-${sport}))` }}
         >
-          <SportIcon type={w.type} className="h-5 w-5" aria-hidden />
+          <SportIcon type={w.type} className="h-[26px] w-[26px]" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold">{w.name}</span>

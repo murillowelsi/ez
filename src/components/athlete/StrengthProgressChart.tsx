@@ -102,10 +102,10 @@ export function StrengthProgressChart({ assignments, header }: { assignments: As
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-foreground/5 p-3">
-            <p className="flex justify-between gap-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+            <p className="flex justify-between gap-2 text-xs text-muted-foreground">
               {tp.best}
               {delta > 0 && (
-                <span className="flex items-center gap-0.5 text-xs font-semibold normal-case tracking-normal text-success-ink">
+                <span className="flex items-center gap-0.5 text-xs font-semibold text-success-ink">
                   <TrendingUp className="h-3.5 w-3.5" aria-hidden />+{delta} kg
                 </span>
               )}
@@ -115,7 +115,7 @@ export function StrengthProgressChart({ assignments, header }: { assignments: As
             </p>
           </div>
           <div className="rounded-2xl bg-foreground/5 p-3">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{tp.sessions}</p>
+            <p className="text-xs text-muted-foreground">{tp.sessions}</p>
             <p className="text-lg font-bold tabular-nums">{selected.points.length}</p>
           </div>
         </div>

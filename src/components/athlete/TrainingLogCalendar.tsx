@@ -103,7 +103,7 @@ export const TrainingLogCalendar = ({
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-          <div className="mt-2 grid grid-cols-7 text-center text-[10px] font-medium uppercase text-muted-foreground">
+          <div className="mt-2 grid grid-cols-7 text-center text-xs font-medium text-muted-foreground">
             {weekdayLabels.map((w, i) => (
               <div key={i}>{w}</div>
             ))}
@@ -174,7 +174,7 @@ export const TrainingLogCalendar = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-[10px] text-muted-foreground font-medium uppercase text-center">
+        <div className="grid grid-cols-7 gap-1 text-xs text-muted-foreground font-medium text-center">
           {weekdayLabels.map((w, i) => (
             <div key={i}>{w}</div>
           ))}
@@ -229,7 +229,7 @@ export const TrainingLogCalendar = ({
                   {doneSports.map((s) => (
                     <span
                       key={s}
-                      className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-sm"
+                      className="text-[9px] font-semibold px-1.5 py-0.5 rounded-sm"
                       style={{
                         background: modalityAccent(s),
                         color: "#fff",
@@ -242,7 +242,7 @@ export const TrainingLogCalendar = ({
                     plannedSports.map((s) => (
                       <span
                         key={s}
-                        className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-sm border"
+                        className="text-[9px] font-semibold px-1.5 py-0.5 rounded-sm border"
                         style={{
                           borderColor: modalityAccent(s),
                           color: modalityAccent(s),

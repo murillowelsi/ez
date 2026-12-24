@@ -8,38 +8,34 @@ import { paintSport } from "@/lib/postImages";
 import { cn } from "@/lib/utils";
 import type { Workout } from "@/types/workout";
 
-/** Below this the picture is a sliver; the poster needs more for its numbers */
+/** Below this the picture is a sliver */
 const MIN_ART = 56;
-const MIN_POSTER = 205;
 
 /**
  * The picture on the Today card. It takes the height the screen has left, so the Home always ends
- * at the bottom bar. Where little is left it gives way to `fallback` (or nothing) instead of
+ * at the bottom bar. Where little is left it goes away instead of
  * making the page scroll. Measured here because Chrome gets a container query wrong in a growing box.
  */
-export function ArtBox({ children, fallback, className, style }: { children: ReactNode; fallback?: ReactNode; className?: string; style?: CSSProperties }) {
+function ArtBox({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(true);
-  const min = fallback ? MIN_POSTER : MIN_ART;
 
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
-    const measure = () => setRoom(box.clientHeight >= min);
+    const measure = () => setRoom(box.clientHeight >= MIN_ART);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
-  }, [min]);
+  }, []);
 
   return (
-    <div ref={ref} className="relative flex max-h-88 flex-1 flex-col justify-center">
-      {room ? (
+    <div ref={ref} className="relative max-h-88 flex-1">
+      {room && (
         <div className={cn("absolute inset-x-0 bottom-0 top-4", className)} style={style}>
           {children}
         </div>
-      ) : (
-        fallback
       )}
     </div>
   );
@@ -84,8 +80,8 @@ export function WorkoutArt({ workout }: { workout: Workout }) {
   return <SportArt type={workout.type} />;
 }
 
-/** One steady stage, or exercises without pictures: the sport's lines from the poster, in its colour */
-function SportArt({ type }: { type: string }) {
+/** The sport in thin lines (lanes, waves, wheel, weight plate), in its colour, filling its box */
+function SportLines({ type, className }: { type: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const sport = sportKey(type);
 
@@ -99,12 +95,15 @@ function SportArt({ type }: { type: string }) {
     return () => observer.disconnect();
   }, [sport]);
 
-  return (
-    <ArtBox className="overflow-hidden rounded-2xl" style={{ backgroundColor: `hsl(var(--sport-${sport}) / 0.16)` }}>
-      <canvas ref={ref} aria-hidden className="absolute inset-0 h-full w-full opacity-70" style={{ color: `hsl(var(--sport-${sport}))` }} />
-    </ArtBox>
-  );
+  return <canvas ref={ref} aria-hidden className={cn("pointer-events-none absolute inset-0 h-full w-full", className)} style={{ color: `hsl(var(--sport-${sport}))` }} />;
 }
+
+/** One steady stage, or exercises without pictures */
+const SportArt = ({ type }: { type: string }) => (
+  <ArtBox className="overflow-hidden rounded-2xl" style={{ backgroundColor: `hsl(var(--sport-${sportKey(type)}) / 0.16)` }}>
+    <SportLines type={type} className="opacity-70" />
+  </ArtBox>
+);
 
 const STARS = [[40, 34, 1.6], [92, 74, 1.1], [128, 24, 1.3], [176, 58, 1.8], [30, 92, 1.2], [214, 28, 1.1], [150, 98, 1.2], [318, 88, 1.4], [306, 22, 1.1]];
 

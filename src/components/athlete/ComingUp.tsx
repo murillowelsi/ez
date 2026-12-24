@@ -28,7 +28,7 @@ export function ComingUp({ workout, event }: { workout?: AssignmentWithWorkout; 
             to={`/athlete/workout/${workout.id}`}
             tile={
               <span className="grid size-11 place-items-center rounded-xl" style={{ backgroundColor: `hsl(var(${sport}) / 0.14)`, color: `hsl(var(${sport}))` }}>
-                <SportIcon type={workout.workout.type} className="h-5 w-5" aria-hidden />
+                <SportIcon type={workout.workout.type} className="h-[26px] w-[26px]" aria-hidden />
               </span>
             }
             title={workout.workout.name}

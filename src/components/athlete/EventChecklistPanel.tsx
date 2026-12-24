@@ -1,7 +1,7 @@
+import { BikeIcon, RunIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { Card } from "@/components/ui/card";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { Button } from "@/components/glass/AppButton";
-import { GrBike, GrRun, GrSwim } from "react-icons/gr";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -51,9 +51,9 @@ const presetOrder: EventChecklistPreset[] = [
 
 const categoryIcon: Record<EventChecklistCategory, React.ElementType> = {
   docs: FileText,
-  running: GrRun,
-  cycling: GrBike,
-  swimming: GrSwim,
+  running: RunIcon,
+  cycling: BikeIcon,
+  swimming: SwimIcon,
   transition: PackageOpen,
   post: Sparkles,
   custom: ClipboardList,
@@ -323,7 +323,7 @@ export const EventChecklistPanel = ({ eventId, athleteId }: Props) => {
                   </Button>
                 </>
               ) : (
-                <h4 className="font-semibold text-sm uppercase tracking-wide flex-1">
+                <h4 className="font-semibold text-sm flex-1">
                   {section.title}
                 </h4>
               )}

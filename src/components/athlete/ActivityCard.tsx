@@ -1,3 +1,4 @@
+import { BikeIcon, RunIcon, SportIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Badge } from "@/components/ui/badge";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
@@ -5,13 +6,11 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { modalityAccent } from "@/utils/modalityColors";
-import { Dumbbell, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import type { CSSProperties } from "react";
 import { buildWorkoutSummary } from "@/utils/buildWorkoutSummary";
 import { workoutCardModel } from "@/utils/workoutSummaryStats";
-import { SportIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
-import { GrSwim, GrBike, GrRun } from "react-icons/gr";
 import { Link } from "react-router-dom";
 import { getActivityHeadline } from "@/utils/activityFormat";
 import { computeStrengthVolume } from "@/utils/strengthStats";
@@ -34,10 +33,10 @@ interface Props {
 }
 
 const icons = {
-  running: GrRun,
-  cycling: GrBike,
-  swimming: GrSwim,
-  strength: Dumbbell,
+  running: RunIcon,
+  cycling: BikeIcon,
+  swimming: SwimIcon,
+  strength: StrengthIcon,
 } as const;
 
 const ActivityCard = ({ assignment, athleteName, athletePhotoURL, href, hideAuthor }: Props) => {
@@ -113,7 +112,7 @@ const ActivityCard = ({ assignment, athleteName, athletePhotoURL, href, hideAuth
           <div className="grid grid-cols-3 gap-2 pt-1">
             {metrics.map((row, i) => (
               <div key={i} className="space-y-0.5">
-                <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{row.label}</p>
+                <p className="text-xs text-muted-foreground font-medium">{row.label}</p>
                 <p className="font-display font-bold text-base leading-none">{row.value}</p>
               </div>
             ))}

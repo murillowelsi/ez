@@ -21,7 +21,7 @@ export function WorkoutPreview({ form, highlightId, className }: { form: Workout
 
   return (
     <div className={cn("space-y-3", className)} aria-label={tw.previewTitle}>
-      <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tw.previewTitle}</p>
+      <p className="px-1 text-xs font-semibold text-muted-foreground">{tw.previewTitle}</p>
       <WorkoutPlanCard workout={workout} />
       <WorkoutSteps workout={form} highlightId={highlightId} />
     </div>

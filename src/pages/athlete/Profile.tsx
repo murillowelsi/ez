@@ -181,7 +181,7 @@ const AthleteProfile = () => {
               <>
               {(allMonths ? monthGroups : monthGroups.slice(0, 2)).map((g) => (
                 <section key={g.key} aria-label={formatDate(g.month, "monthYear", language)} className="space-y-2">
-                  <div className="flex justify-between gap-2 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <div className="flex justify-between gap-2 px-1 text-xs font-semibold text-muted-foreground">
                     <span>{formatDate(g.month, isSameYear(g.month, new Date()) ? "monthLong" : "monthYear", language)}</span>
                     <span className="tabular-nums">
                       {(g.count === 1 ? tp.card.monthOne : tp.card.monthOther)
