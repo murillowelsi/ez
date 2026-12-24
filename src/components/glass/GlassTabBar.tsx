@@ -77,6 +77,8 @@ export function GlassTabBarHost() {
   return (
     <nav
       aria-label={label}
+      // No light as the lens lands: on icons this small it read as a flicker
+      data-glass-calm=""
       className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4", className)}
       // Tapping the open tab from one of its subpages goes back to it
       onClick={(e) => {
@@ -102,7 +104,8 @@ export function GlassTabBarHost() {
           }}
           // Opaque: the lens takes this colour as it lands and ignores its alpha, so a see-through white landed as solid white
           highlightClassName="bg-[#ececee] dark:bg-[#454548]"
-          className="!flex !gap-0 !bg-transparent !p-0 [&>[role=radio]]:!h-12 [&>[role=radio]]:w-16 [&>[role=radio]]:!px-0 [&>[role=radio]]:text-foreground/85 [&>[role=radio][aria-checked=true]]:!text-primary-ink"
+          // The photo stays above the lens: redrawn inside the glass it blurred and lost its ring, so it flickered
+          className="[&>[role=radio]>span:has(img)]:!z-40 !flex !gap-0 !bg-transparent !p-0 [&>[role=radio]]:!h-12 [&>[role=radio]]:w-16 [&>[role=radio]]:!px-0 [&>[role=radio]]:text-foreground/85 [&>[role=radio][aria-checked=true]]:!text-primary-ink"
           options={items.map((item) => {
             const open = item.href === value;
             return {
@@ -118,7 +121,7 @@ export function GlassTabBarHost() {
                         alt=""
                         draggable={false}
                         onError={() => setBrokenPhoto(item.photo!)}
-                        className={cn("size-8 rounded-full object-cover", open && "ring-[2.5px] ring-primary ring-offset-2 ring-offset-[#ececee] dark:ring-offset-[#454548]")}
+                        className={cn("size-8 rounded-full object-cover outline-[2.5px] outline-offset-2 transition-[outline-color] duration-200", open ? "outline-primary" : "outline-transparent")}
                       />
                     ) : (
                       <item.icon className="!size-[26px]" strokeWidth={open ? 2.2 : 1.9} fill={open ? "currentColor" : "none"} fillOpacity={0.28} aria-hidden />
