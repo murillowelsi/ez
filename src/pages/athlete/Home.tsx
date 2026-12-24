@@ -78,8 +78,8 @@ const AthleteHome = () => {
 
   return (
     <AthletePortalLayout title={t.athlete.nav.home}>
-      <div className="mx-auto max-w-2xl space-y-4 px-4 pb-4 pt-2">
-        {/* Today's workout is the hero */}
+      <div className="mx-auto flex min-h-[calc(100dvh-11rem-env(safe-area-inset-top))] max-w-2xl flex-col gap-4 px-4 pt-2">
+        {/* Today's workout is the hero, and grows until the page fills the screen */}
         <TodayCard state={today} assignments={assignments} onDiscard={setToDiscard} onLogExtra={() => setLogExtraOpen(true)} />
 
         {/* One-line reminder, below the workout so it never pushes it down */}

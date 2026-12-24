@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/dates";
 import { SportIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
+import { ArtBox, RestArt, WorkoutArt } from "@/components/athlete/TodayArt";
+import { WorkoutSummaryCard } from "@/components/timeline/WorkoutSummaryCard";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import type { TodayState } from "@/utils/homePlan";
 import { estimateWorkoutDistanceKm, estimateWorkoutDurationSec, hasFullTimeEstimate } from "@/utils/workoutDuration";
@@ -53,7 +55,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
       role="region"
       style={style}
       aria-label={tt.label}
-      className="relative p-4 [--wc-glow:0.14] dark:[--wc-glow:0.30]"
+      className="relative flex flex-1 flex-col p-4 [--wc-glow:0.14] dark:[--wc-glow:0.30]"
     >
       {state.kind === "inProgress" && (
         <>
@@ -71,6 +73,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
           >
             <div className="h-full rounded-full bg-primary" style={{ width: `${state.total ? (state.done / state.total) * 100 : 0}%` }} />
           </div>
+          <WorkoutArt workout={state.assignment.workout} />
           <div className="flex">
             <MainAction to={`/athlete/workout/${state.assignment.id}/session`} icon={<Play className="h-[18px] w-[18px]" fill="currentColor" />}>
               {tt.resume}
@@ -113,6 +116,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
             {tt.restNone}
             {state.next && <> {nextLine(state.next)}</>}
           </Meta>
+          <RestArt />
           <GlassButton
             material="clear"
             size="lg"
@@ -177,6 +181,7 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
       </TopLine>
       <Title>{w.name}</Title>
       <Meta>{parts.join(" · ")}</Meta>
+      <WorkoutArt workout={w} />
       {/* Side by side: a second row of buttons would push the page past one screen */}
       <div className="flex gap-2">
         <MainAction
@@ -221,8 +226,12 @@ function DoneBody({
         {tt.doneToday}
         {partial && <span className="text-warning-ink"> · {assignment.completionPercentage}%</span>}
       </TopLine>
-      <Title>{assignment.workout.name}</Title>
-      <div className="mt-2 flex items-end gap-4">
+      {/* The finished workout as the poster people share, or its numbers alone where there is no room */}
+      <ArtBox
+        fallback={
+          <>
+            <Title>{assignment.workout.name}</Title>
+            <div className="mt-2 flex items-end gap-4">
         {hero && (
           <span className="font-display text-[30px] font-extrabold leading-none tabular-nums">
             {hero.value}
@@ -238,16 +247,19 @@ function DoneBody({
             </span>
           </span>
         ))}
-        {/* The whole card opens the summary, so it needs no button of its own */}
-        <Link
+            </div>
+          </>
+        }
+      >
+        <WorkoutSummaryCard summary={summary} className="!absolute inset-0 !aspect-auto h-full rounded-2xl" />
+      </ArtBox>
+      {/* The whole card opens the summary, so it needs no button of its own */}
+      <Link
           to={`/athlete/workout/${assignment.id}`}
           state={{ back: true }}
           aria-label={tt.viewSummary}
-          className="ml-auto shrink-0 text-muted-foreground outline-hidden after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-ring"
-        >
-          <ChevronRight className="h-6 w-6" aria-hidden />
-        </Link>
-      </div>
+          className="absolute inset-0 rounded-[inherit] outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        />
     </>
   );
 }

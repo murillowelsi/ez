@@ -103,7 +103,7 @@ export const TodaySkeleton = ({ className, label }: PresetProps) => (
   <SkeletonFrame className={className} label={label}>
     <div className="space-y-4">
       {/* Same order and heights as the Home: today, the week, what comes next */}
-      <Skeleton className="h-44 w-full rounded-[28px]" />
+      <Skeleton className="h-72 w-full rounded-[28px] [@media(max-height:700px)]:h-44" />
       <Skeleton className="h-40 w-full rounded-[28px]" />
       <Skeleton className="h-32 w-full rounded-[28px]" />
     </div>

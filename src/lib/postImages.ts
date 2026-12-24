@@ -367,6 +367,21 @@ export const paintPoster = async (canvas: HTMLCanvasElement, width: number, heig
   drawPoster(ctx, canvas.height / scale, 52, { ...content, inverted: content.summary.dark });
 };
 
+/** The poster's lines alone, in `color`: the picture of a workout that has nothing else to show */
+export const paintSport = (canvas: HTMLCanvasElement, width: number, height: number, sport: SportKey, color: string) => {
+  const ratio = Math.min(3, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  // As wide as on the poster, and never so low that only a sliver of the lines shows
+  const zoom = Math.max(canvas.width / 375, canvas.height / 260);
+  ctx.translate(canvas.width - 375 * zoom, 0);
+  ctx.scale(zoom, zoom);
+  ctx.strokeStyle = color;
+  drawSport(ctx, sport);
+};
+
 /** What the poster says, for screen readers */
 export const posterText = (content: WorkoutNumbers) => {
   const { stats, records } = workoutNumbers(content);
