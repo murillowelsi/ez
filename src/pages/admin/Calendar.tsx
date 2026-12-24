@@ -9,7 +9,6 @@ import { WorkoutSteps } from "@/components/workout/WorkoutPreview";
 import { ChatService } from "@/services/chat";
 import AdminLayout from "@/components/AdminLayout";
 import UpcomingEventsBanner from "@/components/admin/UpcomingEventsBanner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassFab } from "@/components/glass/GlassFab";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -20,11 +19,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Select } from "@/components/ui/select";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
@@ -160,6 +154,9 @@ function ChipBody({ assignment, detailed, open }: { assignment: AssignmentWithDe
   );
 }
 
+/** The month's line, in px: the open card starts where it lies */
+const CHIP_HEIGHT = 22;
+
 const chipClass = (assignment: AssignmentWithDetails, detailed?: boolean) =>
   cn(
     "flex w-full text-left",
@@ -172,8 +169,7 @@ const chipClass = (assignment: AssignmentWithDetails, detailed?: boolean) =>
 const DayChip = forwardRef<HTMLButtonElement, {
   assignment: AssignmentWithDetails;
   color?: AthleteColor;
-  onClick: () => void;
-} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color" | "onClick">>(function DayChip({ assignment, color, onClick, ...rest }, ref) {
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color">>(function DayChip({ assignment, color, ...rest }, ref) {
   const { setNodeRef, listeners, isDragging } = useDraggable({
     id: assignment.id,
     disabled: !!assignment.completedAt || !!assignment.selfLogged,
@@ -187,7 +183,7 @@ const DayChip = forwardRef<HTMLButtonElement, {
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       }}
-      onClick={onClick}
+      title={assignment.workout.name}
       style={athleteColorVars(color)}
       className={cn(chipClass(assignment), isDragging && "opacity-30")}
     >
@@ -196,18 +192,21 @@ const DayChip = forwardRef<HTMLButtonElement, {
   );
 });
 
-/** A workout of the week. A tap makes the card grow in its place, with what there is to know; from there it opens. */
-function WeekCard({ assignment, color, open, onToggle, onOpen }: {
+/** A workout that a tap makes grow in its place, with what there is to know; from there it opens.
+ * The week is made of these; the month shows one over the day that was tapped. */
+function GrowCard({ assignment, color, open, fixed, onToggle, onOpen }: {
   assignment: AssignmentWithDetails;
   color?: AthleteColor;
   open: boolean;
+  /** In a floating list: it cannot be dragged to another day */
+  fixed?: boolean;
   onToggle: () => void;
   onOpen: () => void;
 }) {
   const { t, language } = useLanguage();
   const { setNodeRef, listeners, isDragging } = useDraggable({
-    id: assignment.id,
-    disabled: !!assignment.completedAt || !!assignment.selfLogged,
+    id: fixed ? `${assignment.id}-fixed` : assignment.id,
+    disabled: fixed || !!assignment.completedAt || !!assignment.selfLogged,
   });
   const { workout, rpe, athleteNotes } = assignment;
   const item = useMemo(() => libraryItems([workout], libraryLabels(t), language === "pt" ? "pt-BR" : "en")[0], [workout, t, language]);
@@ -215,6 +214,7 @@ function WeekCard({ assignment, color, open, onToggle, onOpen }: {
     workout.type === "strength"
       ? [t.admin.assign.exercisesCount.replace("{{n}}", String(workout.exercises?.length ?? 0))]
       : [item?.total, item?.summary].filter((x, n, all) => x && x !== workout.name && all.indexOf(x) === n);
+  const status = statusOf(assignment);
   return (
     <div
       ref={setNodeRef}
@@ -222,13 +222,16 @@ function WeekCard({ assignment, color, open, onToggle, onOpen }: {
       style={athleteColorVars(color)}
       className={cn(chipClass(assignment, true), "!gap-0", open && "opacity-100", isDragging && "opacity-30")}
     >
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full flex-col gap-0.5 rounded-xl text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" aria-expanded={open} title={open ? undefined : workout.name} onClick={onToggle} className="flex w-full flex-col gap-0.5 rounded-xl text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
         <ChipBody assignment={assignment} detailed open={open} />
       </button>
       <div className={cn("grid w-full motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200", open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0")}>
         <div className="min-h-0 overflow-hidden" inert={!open}>
           <div className="space-y-1.5 pt-2 text-xs leading-snug text-muted-foreground">
             {facts.map((fact) => <p key={fact} className="break-words">{fact}</p>)}
+            {assignment.selfLogged && <p>{t.admin.calendar.extra}</p>}
+            {(status === "skipped" || status === "late") && <p className="font-medium text-foreground">{t.admin.calendar.legend[status]}</p>}
+            {assignment.completedAt && <p className="text-success-ink">{t.admin.calendar.completedOn} {formatDate(assignment.completedAt, "dateTime", language)}</p>}
             {rpe !== undefined && <p>{t.admin.results.effort}: {t.admin.results.effortValue.replace("{{n}}", String(rpe))}</p>}
             {athleteNotes && <p className="line-clamp-5 break-words italic text-foreground">“{athleteNotes}”</p>}
             {/* Only then: a glass per closed card would be drawn for nothing */}
@@ -408,8 +411,9 @@ const CalendarDay = ({
     isSameDay(a.scheduledDate, date)
   );
 
-  // Week: the one card of this day that is open
+  // The one card of this day that is open, and the one in the "+N" list
   const [openId, setOpenId] = useState<string | null>(null);
+  const [listId, setListId] = useState<string | null>(null);
   const { setNodeRef, isOver } = useDroppable({ id: toDayString(date) });
   // A month cell holds three rows: with more workouts, the third row is the "+N" button
   const maxVisible = detailed || dayAssignments.length <= 3 ? dayAssignments.length : 2;
@@ -460,105 +464,62 @@ const CalendarDay = ({
       {/* Assignments */}
       <div className={cn("min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]", detailed ? "space-y-1" : "space-y-0.5")}>
           {visibleAssignments.map((assignment) => {
-            const isCompleted = !!assignment.completedAt;
-            const status = statusOf(assignment);
-
-            if (detailed) {
-              return (
-                <WeekCard
-                  key={assignment.id}
-                  assignment={assignment}
-                  color={athleteColors.get(assignment.athleteId)}
-                  open={openId === assignment.id}
-                  onToggle={() => setOpenId(openId === assignment.id ? null : assignment.id)}
-                  onOpen={() => onAssignmentClick(assignment)}
-                />
-              );
-            }
+            const color = athleteColors.get(assignment.athleteId);
+            const open = openId === assignment.id;
+            const card = (
+              <GrowCard
+                key={assignment.id}
+                assignment={assignment}
+                color={color}
+                open={open}
+                fixed={!detailed}
+                onToggle={() => setOpenId(open ? null : assignment.id)}
+                onOpen={() => {
+                  if (!detailed) setOpenId(null);
+                  onAssignmentClick(assignment);
+                }}
+              />
+            );
+            if (detailed) return card;
+            // Month: the day is too low for the open card, so it grows over it, from the line that was tapped
             return (
-              <Tooltip key={assignment.id}>
-                <TooltipTrigger asChild>
-                  <DayChip
-                    assignment={assignment}
-                    color={athleteColors.get(assignment.athleteId)}
-                    onClick={() => onAssignmentClick(assignment)}
-                  />
-                </TooltipTrigger>
-                <TooltipContent side="right" className="max-w-[250px]">
-                  <div className="space-y-1">
-                    <p className="font-medium">
-                      {assignment.workout.name}
-                      {assignment.selfLogged && (
-                        <Badge variant="outline" className="ml-1.5 text-[10px] px-1.5 py-0">{t.admin.calendar.extra}</Badge>
-                      )}
-                    </p>
-                    <p className="text-muted-foreground">
-                      {assignment.athlete.displayName}
-                    </p>
-                    {(status === "skipped" || status === "late") && (
-                      <p className="text-xs font-medium">{t.admin.calendar.legend[status]}</p>
-                    )}
-                    {isCompleted && (
-                      <p className="text-success-ink text-xs">
-                        {t.admin.calendar.completedOn} {formatDate(assignment.completedAt!, "dateTime", language)}
-                      </p>
-                    )}
-                    {assignment.rpe !== undefined && (
-                      <p className="text-xs">
-                        {t.admin.results.effort}: {t.admin.results.effortValue.replace("{{n}}", String(assignment.rpe))}
-                      </p>
-                    )}
-                    {assignment.athleteNotes && (
-                      <p className="text-xs italic line-clamp-3">“{assignment.athleteNotes}”</p>
-                    )}
-                  </div>
-                </TooltipContent>
-              </Tooltip>
+              <Popover key={assignment.id} open={open} onOpenChange={(on) => setOpenId(on ? assignment.id : null)}>
+                <PopoverTrigger asChild>
+                  <DayChip assignment={assignment} color={color} />
+                </PopoverTrigger>
+                <PopoverContent
+                  sideOffset={-CHIP_HEIGHT}
+                  collisionPadding={12}
+                  aria-label={assignment.workout.name}
+                  className="glass-tone !bg-(--glass-tint) w-52 origin-(--radix-popover-content-transform-origin) !rounded-[14px] p-0"
+                >
+                  {card}
+                </PopoverContent>
+              </Popover>
             );
           })}
 
           {/* Show more indicator */}
           {hiddenCount > 0 && (
-            <Popover>
+            <Popover onOpenChange={() => setListId(null)}>
               <PopoverTrigger asChild>
                 <button className="w-full rounded-full bg-foreground/[0.07] px-1.5 py-0.5 text-center text-xs font-medium text-muted-foreground hover:bg-foreground/[0.12] hover:text-foreground">
                   +{hiddenCount} {t.admin.calendar.more}
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="w-64 p-2" align="start">
+              <PopoverContent className="glass-tone !bg-(--glass-tint) w-64 p-2" align="start">
                 <div className="max-h-[320px] overflow-y-auto space-y-1 pr-1">
-                  {dayAssignments.map((assignment) => {
-                      const isCompleted = !!assignment.completedAt;
-
-                      return (
-                        <button
-                          key={assignment.id}
-                          onClick={() => onAssignmentClick(assignment)}
-                          style={athleteColorVars(athleteColors.get(assignment.athleteId))}
-                          className={cn(
-                            "w-full text-left text-xs p-2 rounded-xl flex items-center gap-2",
-                            athleteChipClass,
-                            isCompleted && "opacity-60"
-                          )}
-                        >
-                          <SportMark type={assignment.workout.type} />
-                          <div className="truncate">
-                            <p
-                              className={cn(
-                                "font-medium",
-                                isCompleted && "line-through"
-                              )}
-                            >
-                              {assignment.athlete.displayName}
-                            </p>
-                            <p className="opacity-75 truncate">
-                              {assignment.workout.name}
-                            </p>
-                          </div>
-                          <StatusIcon status={statusOf(assignment)} className="ml-auto" />
-                        </button>
-                      );
-                    })}
+                  {dayAssignments.map((assignment) => (
+                    <GrowCard
+                      key={assignment.id}
+                      fixed
+                      assignment={assignment}
+                      color={athleteColors.get(assignment.athleteId)}
+                      open={listId === assignment.id}
+                      onToggle={() => setListId(listId === assignment.id ? null : assignment.id)}
+                      onOpen={() => onAssignmentClick(assignment)}
+                    />
+                  ))}
                 </div>
               </PopoverContent>
             </Popover>
