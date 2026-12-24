@@ -5,6 +5,7 @@ import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { addComment, deleteComment, getComments, toggleCommentLike, createActivityNotification } from "@/services/timelineService";
 import { getPublicProfiles } from "@/services/usersService";
@@ -13,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { TimelineComment } from "@/types/timeline";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { fullDateTime, relativeTime } from "./relativeTime";
+import { CommentsScreen } from "./CommentsScreen";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 import { sendFeedPush } from "@/services/feedPush";
 
@@ -45,7 +47,9 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [replyingTo, setReplyingTo] = useState<ReplyingTo | null>(null);
+  const isMobile = useIsMobile();
   const inputRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,7 +73,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
 
   const handleReply = (comment: TimelineComment) => {
     setReplyingTo({ commentId: comment.id, authorId: comment.authorId, authorName: comment.authorName });
-    inputRef.current?.focus();
+    (isMobile ? fieldRef : inputRef).current?.focus();
   };
 
   const cancelReply = () => {
@@ -189,7 +193,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
     const canDelete = user?.uid === comment.authorId || isAdmin;
 
     return (
-      <div key={comment.id} className={cn("flex gap-3", isReply && "ml-10 mt-3")}>
+      <div key={comment.id} data-comment={comment.id} className={cn("flex gap-3", isReply && "ml-10 mt-3")}>
         {/* Avatar */}
         <div className="shrink-0">
           <CachedAvatar
@@ -275,11 +279,11 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
     );
   };
 
-  const content = (
+  const context = (
     <>
         {/* Which post these comments belong to, when opened from Activity */}
         {postContext && (
-          <div className="shrink-0 mx-4 mb-2 flex items-center gap-3 rounded-xl bg-muted/60 pl-3 pr-1">
+          <div className="shrink-0 mb-5 md:mx-4 md:mb-2 flex items-center gap-3 rounded-xl bg-muted/60 pl-3 pr-1">
             <div className="flex-1 min-w-0 py-2">
               <p className="text-[11px] text-muted-foreground">{t.timeline.comments.onPost}</p>
               <p className="text-sm font-medium truncate">{postContext.title}</p>
@@ -291,8 +295,10 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
           </div>
         )}
 
-        {/* Comments list */}
-        <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-2 space-y-4">
+    </>
+  );
+  const list = (
+    <>
           {loading && comments.length === 0 ? (
             <ListSkeleton rows={3} />
           ) : comments.length === 0 ? (
@@ -307,10 +313,9 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
               </div>
             ))
           )}
-        </div>
-
     </>
   );
+  const placeholder = replyingTo ? t.timeline.comments.replyPlaceholder.replace("{{name}}", replyingTo.authorName) : t.timeline.comments.placeholder;
   const composer = (
     <>
         {/* Reply banner */}
@@ -338,7 +343,7 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
             size="lg"
             clearable={false}
             aria-label={t.timeline.comments.placeholder}
-            placeholder={replyingTo ? t.timeline.comments.replyPlaceholder.replace("{{name}}", replyingTo.authorName) : t.timeline.comments.placeholder}
+            placeholder={placeholder}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }}
@@ -393,16 +398,40 @@ export function CommentsDrawer({ open, onOpenChange, postId, postAuthorId, onCom
     </>
   );
 
+  // Phone: the same screen as the chat, so the field sits right above the keyboard
+  if (isMobile) {
+    return (
+      <CommentsScreen
+        open={open}
+        onClose={() => onOpenChange(false)}
+        count={comments.length}
+        replyingTo={replyingTo}
+        onCancelReply={cancelReply}
+        text={text}
+        onTextChange={setText}
+        onSend={handleSubmit}
+        sending={submitting}
+        placeholder={placeholder}
+        emojis={QUICK_EMOJIS}
+        fieldRef={fieldRef}
+      >
+        {context}
+        {list}
+      </CommentsScreen>
+    );
+  }
+
   return (
     <ResponsiveModal
       open={open}
       onOpenChange={onOpenChange}
       title={t.timeline.comments.title}
       className="h-fit"
-      bodyClassName="flex flex-1 flex-col max-md:min-h-[45dvh] md:max-h-[calc(100dvh-18rem)]"
+      bodyClassName="flex flex-1 flex-col max-h-[calc(100dvh-18rem)]"
       footer={<div className="-mx-4 -mt-3 -mb-2 [&>div]:border-t-0 [&>div]:bg-transparent">{composer}</div>}
     >
-      {content}
+      {context}
+      <div ref={listRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-2">{list}</div>
     </ResponsiveModal>
   );
 }

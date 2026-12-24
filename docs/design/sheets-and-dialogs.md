@@ -44,5 +44,6 @@ Não defina largura com `className`.
 ## Exceção
 
 - Novo post no celular ocupa a tela inteira, como a sessão de treino: X à esquerda, título no centro, um botão principal embaixo.
+- Comentários no celular são uma tela inteira igual ao chat: voltar à esquerda, título no centro e o campo colado no teclado.
 
 O lint impede importar `ui/drawer`, `ui/dialog`, `ui/alert-dialog` e `ui/sheet` direto numa tela.
