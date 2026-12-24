@@ -76,6 +76,8 @@ registerRoute(new NavigationRoute(handler, {
 // The Firestore SDK already keeps its own offline copy. Remove the old cache.
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.delete('firebase-api-cache'))
+  // Animations of the previous figure, under the same addresses as the new ones
+  event.waitUntil(caches.delete('exercise-animations'))
 })
 
 // Runtime caching rules
@@ -90,11 +92,12 @@ registerRoute(
   })
 )
 
-// Exercise animations: played again and again, often on a gym's poor signal
+// Exercise animations: played again and again, often on a gym's poor signal.
+// Rename the cache when the files change, or people see the old ones once more.
 registerRoute(
   ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/images/openreps/'),
   new StaleWhileRevalidate({
-    cacheName: 'exercise-animations',
+    cacheName: 'exercise-animations-2',
     plugins: [
       new ExpirationPlugin({ maxEntries: 160, maxAgeSeconds: 60 * 60 * 24 * 60 }),
       new CacheableResponsePlugin({ statuses: [200] }),
