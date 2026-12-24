@@ -602,7 +602,9 @@
     "accountNotSetUp": "Your account isn't set up in the app yet. Contact your coach.",
     "emailMissing": "Enter your email.",
     "emailInvalid": "This email isn't complete.",
-    "passwordMissing": "Enter your password."
+    "passwordMissing": "Enter your password.",
+    "profileConnectionFailed": "We couldn't load your account. Check your connection and try again.",
+    "tryAgain": "Try again"
   },
   "admin": {
     "results": {

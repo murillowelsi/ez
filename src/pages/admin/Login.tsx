@@ -13,6 +13,7 @@ import { useLanguage } from "../../contexts/LanguageContext";
 import { auth } from "../../lib/firebase";
 import { isEmail } from "../../lib/email";
 import { getErrorMessage } from "../../lib/errors";
+import { isConnectionError } from "../../lib/userProfile";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
@@ -22,9 +23,9 @@ const AdminLogin = () => {
   const [error, setError] = useState<string | null>(null);
   // One field at a time, in the order they are filled in
   const [fieldError, setFieldError] = useState<{ field: "email" | "password"; text: string } | null>(null);
-  // Set after a successful sign-in; AuthContext then reads the role
+  // Set after a successful sign-in or a new try; AuthContext then reads the role
   const [justSignedIn, setJustSignedIn] = useState(false);
-  const { user, isAdmin, isAthlete, userRole, loading: authLoading } = useAuth();
+  const { user, isAdmin, isAthlete, userRole, loading: authLoading, profileError, retryProfile } = useAuth();
   const { t } = useLanguage();
   const location = useLocation();
   const { toast } = useToast();
@@ -34,7 +35,7 @@ const AdminLogin = () => {
   // The role is read by AuthContext once the auth state is ready (no race with
   // the sign-in). Here we only react to the result.
   useEffect(() => {
-    if (!justSignedIn || authLoading || !user) return;
+    if (!justSignedIn || authLoading || !user || profileError) return;
     setJustSignedIn(false);
     if (userRole) {
       toast({ title: t.auth.welcomeBack, description: t.auth.loggedIn });
@@ -43,12 +44,17 @@ const AdminLogin = () => {
       setError(t.auth.accountNotSetUp);
       auth.signOut();
     }
-  }, [justSignedIn, authLoading, user, userRole, toast, t]);
+  }, [justSignedIn, authLoading, user, userRole, profileError, toast, t]);
 
   if (!authLoading && user && userRole) {
     if (isAthlete) return <Navigate to="/athlete" replace />;
     return <Navigate to={from || "/admin"} replace />;
   }
+
+  const handleRetry = () => {
+    setJustSignedIn(true);
+    retryProfile();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,73 +107,95 @@ const AdminLogin = () => {
         </h1>
         <p className="mt-3 text-base text-muted-foreground">{t.auth.signInDescription}</p>
 
-        <form noValidate onSubmit={handleSubmit} className="mt-7 flex flex-col gap-3">
-          <Label htmlFor="email" className="sr-only">{t.common.email}</Label>
-          <GlassInput
-            id="email"
-            type="email"
-            size="lg"
-            start={<Mail />}
-            clearable={false}
-            placeholder={t.common.email}
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); if (errorOf("email")) setFieldError(null); }}
-            aria-required
-            autoComplete="email"
-            autoCapitalize="none"
-            disabled={busy}
-            aria-invalid={!!error || !!errorOf("email")}
-            aria-describedby={describedBy("email")}
-            className="w-full"
-            inputClassName={fieldText}
-          />
-          <FieldError id="email-error">{errorOf("email")}</FieldError>
+        {user && profileError ? (
+          // Signed in, but the profile could not be read: the account may be fine
+          <div className="mt-7 flex flex-col gap-3">
+            <FieldError id="profile-error">
+              {isConnectionError(profileError) ? t.auth.profileConnectionFailed : getErrorMessage(profileError, t)}
+            </FieldError>
+            <GlassButton
+              type="button"
+              size="lg"
+              material="tinted"
+              disabled={busy}
+              onClick={handleRetry}
+              className="mt-3 w-full bg-primary !font-semibold text-primary-foreground"
+            >
+              {busy ? t.auth.signingIn : t.auth.tryAgain}
+            </GlassButton>
+            <GlassButton type="button" size="lg" disabled={busy} onClick={() => auth.signOut()} className="w-full">
+              {t.auth.logout}
+            </GlassButton>
+          </div>
+        ) : (
+          <form noValidate onSubmit={handleSubmit} className="mt-7 flex flex-col gap-3">
+            <Label htmlFor="email" className="sr-only">{t.common.email}</Label>
+            <GlassInput
+              id="email"
+              type="email"
+              size="lg"
+              start={<Mail />}
+              clearable={false}
+              placeholder={t.common.email}
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); if (errorOf("email")) setFieldError(null); }}
+              aria-required
+              autoComplete="email"
+              autoCapitalize="none"
+              disabled={busy}
+              aria-invalid={!!error || !!errorOf("email")}
+              aria-describedby={describedBy("email")}
+              className="w-full"
+              inputClassName={fieldText}
+            />
+            <FieldError id="email-error">{errorOf("email")}</FieldError>
 
-          <Label htmlFor="password" className="sr-only">{t.admin.userForm.password}</Label>
-          <GlassInput
-            id="password"
-            type={showPassword ? "text" : "password"}
-            size="lg"
-            start={<Lock />}
-            end={
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                disabled={busy}
-                aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
-                aria-pressed={showPassword}
-                className="pointer-events-auto -mr-2 grid h-10 w-10 place-items-center rounded-full transition-opacity hover:opacity-70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {showPassword ? <EyeOff /> : <Eye />}
-              </button>
-            }
-            clearable={false}
-            placeholder={t.admin.userForm.password}
-            value={password}
-            onChange={(e) => { setPassword(e.target.value); if (errorOf("password")) setFieldError(null); }}
-            aria-required
-            autoComplete="current-password"
-            disabled={busy}
-            aria-invalid={!!error || !!errorOf("password")}
-            aria-describedby={describedBy("password")}
-            className="w-full"
-            inputClassName={fieldText}
-          />
-          <FieldError id="password-error">{errorOf("password")}</FieldError>
+            <Label htmlFor="password" className="sr-only">{t.admin.userForm.password}</Label>
+            <GlassInput
+              id="password"
+              type={showPassword ? "text" : "password"}
+              size="lg"
+              start={<Lock />}
+              end={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  disabled={busy}
+                  aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
+                  aria-pressed={showPassword}
+                  className="pointer-events-auto -mr-2 grid h-10 w-10 place-items-center rounded-full transition-opacity hover:opacity-70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </button>
+              }
+              clearable={false}
+              placeholder={t.admin.userForm.password}
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); if (errorOf("password")) setFieldError(null); }}
+              aria-required
+              autoComplete="current-password"
+              disabled={busy}
+              aria-invalid={!!error || !!errorOf("password")}
+              aria-describedby={describedBy("password")}
+              className="w-full"
+              inputClassName={fieldText}
+            />
+            <FieldError id="password-error">{errorOf("password")}</FieldError>
 
-          {/* Error stays in the form until the next attempt (design system 8.4) */}
-          <FieldError id="login-error">{error}</FieldError>
+            {/* Error stays in the form until the next attempt (design system 8.4) */}
+            <FieldError id="login-error">{error}</FieldError>
 
-          <GlassButton
-            type="submit"
-            size="lg"
-            material="tinted"
-            disabled={busy}
-            className="mt-3 w-full bg-primary !font-semibold text-primary-foreground"
-          >
-            {busy ? t.auth.signingIn : t.auth.signIn}
-          </GlassButton>
-        </form>
+            <GlassButton
+              type="submit"
+              size="lg"
+              material="tinted"
+              disabled={busy}
+              className="mt-3 w-full bg-primary !font-semibold text-primary-foreground"
+            >
+              {busy ? t.auth.signingIn : t.auth.signIn}
+            </GlassButton>
+          </form>
+        )}
       </div>
     </div>
   );

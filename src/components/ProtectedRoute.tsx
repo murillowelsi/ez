@@ -13,7 +13,7 @@ export const ProtectedRoute = ({
   requireAdmin = false,
   requireAthlete = false,
 }: ProtectedRouteProps) => {
-  const { user, loading, isAdmin, isAthlete } = useAuth();
+  const { user, loading, isAdmin, isAthlete, profileError } = useAuth();
   const location = useLocation();
 
   // Auth or role still loading (first sign-in on this device): the area's shell
@@ -22,8 +22,8 @@ export const ProtectedRoute = ({
     return <AppShellSkeleton />;
   }
 
-  // Not authenticated - redirect to login
-  if (!user) {
+  // Not authenticated, or the profile could not be read (login offers to try again)
+  if (!user || profileError) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

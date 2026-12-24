@@ -602,7 +602,9 @@
     "accountNotSetUp": "Sua conta ainda não está liberada no app. Fale com o seu treinador.",
     "emailMissing": "Digite seu email.",
     "emailInvalid": "Este email está incompleto.",
-    "passwordMissing": "Digite sua senha."
+    "passwordMissing": "Digite sua senha.",
+    "profileConnectionFailed": "Não foi possível carregar sua conta. Verifique sua conexão e tente de novo.",
+    "tryAgain": "Tentar de novo"
   },
   "admin": {
     "results": {
