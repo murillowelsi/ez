@@ -474,7 +474,6 @@
   "zones": {
     "title": "Zones",
     "coachHint": "Fill in one number and the zones are worked out. The athlete sees them, and every workout with zones shows their own range.",
-    "athleteHint": "Your training zones, set by your coach.",
     "upTo": "up to",
     "adjust": "Adjust",
     "automatic": "Automatic",
@@ -486,19 +485,23 @@
     "kinds": {
       "hr": {
         "title": "Heart rate",
-        "base": "Max heart rate"
+        "base": "Max heart rate",
+        "short": "Heart"
       },
       "runPace": {
         "title": "Run pace",
-        "base": "Threshold pace"
+        "base": "Threshold pace",
+        "short": "Run"
       },
       "power": {
         "title": "Bike power",
-        "base": "Threshold power (FTP)"
+        "base": "Threshold power (FTP)",
+        "short": "Bike"
       },
       "swimPace": {
         "title": "Swim pace",
-        "base": "Threshold pace (CSS)"
+        "base": "Threshold pace (CSS)",
+        "short": "Swim"
       }
     }
   },
@@ -1209,7 +1212,6 @@
     },
     "home": {
       "welcomeBack": "Welcome back,",
-      "openMenu": "Open menu",
       "statToday": "Today",
       "restDay": "Rest",
       "restHint": "Recovery day",
@@ -1290,9 +1292,8 @@
         },
         "dayAria": "{{day}}: {{status}}. Open in calendar"
       },
-      "nextTitle": "Next",
-      "raceTitle": "Your race",
-      "nextEvent": "Next event"
+      "nextTitle": "Coming up",
+      "raceTitle": "Your race"
     },
     "workouts": {
       "title": "Workouts",
@@ -1440,8 +1441,6 @@
       "captionPlaceholder": "Say something about it (optional)"
     },
     "strengthProgress": {
-      "title": "Strength progress",
-      "subtitle": "Heaviest working set per session",
       "empty": "Log weights in your strength sessions to see your progress here.",
       "best": "Best",
       "sessions": "Sessions"
@@ -1572,7 +1571,8 @@
       },
       "metrics": {
         "distance": "Distance",
-        "time": "Time"
+        "time": "Time",
+        "strength": "Strength"
       },
       "modalities": {
         "running": "Running",
@@ -1581,12 +1581,12 @@
         "strength": "Strength"
       },
       "card": {
-        "workoutsIn": "workouts in {{month}}",
-        "timeInMonth": "this month",
-        "streak": "weeks in a row",
+        "streak": "{{n}} weeks in a row",
         "monthOne": "1 workout · {{time}}",
-        "monthOther": "{{n}} workouts · {{time}}"
-      }
+        "monthOther": "{{n}} workouts · {{time}}",
+        "streakOne": "Trained this week"
+      },
+      "earlier": "Show earlier months"
     },
     "events": {
       "title": "Events",

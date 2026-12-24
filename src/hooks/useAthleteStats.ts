@@ -1,13 +1,9 @@
 import { useMemo } from "react";
-import { isSameMonth, startOfMonth, startOfWeek, subWeeks } from "date-fns";
+import { startOfMonth, startOfWeek, subWeeks } from "date-fns";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { actualDurationSec } from "@/utils/workoutDuration";
 
 export interface AthleteStats {
-  /** Workouts completed this calendar month */
-  monthWorkouts: number;
-  /** Time trained this month, in seconds */
-  monthSeconds: number;
   /** Consecutive weeks (Mon–Sun) with at least one completed workout, up to this week */
   streakWeeks: number;
 }
@@ -30,9 +26,6 @@ const WEEK = { weekStartsOn: 1 as const };
 export function computeAthleteStats(assignments: AssignmentWithWorkout[], now: Date = new Date()): AthleteStats {
   const completed = assignments.filter((a): a is AssignmentWithWorkout & { completedAt: Date } => !!a.completedAt);
 
-  const month = completed.filter((a) => isSameMonth(a.completedAt, now));
-  const monthSeconds = month.reduce((sum, a) => sum + actualDurationSec(a), 0);
-
   // Streak: a week still in progress without a workout doesn't break it yet
   const weekStart = startOfWeek(now, WEEK);
   const weeksWithWork = new Set(completed.map((a) => startOfWeek(a.completedAt, WEEK).getTime()));
@@ -44,8 +37,6 @@ export function computeAthleteStats(assignments: AssignmentWithWorkout[], now: D
   }
 
   return {
-    monthWorkouts: month.length,
-    monthSeconds,
     streakWeeks,
   };
 }

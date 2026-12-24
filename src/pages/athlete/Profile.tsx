@@ -2,13 +2,12 @@ import { Button } from "@/components/ui/button";
 import { GlassTabs } from "@/components/liquid-glass";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
-import ActivityCard from "@/components/athlete/ActivityCard";
+import { ActivityList } from "@/components/athlete/ActivityList";
 import EventCard from "@/components/athlete/EventCard";
 import AddEventSheet from "@/components/athlete/AddEventSheet";
 import { PainHistory } from "@/components/athlete/PainHistory";
 import { ZonesPanel } from "@/components/athlete/ZonesPanel";
-import { ProgressSummaryChart } from "@/components/athlete/ProgressSummaryChart";
-import { StrengthProgressChart } from "@/components/athlete/StrengthProgressChart";
+import { ProgressCard } from "@/components/athlete/ProgressCard";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Flame, Plus, Settings } from "lucide-react";
@@ -69,6 +68,7 @@ const AthleteProfile = () => {
   );
 
   const stats = useAthleteStats(assignments);
+  const [allMonths, setAllMonths] = useState(false);
   const monthGroups = useMemo(() => groupByMonth(completed), [completed]);
 
   const upcomingEvents = useMemo(
@@ -87,26 +87,11 @@ const AthleteProfile = () => {
     // Skeleton in the page's own shape keeps the top bar and tab bar on screen
     return (
       <AthletePortalLayout title={tp.title}>
-        <div className="mx-auto max-w-2xl p-4 space-y-4" aria-busy="true" aria-label={t.common.loading}>
-          {/* Athlete card */}
-          <div className="rounded-[28px] border bg-card p-5">
-            <div className="flex items-center gap-3.5">
-              <Skeleton className="h-16 w-16 rounded-full" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-6 w-40" />
-                <Skeleton className="h-4 w-28" />
-              </div>
-            </div>
-            <div className="mt-5 grid grid-cols-3 gap-3">
-              {[0, 1, 2].map((i) => <Skeleton key={i} className="h-11 rounded-xl" />)}
-            </div>
-          </div>
-          {/* Tabs */}
-          <div className="grid grid-cols-3 border-b pb-3 pt-2">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="mx-auto h-4 w-20" />)}
-          </div>
-          {/* Compact activity cards */}
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-[28px]" />)}
+        <div className="mx-auto max-w-2xl space-y-4 px-4 pb-4 pt-2" aria-busy="true" aria-label={t.common.loading}>
+          {/* Athlete card, tabs, list */}
+          <Skeleton className="h-23 w-full rounded-[28px]" />
+          <Skeleton className="h-10 w-full rounded-full" />
+          <Skeleton className="h-80 w-full rounded-[28px]" />
         </div>
       </AthletePortalLayout>
     );
@@ -114,7 +99,7 @@ const AthleteProfile = () => {
 
   return (
     <AthletePortalLayout title={tp.title}>
-      <div className="mx-auto max-w-2xl p-4 space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 pb-4 pt-2">
         <AthleteCard
           name={displayName}
           photoURL={photoURL}
@@ -136,12 +121,11 @@ const AthleteProfile = () => {
             className="!flex w-full [&>:not(canvas):not(svg)]:flex-1"
           />
 
-          <TabsContent value="progress" className="space-y-4 mt-5">
-            <ProgressSummaryChart assignments={assignments} />
-            <StrengthProgressChart assignments={assignments} />
+          <TabsContent value="progress" className="mt-4">
+            <ProgressCard assignments={assignments} />
           </TabsContent>
 
-          <TabsContent value="events" className="space-y-4 mt-5">
+          <TabsContent value="events" className="mt-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-bold text-lg">{te.upcoming}</h2>
               <Button type="button" variant="ghost" size="icon"
@@ -194,7 +178,8 @@ const AthleteProfile = () => {
             {completed.length === 0 ? (
               <EmptyState text={tp.noActivities} />
             ) : (
-              monthGroups.map((g) => (
+              <>
+              {(allMonths ? monthGroups : monthGroups.slice(0, 2)).map((g) => (
                 <section key={g.key} aria-label={formatDate(g.month, "monthYear", language)} className="space-y-2">
                   <div className="flex justify-between gap-2 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     <span>{formatDate(g.month, isSameYear(g.month, new Date()) ? "monthLong" : "monthYear", language)}</span>
@@ -204,18 +189,15 @@ const AthleteProfile = () => {
                         .replace("{{time}}", formatTotalTime(g.seconds))}
                     </span>
                   </div>
-                  {g.items.map((a) => (
-                    <ActivityCard
-                      key={a.id}
-                      variant="compact"
-                      assignment={a}
-                      allAssignments={assignments}
-                      athleteName={displayName}
-                      athletePhotoURL={photoURL}
-                    />
-                  ))}
+                  <ActivityList items={g.items} allAssignments={assignments} />
                 </section>
-              ))
+              ))}
+              {!allMonths && monthGroups.length > 2 && (
+                <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => setAllMonths(true)}>
+                  {tp.earlier}
+                </Button>
+              )}
+              </>
             )}
           </TabsContent>
         </Tabs>
@@ -245,65 +227,35 @@ const AthleteCard = ({
   stats: AthleteStats;
   onSettings: () => void;
 }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const tc = t.athlete.profile.card;
-  const month = formatDate(new Date(), "month", language).replace(".", "");
+  const { streakWeeks } = stats;
 
   return (
     <GlassSurface
-      className="p-5"
+      className="flex items-center gap-3.5 p-3.5"
       style={{ backgroundImage: "radial-gradient(120% 90% at 100% 0%, hsl(var(--primary) / 0.16), transparent 55%)" }}
     >
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        onClick={onSettings}
-        className="absolute right-4 top-4"
-        aria-label={t.settings.title}
-      >
+      <CachedAvatar
+        src={photoURL}
+        alt={name}
+        fallback={name.charAt(0).toUpperCase()}
+        className="h-16 w-16 shrink-0"
+        fallbackClassName="bg-primary text-primary-foreground font-display text-[26px] font-extrabold"
+      />
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate font-display text-xl font-extrabold leading-tight">{name}</h1>
+        <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
+          {streakWeeks > 0 && <Flame className="h-4 w-4 shrink-0 text-sport-strength" aria-hidden />}
+          {streakWeeks === 0 ? t.athlete.role : streakWeeks === 1 ? tc.streakOne : tc.streak.replace("{{n}}", String(streakWeeks))}
+        </p>
+      </div>
+      <Button type="button" variant="outline" size="icon" onClick={onSettings} className="shrink-0" aria-label={t.settings.title}>
         <Settings className="h-5 w-5" />
       </Button>
-
-      <div className="flex items-center gap-3.5 pr-12">
-        <CachedAvatar
-          src={photoURL}
-          alt={name}
-          fallback={name.charAt(0).toUpperCase()}
-          className="h-16 w-16 shrink-0"
-          fallbackClassName="bg-primary text-primary-foreground font-display text-[26px] font-extrabold"
-        />
-        <div className="min-w-0">
-          <h1 className="truncate font-display text-[22px] font-extrabold leading-tight">{name}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {t.athlete.role}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-5 grid grid-cols-[auto_auto_auto] divide-x divide-foreground/10">
-        <Kpi value={String(stats.monthWorkouts)} label={tc.workoutsIn.replace("{{month}}", month)} />
-        <Kpi value={formatTotalTime(stats.monthSeconds)} label={tc.timeInMonth} />
-        <Kpi
-          value={
-            <>
-              {stats.streakWeeks > 0 && <Flame className="mr-1 inline h-5 w-5 -translate-y-0.5 text-sport-strength" aria-hidden />}
-              {stats.streakWeeks}
-            </>
-          }
-          label={tc.streak}
-        />
-      </div>
     </GlassSurface>
   );
 };
-
-const Kpi = ({ value, label }: { value: React.ReactNode; label: string }) => (
-  <div className="min-w-0 px-3 first:pl-0 last:pr-0">
-    <p className="whitespace-nowrap font-display text-2xl font-extrabold leading-none tabular-nums">{value}</p>
-    <p className="mt-1.5 text-xs leading-tight text-muted-foreground">{label}</p>
-  </div>
-);
 
 const EmptyState = ({ text }: { text: string }) => (
   <div className="text-center py-12 px-4 rounded-[28px] border border-dashed border-border/60 bg-muted/20">

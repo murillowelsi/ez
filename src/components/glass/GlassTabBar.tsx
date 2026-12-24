@@ -10,6 +10,8 @@ export interface GlassTabItem {
   icon: React.ElementType;
   exact?: boolean;
   badge?: number;
+  /** Shown in place of the icon: the person's own photo on "You" */
+  photo?: string | null;
 }
 
 interface GlassTabBarProps {
@@ -38,7 +40,7 @@ const subscribe = (listener: () => void) => {
 /** The phone's bottom bar, asked for by a page's layout */
 export function GlassTabBar({ items, label, className }: GlassTabBarProps) {
   // Icons are components, so they are left out of the comparison
-  const key = JSON.stringify([items.map((i) => [i.href, i.label, i.exact, i.badge]), label, className]);
+  const key = JSON.stringify([items.map((i) => [i.href, i.label, i.exact, i.badge, i.photo]), label, className]);
   useLayoutEffect(() => {
     clearTimeout(hideTimer);
     show({ items, label, className });
@@ -54,7 +56,7 @@ export function GlassTabBar({ items, label, className }: GlassTabBarProps) {
   return null;
 }
 
-/** The bar itself: icon over name, and the kit's glass lens sliding to the open page */
+/** The bar itself: icons only (the names are read out), and the kit's glass lens sliding to the open page */
 export function GlassTabBarHost() {
   const bar = useSyncExternalStore(subscribe, () => shown);
   const { pathname } = useLocation();
@@ -63,6 +65,8 @@ export function GlassTabBarHost() {
   // The tab just tapped, until its page is up: the lens leaves at once instead of waiting for the page
   const [tapped, setTapped] = useState<string | null>(null);
   useEffect(() => setTapped(null), [pathname]);
+  // A photo that fails to load gives its place back to the icon
+  const [brokenPhoto, setBrokenPhoto] = useState<string | null>(null);
   if (!bar) return null;
 
   const { items, className } = bar;
@@ -86,7 +90,7 @@ export function GlassTabBarHost() {
         material="clear"
         tint={0.82}
         blur={14}
-        className="tab-bar-glass pointer-events-auto relative mx-auto max-w-[420px] rounded-full p-1"
+        className="tab-bar-glass pointer-events-auto relative mx-auto w-fit rounded-full p-1"
         style={{ marginBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         <GlassTabs
@@ -98,24 +102,33 @@ export function GlassTabBarHost() {
           }}
           // Opaque: the lens takes this colour as it lands and ignores its alpha, so a see-through white landed as solid white
           highlightClassName="bg-[#ececee] dark:bg-[#454548]"
-          className="!flex w-full !gap-0 !bg-transparent !p-0 [&>[role=radio]]:!h-14 [&>[role=radio]]:min-w-0 [&>[role=radio]]:flex-1 [&>[role=radio]]:!px-0 [&>[role=radio]]:text-foreground/85 [&>[role=radio][aria-checked=true]]:!text-primary-ink"
+          className="!flex !gap-0 !bg-transparent !p-0 [&>[role=radio]]:!h-12 [&>[role=radio]]:w-16 [&>[role=radio]]:!px-0 [&>[role=radio]]:text-foreground/85 [&>[role=radio][aria-checked=true]]:!text-primary-ink"
           options={items.map((item) => {
             const open = item.href === value;
             return {
               value: item.href,
               "aria-label": item.badge ? `${item.label}, ${item.badge}` : item.label,
               label: (
-                <span data-href={item.href} className="flex flex-col items-center gap-1">
+                <span data-href={item.href} className="grid place-items-center">
                   <span className="relative">
                     {/* Filled when open; as attributes, because the lens redraws the icon without its classes */}
-                    <item.icon className="!size-6" strokeWidth={open ? 2.2 : 1.9} fill={open ? "currentColor" : "none"} fillOpacity={0.28} aria-hidden />
+                    {item.photo && item.photo !== brokenPhoto ? (
+                      <img
+                        src={item.photo}
+                        alt=""
+                        draggable={false}
+                        onError={() => setBrokenPhoto(item.photo!)}
+                        className={cn("size-8 rounded-full object-cover", open && "ring-[2.5px] ring-primary ring-offset-2 ring-offset-[#ececee] dark:ring-offset-[#454548]")}
+                      />
+                    ) : (
+                      <item.icon className="!size-[26px]" strokeWidth={open ? 2.2 : 1.9} fill={open ? "currentColor" : "none"} fillOpacity={0.28} aria-hidden />
+                    )}
                     {!!item.badge && (
                       <span className="absolute -right-2.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
                         {item.badge > 9 ? "9+" : item.badge}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-semibold leading-none">{item.label}</span>
                 </span>
               ),
             };

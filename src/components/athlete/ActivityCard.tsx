@@ -40,12 +40,7 @@ const icons = {
   strength: Dumbbell,
 } as const;
 
-const ActivityCard = (props: Props) => {
-  if (props.variant === "compact") return <CompactActivityCard {...props} />;
-  return <DefaultActivityCard {...props} />;
-};
-
-const DefaultActivityCard = ({ assignment, athleteName, athletePhotoURL, href, hideAuthor }: Props) => {
+const ActivityCard = ({ assignment, athleteName, athletePhotoURL, href, hideAuthor }: Props) => {
   const { t, language } = useLanguage();
   const m = t.athlete.activity.metrics;
   const type = assignment.workout.type;
@@ -125,87 +120,6 @@ const DefaultActivityCard = ({ assignment, athleteName, athletePhotoURL, href, h
           </div>
         </div>
       </div>
-    </Link>
-    </GlassSurface>
-  );
-};
-
-/**
- * Compact workout card in the feed's language: sport glow and border, sport + short
- * date, name, one hero number (time for strength, as in the feed) and up to two
- * secondaries, PR or partial badge.
- */
-const CompactActivityCard = ({ assignment, allAssignments, href }: Props) => {
-  const { t, language } = useLanguage();
-  const ts = t.timeline.summary;
-  const type = assignment.workout.type;
-  const sport = sportKey(type);
-  const summary = buildWorkoutSummary(assignment, allAssignments ?? [assignment]);
-  const { hero, secondary } = workoutCardModel(summary, ts, language === "pt" ? "pt-BR" : "en");
-  const typeLabel = t.workoutMeta.types[type] ?? type;
-  const date = formatDate(assignment.completedAt || assignment.scheduledDate, "weekdayShort", language);
-  const partial = assignment.completionPercentage !== undefined && assignment.completionPercentage < 100;
-  const records = summary.records ?? 0;
-
-  const style: CSSProperties = {
-    backgroundImage: `radial-gradient(130% 120% at 100% 0%, hsl(var(--sport-${sport}) / var(--wc-glow)) 0%, transparent 55%)`,
-  };
-
-  return (
-    <GlassSurface
-      style={style}
-      className="[--wc-glow:0.14] dark:[--wc-glow:0.30]"
-    >
-    <Link
-      to={href ?? `/athlete/workout/${assignment.id}`} state={{ back: true }}
-      className="block rounded-[inherit] px-5 py-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.07em] text-foreground/80">
-        <span
-          className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-lg"
-          style={{ backgroundColor: `hsl(var(--sport-${sport}) / 0.18)`, color: `hsl(var(--sport-${sport}))` }}
-        >
-          <SportIcon type={type} className="h-[15px] w-[15px]" aria-hidden />
-        </span>
-        <span className="truncate">{typeLabel}</span>
-        <span className="ml-auto shrink-0 text-xs font-medium normal-case tracking-normal text-muted-foreground">{date}</span>
-      </div>
-
-      <p className="mt-1.5 flex items-center gap-2 truncate text-base font-semibold">
-        <span className="truncate">{assignment.workout.name}</span>
-        {assignment.selfLogged && (
-          <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px] font-medium">{t.athlete.home.extra}</Badge>
-        )}
-      </p>
-
-      <div className="mt-2 flex items-baseline gap-3.5 pr-16">
-        {hero && (
-          <span className="font-display text-[26px] font-extrabold leading-none tabular-nums">
-            {hero.value}
-            {hero.unit && <small className="ml-0.5 text-[13px] font-bold text-muted-foreground">{hero.unit}</small>}
-          </span>
-        )}
-        {secondary.slice(0, 2).map((m) => (
-          <span key={m.key} className="min-w-0 text-sm font-semibold tabular-nums">
-            <small className="block truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{m.label}</small>
-            <span className="whitespace-nowrap">
-              {m.value}
-              {m.unit && <span className="ml-0.5 text-muted-foreground">{m.unit}</span>}
-            </span>
-          </span>
-        ))}
-      </div>
-
-      {records > 0 ? (
-        <span className="absolute bottom-4 right-5 flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-extrabold text-primary-ink dark:bg-primary dark:text-primary-foreground">
-          <Trophy className="h-[11px] w-[11px]" aria-hidden />
-          {records > 1 ? `${records} PR` : "PR"}
-        </span>
-      ) : partial ? (
-        <span className="absolute bottom-4 right-5 rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-bold text-warning-ink">
-          {assignment.completionPercentage}%
-        </span>
-      ) : null}
     </Link>
     </GlassSurface>
   );

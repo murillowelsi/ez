@@ -2,14 +2,14 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { AthleteEvent } from "@/types/athleteEvent";
-import { differenceInCalendarDays, differenceInWeeks } from "date-fns";
+import { eventCountdown } from "@/utils/eventCountdown";
+import { differenceInCalendarDays } from "date-fns";
 import { Flag, Target, Trophy, Sparkles, ChevronRight } from "lucide-react";
 import { formatDate } from "@/lib/dates";
 
 interface Props {
   event: AthleteEvent;
   onClick?: () => void;
-  compact?: boolean;
   /** Drop the "Past" label when the list already sits under a "Past events" heading */
   hidePastLabel?: boolean;
 }
@@ -21,20 +21,13 @@ const typeIcon = {
   other: Sparkles,
 } as const;
 
-const EventCard = ({ event, onClick, compact, hidePastLabel }: Props) => {
+const EventCard = ({ event, onClick, hidePastLabel }: Props) => {
   const { t, language } = useLanguage();
   const te = t.athlete.events;
   const Icon = typeIcon[event.type];
   const days = differenceInCalendarDays(event.eventDate, new Date());
-  const weeks = differenceInWeeks(event.eventDate, new Date());
 
-  const countdown = (() => {
-    if (days < 0) return te.countdown.past;
-    if (days === 0) return te.countdown.today;
-    if (days === 1) return te.countdown.tomorrow;
-    if (days < 14) return te.countdown.days.replace("{{count}}", String(days));
-    return te.countdown.weeks.replace("{{count}}", String(weeks));
-  })();
+  const countdown = eventCountdown(event.eventDate, te.countdown);
 
   const monthLabel = formatDate(event.eventDate, "month", language).toUpperCase();
   const day = event.eventDate.getDate();
@@ -73,7 +66,7 @@ const EventCard = ({ event, onClick, compact, hidePastLabel }: Props) => {
                 {countdown}
               </p>
             )}
-            {event.goals.length > 0 && !compact && (
+            {event.goals.length > 0 && (
               <p className="text-xs text-muted-foreground mt-1.5 truncate">{goalsText}</p>
             )}
           </div>

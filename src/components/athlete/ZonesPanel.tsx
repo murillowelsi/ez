@@ -1,4 +1,4 @@
-import { GlassButton } from "@/components/liquid-glass";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { toast } from "@/hooks/use-toast";
 import { SportIcon } from "@/components/icons/sport-icons";
@@ -21,18 +21,40 @@ const SPORT = { hr: null, runPace: "running", power: "cycling", swimPace: "swimm
 export const ZonesPanel = ({ athleteId, readOnly = false, className }: { athleteId: string; readOnly?: boolean; className?: string }) => {
   const { t } = useLanguage();
   const { zones, failed } = useAthleteZones(athleteId);
+  const [picked, setPicked] = useState<ZoneKind | null>(null);
 
   if (failed) return readOnly ? null : <p className="text-sm text-destructive">{t.zones.loadError}</p>;
   if (!zones) return null;
   const kinds = readOnly ? ZONE_KINDS.filter((kind) => zoneLimits(kind, zones[kind])) : ZONE_KINDS;
   if (!kinds.length) return null;
 
+  // The athlete looks up one sport at a time: all of them stacked would fill three screens
+  if (readOnly) {
+    const kind = picked && kinds.includes(picked) ? picked : kinds[0];
+    return (
+      <section className={cn("space-y-2", className)} aria-label={t.zones.title}>
+        <h2 className="px-1 text-base font-bold">{t.zones.title}</h2>
+        {kinds.length > 1 && (
+          <GlassTabs
+            aria-label={t.zones.title}
+            size="md"
+            value={kind}
+            onValueChange={(v) => setPicked(v as ZoneKind)}
+            options={kinds.map((value) => ({ value, label: t.zones.kinds[value].short, "aria-label": t.zones.kinds[value].title }))}
+            className="!flex w-full [&>:not(canvas):not(svg)]:flex-1"
+          />
+        )}
+        <ZoneCard key={kind} kind={kind} athleteId={athleteId} saved={zones[kind]} readOnly />
+      </section>
+    );
+  }
+
   return (
     <section className={cn("space-y-3", className)} aria-label={t.zones.title}>
-      <p className="px-1 text-sm text-muted-foreground">{readOnly ? t.zones.athleteHint : t.zones.coachHint}</p>
-      <div className={cn("grid items-start gap-3", readOnly ? "sm:grid-cols-2" : "sm:grid-cols-2 min-[60rem]:grid-cols-4")}>
+      <p className="px-1 text-sm text-muted-foreground">{t.zones.coachHint}</p>
+      <div className="grid items-start gap-3 sm:grid-cols-2 min-[60rem]:grid-cols-4">
         {kinds.map((kind) => (
-          <ZoneCard key={kind} kind={kind} athleteId={athleteId} saved={zones[kind]} readOnly={readOnly} />
+          <ZoneCard key={kind} kind={kind} athleteId={athleteId} saved={zones[kind]} readOnly={false} />
         ))}
       </div>
     </section>
@@ -89,10 +111,13 @@ function ZoneCard({ kind, athleteId, saved, readOnly }: { kind: ZoneKind; athlet
   return (
     <Card>
       <CardContent className="space-y-3 p-4">
-        <h3 className="flex items-center gap-2 text-base font-semibold">
-          {sport && <SportIcon type={sport} className="h-4 w-4 shrink-0" style={{ color: `hsl(${color})` }} aria-hidden />}
-          {tz.kinds[kind].title}
-        </h3>
+        {/* Read only, the tab above already names it */}
+        {!readOnly && (
+          <h3 className="flex items-center gap-2 text-base font-semibold">
+            {sport && <SportIcon type={sport} className="h-4 w-4 shrink-0" style={{ color: `hsl(${color})` }} aria-hidden />}
+            {tz.kinds[kind].title}
+          </h3>
+        )}
 
         {readOnly ? (
           saved?.base && (
@@ -126,7 +151,7 @@ function ZoneCard({ kind, athleteId, saved, readOnly }: { kind: ZoneKind; athlet
         {(auto || shown.limits) && (
           <ol className="space-y-1">
             {Array.from({ length: ZONE_RULES[kind].shares.length + 1 }, (_, i) => (
-              <li key={i} className="flex h-9 items-center gap-2 text-sm">
+              <li key={i} className={cn("flex items-center gap-2 text-sm", readOnly ? "h-7" : "h-9")}>
                 <span
                   aria-hidden
                   className="h-4 w-1 shrink-0 rounded-full"

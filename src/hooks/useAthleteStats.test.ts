@@ -34,11 +34,6 @@ describe("computeAthleteStats", () => {
   ];
   const s = computeAthleteStats(list, NOW);
 
-  it("counts this month's workouts and time", () => {
-    expect(s.monthWorkouts).toBe(3);
-    expect(s.monthSeconds).toBe(3600 + 1800 + 2400);
-  });
-
   it("counts consecutive weeks with a workout", () => {
     expect(s.streakWeeks).toBe(3);
   });

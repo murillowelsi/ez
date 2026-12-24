@@ -98,18 +98,14 @@ export const FeedSkeleton = ({ posts = 2, className, label }: PresetProps & { po
   </SkeletonFrame>
 );
 
-/** Athlete home: 7-day strip, 160 px highlight card and two cards. */
+/** Athlete home: today, the week and what comes next. */
 export const TodaySkeleton = ({ className, label }: PresetProps) => (
   <SkeletonFrame className={className} label={label}>
     <div className="space-y-4">
-      <div className="flex justify-between gap-2">
-        {Array.from({ length: 7 }, (_, i) => (
-          <Skeleton key={i} className="h-16 flex-1 rounded-[28px]" />
-        ))}
-      </div>
+      {/* Same order and heights as the Home: today, the week, what comes next */}
+      <Skeleton className="h-44 w-full rounded-[28px]" />
       <Skeleton className="h-40 w-full rounded-[28px]" />
-      <Skeleton className="h-24 w-full rounded-[28px]" />
-      <Skeleton className="h-24 w-full rounded-[28px]" />
+      <Skeleton className="h-32 w-full rounded-[28px]" />
     </div>
   </SkeletonFrame>
 );

@@ -25,7 +25,7 @@ import {
 } from "recharts";
 
 type RangeKey = "4w" | "12w" | "1y";
-type MetricKey = "distance" | "time";
+export type MetricKey = "distance" | "time";
 
 const SPORTS: WorkoutType[] = ["running", "cycling", "swimming", "strength"];
 
@@ -79,15 +79,21 @@ const buildBuckets = (range: RangeKey, language: DateLanguage): Bucket[] => {
 export const ProgressSummaryChart = ({
   assignments,
   fill,
+  metric: givenMetric,
+  header,
 }: {
   assignments: AssignmentWithWorkout[];
   /** Take the height of the parent, with both switches on the title's line (coach, desktop) */
   fill?: boolean;
+  /** Set together with `header`, which then replaces the title and the switch of this card */
+  metric?: MetricKey;
+  header?: React.ReactNode;
 }) => {
   const { t, language } = useLanguage();
   const tp = t.athlete.profile;
   const [range, setRange] = useState<RangeKey>("12w");
-  const [metric, setMetric] = useState<MetricKey>("time");
+  const [ownMetric, setMetric] = useState<MetricKey>("time");
+  const metric = givenMetric ?? ownMetric;
 
   const data = useMemo(() => {
     const buckets = buildBuckets(range, language);
@@ -163,12 +169,14 @@ export const ProgressSummaryChart = ({
   return (
     <Card className={cn(fill && "h-full min-h-0")}>
       <CardContent className={cn("p-4", fill ? "flex h-full min-h-0 flex-col gap-3" : "space-y-4")}>
+        {header}
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className={cn("font-display font-bold", fill && "mr-auto")}>{tp.progressSummary}</h3>
+          {!header && <h3 className={cn("font-display font-bold", fill && "mr-auto")}>{tp.progressSummary}</h3>}
           {fill && metricSwitch}
           <SegmentedControl
             value={range}
             onChange={setRange}
+            fullWidth={!!header}
             options={[
               { value: "4w" as RangeKey, label: tp.ranges.fourWeeks },
               { value: "12w" as RangeKey, label: tp.ranges.twelveWeeks },
@@ -177,7 +185,7 @@ export const ProgressSummaryChart = ({
           />
         </div>
 
-        {!fill && metricSwitch}
+        {!fill && !header && metricSwitch}
 
         {hasAnyData ? (
           <>
@@ -294,7 +302,7 @@ export const ProgressSummaryChart = ({
                 />
                 <span className="text-muted-foreground">{tp.stats.planned}</span>
               </div>
-              {sportsForMetric.map((s) => (
+              {sportsForMetric.filter((s) => data.some((d) => d[`done_${s}`] > 0)).map((s) => (
                 <div key={s} className="flex items-center gap-1.5">
                   <span
                     className="h-2.5 w-2.5 rounded-sm"

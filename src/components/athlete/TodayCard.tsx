@@ -53,7 +53,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
       role="region"
       style={style}
       aria-label={tt.label}
-      className="p-5 [--wc-glow:0.14] dark:[--wc-glow:0.30]"
+      className="relative p-4 [--wc-glow:0.14] dark:[--wc-glow:0.30]"
     >
       {state.kind === "inProgress" && (
         <>
@@ -71,9 +71,11 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
           >
             <div className="h-full rounded-full bg-primary" style={{ width: `${state.total ? (state.done / state.total) * 100 : 0}%` }} />
           </div>
-          <MainAction to={`/athlete/workout/${state.assignment.id}/session`} icon={<Play className="h-[18px] w-[18px]" fill="currentColor" />}>
-            {tt.resume}
-          </MainAction>
+          <div className="flex">
+            <MainAction to={`/athlete/workout/${state.assignment.id}/session`} icon={<Play className="h-[18px] w-[18px]" fill="currentColor" />}>
+              {tt.resume}
+            </MainAction>
+          </div>
           <SubActions>
             <GlassButton material="clear" onClick={() => onDiscard(state.assignment)} className="font-semibold">
               {tt.discard}
@@ -160,35 +162,35 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
       <TopLine
         accent={accent}
         icon={<SportIcon type={w.type} className="h-4 w-4" aria-hidden />}
-        right={state.count > 1 ? tt.xOfY.replace("{{i}}", String(state.index)).replace("{{n}}", String(state.count)) : undefined}
+        right={
+          state.more > 0 ? (
+            <Link to="/athlete/calendar" className="-my-3 inline-flex items-center gap-0.5 py-3 text-[13px] text-primary-ink">
+              {(state.more === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.more))}
+              <ChevronRight className="h-4 w-4" aria-hidden />
+            </Link>
+          ) : state.count > 1 ? (
+            tt.xOfY.replace("{{i}}", String(state.index)).replace("{{n}}", String(state.count))
+          ) : undefined
+        }
       >
         {typeLabel} · {tt.label}
       </TopLine>
       <Title>{w.name}</Title>
       <Meta>{parts.join(" · ")}</Meta>
-      <MainAction
-        to={isStrength ? `/athlete/workout/${assignment.id}/session` : `/athlete/workout/${assignment.id}`}
-        icon={<Play className="h-[18px] w-[18px]" fill="currentColor" />}
-      >
-        {isStrength ? tt.start : tt.open}
-      </MainAction>
-      {(isStrength || state.more > 0) && (
-        <SubActions>
-          {isStrength ? (
-            <GlassButton asChild material="clear" className="font-semibold">
-              <Link to={`/athlete/workout/${assignment.id}`} state={{ back: true }}>{tt.view}</Link>
-            </GlassButton>
-          ) : null}
-          {state.more > 0 && (
-            <GlassButton asChild material="clear" className="min-w-0 gap-0.5 font-semibold">
-            <Link to="/athlete/calendar">
-              {(state.more === 1 ? tt.moreToday : tt.moreTodayOther).replace("{{n}}", String(state.more))}
-              <ChevronRight className="h-4 w-4" aria-hidden />
-            </Link>
-            </GlassButton>
-          )}
-        </SubActions>
-      )}
+      {/* Side by side: a second row of buttons would push the page past one screen */}
+      <div className="flex gap-2">
+        <MainAction
+          to={isStrength ? `/athlete/workout/${assignment.id}/session` : `/athlete/workout/${assignment.id}`}
+          icon={<Play className="h-[18px] w-[18px]" fill="currentColor" />}
+        >
+          {isStrength ? tt.start : tt.open}
+        </MainAction>
+        {isStrength && (
+          <GlassButton asChild material="clear" size="lg" className="mt-4 shrink-0 font-semibold">
+            <Link to={`/athlete/workout/${assignment.id}`} state={{ back: true }}>{tt.view}</Link>
+          </GlassButton>
+        )}
+      </div>
     </>
   );
 }
@@ -220,33 +222,37 @@ function DoneBody({
         {partial && <span className="text-warning-ink"> · {assignment.completionPercentage}%</span>}
       </TopLine>
       <Title>{assignment.workout.name}</Title>
-      {(hero || secondary.length > 0) && (
-        <div className="mt-2 flex items-baseline gap-4">
-          {hero && (
-            <span className="font-display text-[30px] font-extrabold leading-none tabular-nums">
-              {hero.value}
-              {hero.unit && <small className="ml-0.5 text-sm font-bold text-muted-foreground">{hero.unit}</small>}
+      <div className="mt-2 flex items-end gap-4">
+        {hero && (
+          <span className="font-display text-[30px] font-extrabold leading-none tabular-nums">
+            {hero.value}
+            {hero.unit && <small className="ml-0.5 text-sm font-bold text-muted-foreground">{hero.unit}</small>}
+          </span>
+        )}
+        {secondary.slice(0, 2).map((m) => (
+          <span key={m.key} className="min-w-0 text-sm font-semibold tabular-nums">
+            <small className="block truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{m.label}</small>
+            <span className="whitespace-nowrap">
+              {m.value}
+              {m.unit && <span className="ml-0.5 text-muted-foreground">{m.unit}</span>}
             </span>
-          )}
-          {secondary.slice(0, 2).map((m) => (
-            <span key={m.key} className="min-w-0 text-sm font-semibold tabular-nums">
-              <small className="block truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{m.label}</small>
-              <span className="whitespace-nowrap">
-                {m.value}
-                {m.unit && <span className="ml-0.5 text-muted-foreground">{m.unit}</span>}
-              </span>
-            </span>
-          ))}
-        </div>
-      )}
-      <GlassButton asChild material="clear" size="lg" className="mt-4 w-full text-base font-bold">
-        <Link to={`/athlete/workout/${assignment.id}`} state={{ back: true }}>{tt.viewSummary}</Link>
-      </GlassButton>
+          </span>
+        ))}
+        {/* The whole card opens the summary, so it needs no button of its own */}
+        <Link
+          to={`/athlete/workout/${assignment.id}`}
+          state={{ back: true }}
+          aria-label={tt.viewSummary}
+          className="ml-auto shrink-0 text-muted-foreground outline-hidden after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-ring"
+        >
+          <ChevronRight className="h-6 w-6" aria-hidden />
+        </Link>
+      </div>
     </>
   );
 }
 
-function TopLine({ accent, icon, right, children }: { accent: string; icon: ReactNode; right?: string; children: ReactNode }) {
+function TopLine({ accent, icon, right, children }: { accent: string; icon: ReactNode; right?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/80">
       <span
@@ -269,7 +275,7 @@ const Meta = ({ children }: { children: ReactNode }) => <p className="mt-1 text-
 
 function MainAction({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <GlassButton asChild material="tinted" tint={1} size="lg" className="mt-4 w-full gap-2 bg-primary text-base font-bold text-primary-foreground">
+    <GlassButton asChild material="tinted" tint={1} size="lg" className="mt-4 min-w-0 flex-1 gap-2 bg-primary text-base font-bold text-primary-foreground">
       <Link to={to} state={{ back: true }}>
         {icon}
         {children}

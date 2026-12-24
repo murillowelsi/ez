@@ -45,6 +45,32 @@ function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string
   if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h)
 }
 
+const photoCache = new Map<string, HTMLImageElement>()
+
+/** A photo in an option (EZ), cut to its rounded box. Read with CORS: anything else would taint the canvas and stop the glass. */
+function drawPhoto(contexts: CanvasRenderingContext2D[], src: string, x: number, y: number, w: number, h: number, radius: number, redraw: () => void) {
+  let img = photoCache.get(src)
+  if (!img) {
+    img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = redraw
+    img.src = src
+    photoCache.set(src, img)
+  }
+  if (!img.complete || !img.naturalWidth) return
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  const sw = w / k
+  const sh = h / k
+  for (const ctx of contexts) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, h, radius)
+    ctx.clip()
+    ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h)
+    ctx.restore()
+  }
+}
+
 const visible = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
 /**
@@ -77,6 +103,10 @@ function paintOptions(
       if (r.width < 1 || r.height < 1) return
       drawSvg(back, el, through(st.color), x, y, r.width, r.height, redraw)
       drawSvg(front, el, selectedColor, x, y, r.width, r.height, redraw)
+      return
+    }
+    if (el instanceof HTMLImageElement) {
+      if (el.currentSrc && r.width > 1 && r.height > 1) drawPhoto([back, front], el.currentSrc, x, y, r.width, r.height, Math.min(cornerOf(el, r.width, r.height), r.width / 2), redraw)
       return
     }
     if (st.display !== 'contents' && r.width > 1 && r.height > 1) {

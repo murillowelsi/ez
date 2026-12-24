@@ -34,12 +34,12 @@ const screenFor = (path: string) => {
 const TabBar = ({ tabs, className }: { tabs: number; className?: string }) => (
   <div
     aria-hidden="true"
-    className={`fixed inset-x-4 z-chrome mx-auto max-w-[420px] ${className ?? ""}`}
+    className={`fixed inset-x-4 z-chrome mx-auto w-fit ${className ?? ""}`}
     style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
   >
-    <div className="flex h-16 items-center justify-around rounded-full border bg-card/80 px-4">
+    <div className="flex h-14 items-center rounded-full border bg-card/80 px-1">
       {Array.from({ length: tabs }, (_, i) => (
-        <Skeleton key={i} className="h-7 w-7 rounded-full" />
+        <Skeleton key={i} className="mx-4.5 h-7 w-7 rounded-full" />
       ))}
     </div>
   </div>

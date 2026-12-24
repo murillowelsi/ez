@@ -294,6 +294,7 @@ const AthletePortalLayout = ({
           items={navItems.map((item) => ({
             ...item,
             badge: item.href === "/athlete/timeline" ? feedUnreadCount : undefined,
+            photo: item.href === "/athlete/profile" ? photoURL : undefined,
           }))}
         />
       )}

@@ -474,7 +474,6 @@
   "zones": {
     "title": "Zonas",
     "coachHint": "Preencha um número e as zonas são calculadas. O atleta vê as zonas, e cada treino com zonas mostra a faixa dessa pessoa.",
-    "athleteHint": "Suas zonas de treino, definidas pelo seu treinador.",
     "upTo": "até",
     "adjust": "Ajustar",
     "automatic": "Automático",
@@ -486,19 +485,23 @@
     "kinds": {
       "hr": {
         "title": "Frequência cardíaca",
-        "base": "FC máxima"
+        "base": "FC máxima",
+        "short": "Cardio"
       },
       "runPace": {
         "title": "Ritmo de corrida",
-        "base": "Ritmo de limiar"
+        "base": "Ritmo de limiar",
+        "short": "Corrida"
       },
       "power": {
         "title": "Potência na bike",
-        "base": "Potência de limiar (FTP)"
+        "base": "Potência de limiar (FTP)",
+        "short": "Bike"
       },
       "swimPace": {
         "title": "Ritmo de natação",
-        "base": "Ritmo de limiar (CSS)"
+        "base": "Ritmo de limiar (CSS)",
+        "short": "Natação"
       }
     }
   },
@@ -1209,7 +1212,6 @@
     },
     "home": {
       "welcomeBack": "Bem-vindo,",
-      "openMenu": "Abrir menu",
       "statToday": "Hoje",
       "restDay": "Descanso",
       "restHint": "Dia de recuperação",
@@ -1290,9 +1292,8 @@
         },
         "dayAria": "{{day}}: {{status}}. Abrir no calendário"
       },
-      "nextTitle": "Próximo",
-      "raceTitle": "Sua prova",
-      "nextEvent": "Próximo evento"
+      "nextTitle": "A seguir",
+      "raceTitle": "Sua prova"
     },
     "workouts": {
       "title": "Treinos",
@@ -1440,8 +1441,6 @@
       "captionPlaceholder": "Escreva algo sobre o treino (opcional)"
     },
     "strengthProgress": {
-      "title": "Evolução de carga",
-      "subtitle": "Maior carga por sessão",
       "empty": "Registre as cargas nos treinos de força para ver sua evolução aqui.",
       "best": "Melhor",
       "sessions": "Sessões"
@@ -1572,7 +1571,8 @@
       },
       "metrics": {
         "distance": "Distância",
-        "time": "Tempo"
+        "time": "Tempo",
+        "strength": "Força"
       },
       "modalities": {
         "running": "Corrida",
@@ -1581,12 +1581,12 @@
         "strength": "Força"
       },
       "card": {
-        "workoutsIn": "treinos em {{month}}",
-        "timeInMonth": "no mês",
-        "streak": "semanas seguidas",
+        "streak": "{{n}} semanas seguidas",
         "monthOne": "1 treino · {{time}}",
-        "monthOther": "{{n}} treinos · {{time}}"
-      }
+        "monthOther": "{{n}} treinos · {{time}}",
+        "streakOne": "Treinou esta semana"
+      },
+      "earlier": "Ver meses anteriores"
     },
     "events": {
       "title": "Eventos",

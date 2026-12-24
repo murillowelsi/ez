@@ -7,7 +7,7 @@ import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { isWorkingSet, parseNum } from "@/utils/strengthStats";
 import { ptBR } from "date-fns/locale";
 import { TrendingUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatDate } from "@/lib/dates";
 
@@ -52,7 +52,7 @@ const buildSeries = (assignments: AssignmentWithWorkout[], dateFormat: (d: Date)
   return [...byExercise.values()].sort((a, b) => b.points.length - a.points.length);
 };
 
-export function StrengthProgressChart({ assignments }: { assignments: AssignmentWithWorkout[] }) {
+export function StrengthProgressChart({ assignments, header }: { assignments: AssignmentWithWorkout[]; header: ReactNode }) {
   const { t, language } = useLanguage();
   const tp = t.athlete.strengthProgress;
   const locale = language === "pt" ? ptBR : undefined;
@@ -67,8 +67,8 @@ export function StrengthProgressChart({ assignments }: { assignments: Assignment
   if (!selected) {
     return (
       <Card>
-        <CardContent className="p-5">
-          <p className="font-semibold mb-1">{tp.title}</p>
+        <CardContent className="space-y-4 p-4">
+          {header}
           <p className="text-sm text-muted-foreground">{tp.empty}</p>
         </CardContent>
       </Card>
@@ -81,19 +81,8 @@ export function StrengthProgressChart({ assignments }: { assignments: Assignment
 
   return (
     <Card>
-      <CardContent className="p-5 space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="font-semibold">{tp.title}</p>
-            <p className="text-xs text-muted-foreground">{tp.subtitle}</p>
-          </div>
-          {delta > 0 && (
-            <span className="flex items-center gap-1 rounded-full bg-success-ink/10 text-success-ink px-2 py-1 text-xs font-semibold">
-              <TrendingUp className="h-3.5 w-3.5" />+{delta} kg
-            </span>
-          )}
-        </div>
-
+      <CardContent className="space-y-4 p-4">
+        {header}
         {/* Exercise picker */}
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
           {series.map((s) => (
@@ -112,13 +101,20 @@ export function StrengthProgressChart({ assignments }: { assignments: Assignment
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-muted/50 p-3">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{tp.best}</p>
+          <div className="rounded-2xl bg-foreground/5 p-3">
+            <p className="flex justify-between gap-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+              {tp.best}
+              {delta > 0 && (
+                <span className="flex items-center gap-0.5 text-xs font-semibold normal-case tracking-normal text-success-ink">
+                  <TrendingUp className="h-3.5 w-3.5" aria-hidden />+{delta} kg
+                </span>
+              )}
+            </p>
             <p className="text-lg font-bold tabular-nums">
               {best.weight} kg × {best.reps}
             </p>
           </div>
-          <div className="rounded-xl bg-muted/50 p-3">
+          <div className="rounded-2xl bg-foreground/5 p-3">
             <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{tp.sessions}</p>
             <p className="text-lg font-bold tabular-nums">{selected.points.length}</p>
           </div>
