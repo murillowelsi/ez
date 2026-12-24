@@ -2046,17 +2046,6 @@
       "noPosts": "No posts yet",
       "beFirst": "Be the first to share something!"
     },
-    "viz": {
-      "reps": "Reps",
-      "best": "best {{t}}",
-      "repsSummary": "{{n}} reps, best {{t}}",
-      "stages": "Stages",
-      "stagesSummary": "{{n}} stages, {{t}} in total",
-      "lanes": "Sets",
-      "lanesSummary": "{{n}} main repeats",
-      "sets": "Sets",
-      "setsDone": "{{done}} of {{total}}"
-    },
     "state": {
       "errorTitle": "Couldn't load the feed",
       "errorDescription": "Check your connection and try again.",

@@ -1,12 +1,6 @@
 import type { WorkoutSummary } from "@/types/timeline";
 import { swimDistanceMeters } from "@/utils/activityFormat";
 
-export interface SummaryStat {
-  key: string;
-  label: string;
-  value: string;
-}
-
 export const formatDuration = (seconds: number) => {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
@@ -26,47 +20,6 @@ interface StatLabels {
   sets: string;
   records: string;
 }
-
-/**
- * The headline numbers of a workout, in display order. Shared by the feed
- * card, the photo overlay and the Stories image so they always agree.
- */
-export const summaryStats = (summary: WorkoutSummary, labels: StatLabels, locale: string): SummaryStat[] => {
-  const stats: SummaryStat[] = [];
-  const isSwimming = summary.workoutType === "swimming";
-
-  if (summary.elapsedTime !== undefined && summary.elapsedTime > 0)
-    stats.push({ key: "time", label: labels.time, value: formatDuration(summary.elapsedTime) });
-
-  if (summary.workoutType === "strength") {
-    if (summary.volumeKg !== undefined && summary.volumeKg > 0)
-      stats.push({ key: "volume", label: labels.volume, value: `${Math.round(summary.volumeKg).toLocaleString(locale)} kg` });
-    if (summary.workingSets !== undefined)
-      stats.push({
-        key: "sets",
-        label: labels.sets,
-        value: summary.totalSets ? `${summary.workingSets}/${summary.totalSets}` : String(summary.workingSets),
-      });
-    if (summary.records)
-      stats.push({ key: "records", label: labels.records, value: `${summary.records} 🏆` });
-    // Older strength posts only stored the completion percentage
-    if (stats.length <= 1 && summary.completionPercentage !== undefined)
-      stats.push({ key: "completed", label: labels.completed, value: `${summary.completionPercentage}%` });
-    return stats;
-  }
-
-  if (summary.distance !== undefined)
-    stats.push({ key: "distance", label: labels.distance, value: isSwimming ? `${swimDistanceMeters(summary.distance)} m` : `${summary.distance.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} km` });
-  if (summary.avgPace !== undefined)
-    stats.push({ key: "pace", label: labels.avgPace, value: `${formatDuration(summary.avgPace)} ${isSwimming ? "/100m" : "/km"}` });
-  if (summary.avgSpeed !== undefined)
-    stats.push({ key: "speed", label: labels.avgSpeed, value: `${summary.avgSpeed.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km/h` });
-  if (summary.avgHeartRate !== undefined)
-    stats.push({ key: "hr", label: labels.avgHeartRate, value: `${summary.avgHeartRate} bpm` });
-  if (summary.completionPercentage !== undefined && stats.length === 0)
-    stats.push({ key: "completed", label: labels.completed, value: `${summary.completionPercentage}%` });
-  return stats;
-};
 
 /** One number on the workout card, split so the unit can be styled apart. */
 export interface CardMetric {

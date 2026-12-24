@@ -143,6 +143,8 @@ const workoutNumbers = ({ summary, labels, locale }: WorkoutNumbers): { stats: S
     value: m.unit ? `${m.value} ${m.unit}` : m.value,
     label: m.label,
   }));
+  // Old strength posts only hold how much was done
+  if (!stats.length && summary.completionPercentage !== undefined) stats.push({ value: `${summary.completionPercentage}%`, label: labels.completed });
   const n = summary.records ?? 0;
   return { stats, records: n > 0 ? { value: String(n), label: n > 1 ? labels.records : labels.pr } : undefined };
 };
@@ -273,6 +275,50 @@ const drawPoster = (ctx: CanvasRenderingContext2D, H: number, margin: number, co
   ctx.fillStyle = color;
   const lines = wrap(ctx, content.summary.workoutName, width).slice(0, 5);
   lines.forEach((line, i) => ctx.fillText(line, left, y - (lines.length - 1 - i) * 54, width));
+};
+
+/** The same poster in a wide, low box: the number lies down */
+const drawBanner = (ctx: CanvasRenderingContext2D, H: number, content: StoryContent) => {
+  const { stats, records } = workoutNumbers(content);
+  const [hero, ...rest] = stats;
+  ctx.fillStyle = BRAND_GOLD;
+  ctx.fillRect(0, 0, 1080, H);
+  drawLetters(ctx, 1010, 70, 72, INK, "right");
+  ctx.font = font(50);
+  ctx.fillStyle = INK;
+  const lines = wrap(ctx, content.summary.workoutName, 700).slice(0, 2);
+  lines.forEach((line, i) => ctx.fillText(line, 70, 112 + i * 58, 740));
+  const row = [...rest, ...(records ? [records] : [])].slice(0, 3);
+  if (row.length) drawStatRow(ctx, row, { left: 70, right: 1010, base: H - 70, size: 64, color: INK, soft: "rgba(22,23,24,0.78)" });
+  if (!hero) return;
+  const top = 112 + (lines.length - 1) * 58 + 40;
+  const bottom = H - (row.length ? 210 : 70);
+  ctx.font = font(100);
+  const size = Math.min((940 * 100) / ctx.measureText(hero.value).width, (bottom - top) / 0.74);
+  ctx.font = font(size);
+  ctx.fillStyle = INK;
+  ctx.fillText(hero.value, 70, (top + bottom) / 2 + size * 0.36);
+};
+
+/** The poster on the page itself (feed, new post, finished workout), as wide as `width` CSS pixels */
+export const paintPoster = async (canvas: HTMLCanvasElement, width: number, height: number, content: WorkoutNumbers) => {
+  await loadFonts();
+  const ratio = Math.min(3, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const scale = canvas.width / 1080;
+  ctx.scale(scale, scale);
+  const H = canvas.height / scale;
+  if (H < 1000) drawBanner(ctx, H, content);
+  else drawPoster(ctx, H, 80, content);
+};
+
+/** What the poster says, for screen readers */
+export const posterText = (content: WorkoutNumbers) => {
+  const { stats, records } = workoutNumbers(content);
+  return [content.summary.workoutName, ...[...stats, ...(records ? [records] : [])].map((s) => `${s.label}: ${s.value}`)].join(", ");
 };
 
 /** Only letters, nothing behind them: name, numbers and the logo in one centred stack */

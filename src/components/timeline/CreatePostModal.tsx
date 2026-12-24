@@ -484,7 +484,11 @@ export function CreatePostModal({
         )}
 
         {/* Workout card */}
-        {workoutSummary && <WorkoutSummaryCard summary={workoutSummary} />}
+        {workoutSummary && (
+          <div className="px-4">
+            <WorkoutSummaryCard summary={workoutSummary} className="rounded-[28px]" />
+          </div>
+        )}
 
         {/* Phone, no photos yet: takes the room that is left; only the buttons while typing or below a workout */}
         {isMobile && photos.length === 0 && (

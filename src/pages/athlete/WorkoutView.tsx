@@ -775,9 +775,7 @@ const AthleteWorkoutView = () => {
           {isCompleted ? (
             // The real numbers, in the same card as the feed
             <div className="space-y-3">
-              <div className="overflow-hidden rounded-[28px] border">
-                <WorkoutSummaryCard summary={buildWorkoutSummary(assignment, allAssignments)} variant="poster" />
-              </div>
+              <WorkoutSummaryCard summary={buildWorkoutSummary(assignment, allAssignments)} className="rounded-[28px]" />
               {/* The sets/steps actually done live on the activity page (same data, one place) */}
               <Button type="button" variant="outline" className="!h-12 w-full rounded-full !text-base font-semibold" onClick={() => navigate(`/athlete/activity/${assignment.id}`)}>
                 {t.athlete.workoutView.viewDone}

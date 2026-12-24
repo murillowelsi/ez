@@ -10,7 +10,6 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { Flame, MessageCircle, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
-import { summaryStats, workoutCardModel } from "@/utils/workoutSummaryStats";
 import type { WorkoutType } from "@/types/workout";
 import { CachedAvatar, CachedImage } from "@/components/ui/cached-avatar";
 import { cn } from "@/lib/utils";
@@ -399,14 +398,11 @@ function PostMedia({ post, onDoubleTap, showHeartBurst }: PostMediaProps) {
     </div>
   );
 
-  // Workout without photos: the card inline, at its own height
   if (!images.length) {
-    return summary ? wrap(<WorkoutSummaryCard summary={summary} variant="inline" />) : null;
+    return summary ? wrap(<WorkoutSummaryCard summary={summary} />) : null;
   }
 
   const ratio = summary ? Math.min(clampRatio(firstRatio), 1.25) : clampRatio(firstRatio);
-  const card = summary ? workoutCardModel(summary, t.timeline.summary, language === "pt" ? "pt-BR" : "en") : null;
-  const overlay = card ? [card.hero, ...card.secondary].filter(Boolean).slice(0, 3) : [];
 
   const photo = (url: string, i: number) => (
     <div className="relative h-full w-full overflow-hidden bg-muted">
@@ -423,25 +419,11 @@ function PostMedia({ post, onDoubleTap, showHeartBurst }: PostMediaProps) {
             : undefined
         }
       />
-      {/* The workout's numbers on the first photo, on a dark glass that reads on any photo */}
-      {i === 0 && overlay.length > 0 && (
-        <div className="absolute inset-x-3 bottom-3 flex items-end gap-4 rounded-2xl border border-white/20 bg-black/50 px-3.5 py-2.5 text-white backdrop-blur-md">
-          {overlay.map((m) => (
-            <div key={m!.key} className="min-w-0">
-              <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-white/75">{m!.label}</p>
-              <p className="whitespace-nowrap font-display text-xl font-bold tabular-nums leading-tight">
-                {m!.value}
-                {m!.unit && <span className="ml-0.5 text-xs font-semibold text-white/75">{m!.unit}</span>}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 
   const slides: React.ReactNode[] = images.map((url, i) => photo(url, i));
-  if (summary) slides.push(<WorkoutSummaryCard summary={summary} variant="poster" compact={ratio > 1} />);
+  if (summary) slides.push(<WorkoutSummaryCard summary={summary} className="aspect-auto h-full" />);
 
   return (
     <div>
@@ -460,7 +442,8 @@ function PostMedia({ post, onDoubleTap, showHeartBurst }: PostMediaProps) {
               </CarouselContent>
             </Carousel>
           )}
-          {slideCount > 1 && (
+          {/* Not on the poster: its logo is in that corner, and the dots below say the same */}
+          {slideCount > 1 && !(summary && current === slideCount - 1) && (
             <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/45 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-white">
               {current + 1}/{slideCount}
             </span>
