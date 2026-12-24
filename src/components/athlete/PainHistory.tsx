@@ -21,11 +21,18 @@ const today = () => format(new Date(), "yyyy-MM-dd");
 const emptyForm = () => ({ date: today(), location: "", intensity: "5", details: "" });
 
 const intensityTone = (value: number) =>
-  value >= 7
-    ? "bg-destructive/15 text-destructive-ink"
-    : value >= 4
-      ? "bg-warning/15 text-warning-ink"
-      : "bg-success/15 text-success-ink";
+  value >= 7 ? "text-destructive-ink" : value >= 4 ? "text-warning-ink" : "text-success-ink";
+
+/** How strong the pain was: a ring that fills up to 10, with the number inside */
+const Intensity = ({ value }: { value: number }) => (
+  <span role="img" aria-label={`${value}/10`} className="relative grid size-11 shrink-0 place-items-center">
+    <svg viewBox="0 0 44 44" className={cn("absolute inset-0 -rotate-90", intensityTone(value))} fill="none" strokeWidth={4} aria-hidden>
+      <circle cx={22} cy={22} r={19} className="stroke-foreground/10" />
+      {value > 0 && <circle cx={22} cy={22} r={19} stroke="currentColor" strokeLinecap="round" pathLength={10} strokeDasharray={`${value} 10`} />}
+    </svg>
+    <span className="font-display text-[17px] font-extrabold leading-none tabular-nums" aria-hidden>{value}</span>
+  </span>
+);
 
 /** Pain log of one athlete, shared by the coach and the athlete: both read and add; the athlete deletes only their own */
 export const PainHistory = ({ athleteId, className }: { athleteId: string; className?: string }) => {
@@ -98,17 +105,15 @@ export const PainHistory = ({ athleteId, className }: { athleteId: string; class
             <p className="text-xs text-muted-foreground">{isAthlete ? tr.painSharedAthlete : tr.painSharedCoach}</p>
           </div>
           <GlassButton
-            className="shrink-0"
+            className="mr-3 w-10 shrink-0 !px-0"
+            aria-label={tr.addPain}
             icon={<Plus />}
-            iconPosition="start"
             disabled={failed}
             onClick={() => {
               setForm(emptyForm());
               setFormOpen(true);
             }}
-          >
-            {tr.addPain}
-          </GlassButton>
+          />
         </div>
 
         {failed ? (
@@ -119,10 +124,7 @@ export const PainHistory = ({ athleteId, className }: { athleteId: string; class
           <ul className="space-y-2 md:min-h-0 md:flex-1 md:overflow-y-auto">
             {entries?.map((entry) => (
               <li key={entry.id} className="flex items-start gap-3 rounded-2xl bg-foreground/[0.05] p-3">
-                <div className={cn("flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl", intensityTone(entry.intensity))}>
-                  <span className="font-display text-lg font-extrabold leading-none tabular-nums">{entry.intensity}</span>
-                  <span className="text-[10px] font-semibold opacity-80">/10</span>
-                </div>
+                <Intensity value={entry.intensity} />
                 <div className="min-w-0 flex-1 self-center">
                   <p className="text-sm font-semibold wrap-anywhere">{entry.location}</p>
                   <p className="text-xs text-muted-foreground">
