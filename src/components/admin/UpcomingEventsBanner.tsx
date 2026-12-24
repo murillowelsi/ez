@@ -1,6 +1,7 @@
+import { RaceIcon } from "@/components/icons/sport-icons";
 import { useEffect, useState } from "react";
 import { differenceInCalendarDays, differenceInWeeks } from "date-fns";
-import { Flag, Sparkles, Target, Trophy, ChevronRight } from "lucide-react";
+import { Sparkles, Target, Trophy, ChevronRight } from "lucide-react";
 import { getAllEvents } from "@/services/athleteEventsService";
 import { getUserById } from "@/services/usersService";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/dates";
 
 const typeIcon: Record<AthleteEventType, React.ElementType> = {
-  race: Flag,
+  race: RaceIcon,
   test: Target,
   milestone: Trophy,
   other: Sparkles,
@@ -71,7 +72,7 @@ const UpcomingEventsBanner = ({ athleteIdFilter, compact = false }: { athleteIdF
     return (
       <GlassPopover>
         <GlassPopoverTrigger data-glass-fill="" className="!h-11 dark:!bg-[#343436]" aria-label={`${t.admin.calendar.upcomingAthleteEvents} (${filtered.length})`}>
-          <Target className="text-primary md:hidden @2xl:md:block" />
+          <RaceIcon className="text-primary md:hidden @2xl:md:block" />
           <span className="tabular-nums">{filtered.length}</span> <span className="md:hidden @5xl:md:inline">{t.admin.calendar.eventsShort}</span>
         </GlassPopoverTrigger>
         <GlassPopoverContent over="edge" align="start" className="w-80">
@@ -99,7 +100,7 @@ const UpcomingEventsBanner = ({ athleteIdFilter, compact = false }: { athleteIdF
   return (
     <div className="px-4 pt-3 pb-2">
       <div className="flex items-center gap-2 mb-2">
-        <Target className="h-4 w-4 text-primary" />
+        <RaceIcon className="h-4 w-4 text-primary" />
         <h3 className="font-display font-bold text-sm">{t.admin.calendar.upcomingAthleteEvents}</h3>
         <span className="text-xs text-muted-foreground">({filtered.length})</span>
       </div>

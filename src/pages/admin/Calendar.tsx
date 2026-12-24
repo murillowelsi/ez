@@ -19,7 +19,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select } from "@/components/ui/select";
 import {
   Tooltip,
@@ -39,7 +38,7 @@ import type { User } from "@/types/user";
 import type { WorkoutType } from "@/types/workout";
 import type { AssignmentWithDetails } from "@/types/workoutAssignment";
 import { SessionResults } from "@/components/workout/SessionResults";
-import { addDays, addMonths, startOfDay, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, isWeekend, startOfMonth, startOfWeek, subMonths } from "date-fns";
+import { addDays, addMonths, startOfDay, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, startOfMonth, startOfWeek, subMonths } from "date-fns";
 import {
   Ban,
   Check,
@@ -62,7 +61,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { CalendarAssignDialog } from "@/components/workout/CalendarAssignDialog";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { getWorkoutEditPath } from "@/utils/workoutPaths";
-import { workoutLabels } from "@/utils/workoutLabels";
+import { libraryItems } from "@/utils/workoutLibrary";
+import { libraryLabels, workoutLabels } from "@/utils/workoutLabels";
 import { Calendar as DayPickerCalendar } from "@/components/ui/calendar";
 import { useAuth } from "@/contexts/AuthContext";
 import { duplicateWorkoutForAthlete } from "@/services/workoutsService";
@@ -78,13 +78,18 @@ import {
 import { SPORT_BG, sportKey } from "@/components/timeline/sport";
 
 /** The sport, as a solid dot: the chip around it carries the athlete's colour */
-function SportMark({ type, size = "sm" }: { type: WorkoutType; size?: "sm" | "lg" }) {
+const MARK = {
+  sm: { box: "h-4 w-4", icon: "h-2.5 w-2.5" },
+  lg: { box: "h-9 w-9", icon: "h-5 w-5" },
+};
+
+function SportMark({ type, size = "sm" }: { type: WorkoutType; size?: keyof typeof MARK }) {
   const Icon = workoutTypeIcons[type];
   return (
     <span
-      className={cn("grid shrink-0 place-items-center rounded-full text-white", SPORT_BG[sportKey(type)], size === "lg" ? "h-9 w-9" : "h-4 w-4")}
+      className={cn("grid shrink-0 place-items-center rounded-full text-white", SPORT_BG[sportKey(type)], MARK[size].box)}
     >
-      <Icon className={size === "lg" ? "h-5 w-5" : "h-2.5 w-2.5"} aria-hidden />
+      <Icon className={MARK[size].icon} aria-hidden />
     </span>
   );
 }
@@ -111,49 +116,64 @@ const statusOf = (a: AssignmentWithDetails): Status =>
 function StatusIcon({ status, className }: { status: Status; className?: string }) {
   const { t } = useLanguage();
   const legend = t.admin.calendar.legend;
-  if (status === "done") return <Check className={cn("h-3 w-3 shrink-0", className)} aria-label={t.admin.calendar.done} />;
+  if (status === "done") return <Check className={cn("h-3 w-3 shrink-0 text-success-ink", className)} aria-label={t.admin.calendar.done} />;
   if (status === "skipped") return <Ban className={cn("h-3 w-3 shrink-0 text-destructive-ink", className)} aria-label={legend.skipped} />;
   if (status === "late") return <Clock className={cn("h-3 w-3 shrink-0 text-warning-ink", className)} aria-label={legend.late} />;
   return null;
 }
 
-/** What a workout looks like on the grid; the drag preview uses it too */
-function ChipBody({ assignment, detailed }: { assignment: AssignmentWithDetails; detailed?: boolean }) {
+/** What a workout looks like on the grid; the drag preview uses it too.
+ * Month: a line with the athlete. Week: that same line; the workout's
+ * name comes under it once the card is `open`. */
+function ChipBody({ assignment, detailed, open }: { assignment: AssignmentWithDetails; detailed?: boolean; open?: boolean }) {
   const { t } = useLanguage();
   const status = statusOf(assignment);
+  const name = assignment.athlete.displayName.split(" ")[0];
+  const marks = (
+    <span className="ml-auto flex shrink-0 items-center gap-1.5">
+      {assignment.athleteNotes && <MessageSquareText className={"h-3 w-3 text-primary-ink"} aria-label={t.admin.results.note} />}
+      <StatusIcon status={status} />
+    </span>
+  );
+  if (!detailed) {
+    return (
+      <>
+        <SportMark type={assignment.workout.type} />
+        <span className={cn("min-w-0 truncate", status === "done" && "text-muted-foreground")}>{name}</span>
+        {marks}
+      </>
+    );
+  }
   return (
     <>
-      <SportMark type={assignment.workout.type} />
-      <span className="min-w-0">
-        <span className={cn("block truncate", status === "done" && "line-through")}>
-          {assignment.athlete.displayName.split(" ")[0]}
-        </span>
-        {detailed && <span className="line-clamp-2 block whitespace-normal text-[11px] leading-snug text-muted-foreground">{assignment.workout.name}</span>}
+      <span className="flex h-5 w-full min-w-0 items-center gap-1.5">
+        <SportMark type={assignment.workout.type} />
+        <span className={cn("min-w-0 truncate text-xs", open && "font-semibold", status === "done" && "text-muted-foreground")}>{name}</span>
+        {marks}
       </span>
-      <span className="ml-auto flex shrink-0 items-center gap-1">
-        {assignment.athleteNotes && <MessageSquareText className="h-3 w-3 text-primary" aria-label={t.admin.results.note} />}
-        <StatusIcon status={status} />
-      </span>
+      {open ? (
+        <span className="w-full break-words pt-1 text-xs font-semibold leading-tight">{assignment.workout.name}</span>
+      ) : (
+        <span className="sr-only">{assignment.workout.name}</span>
+      )}
     </>
   );
 }
 
 const chipClass = (assignment: AssignmentWithDetails, detailed?: boolean) =>
   cn(
-    "w-full text-left text-xs px-1.5 py-0.5 rounded-full truncate flex items-center gap-1",
-    detailed && "gap-2 rounded-xl px-2 py-1.5",
+    "flex w-full text-left",
+    detailed ? "flex-col !rounded-[14px] px-1.5 py-1" : "items-center gap-1.5 !rounded-full px-1.5 py-0.5 text-xs",
     athleteChipClass,
-    statusOf(assignment) === "done" && "opacity-60",
-    statusOf(assignment) === "skipped" && "border border-dashed border-destructive-ink/60 opacity-80"
+    statusOf(assignment) === "done" && "opacity-75"
   );
 
 /** Planned and missed sessions can be dragged to another day; what was done stays put */
 const DayChip = forwardRef<HTMLButtonElement, {
   assignment: AssignmentWithDetails;
-  detailed?: boolean;
   color?: AthleteColor;
   onClick: () => void;
-} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color" | "onClick">>(function DayChip({ assignment, detailed, color, onClick, ...rest }, ref) {
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color" | "onClick">>(function DayChip({ assignment, color, onClick, ...rest }, ref) {
   const { setNodeRef, listeners, isDragging } = useDraggable({
     id: assignment.id,
     disabled: !!assignment.completedAt || !!assignment.selfLogged,
@@ -169,12 +189,56 @@ const DayChip = forwardRef<HTMLButtonElement, {
       }}
       onClick={onClick}
       style={athleteColorVars(color)}
-      className={cn(chipClass(assignment, detailed), isDragging && "opacity-30")}
+      className={cn(chipClass(assignment), isDragging && "opacity-30")}
     >
-      <ChipBody assignment={assignment} detailed={detailed} />
+      <ChipBody assignment={assignment} />
     </button>
   );
 });
+
+/** A workout of the week. A tap makes the card grow in its place, with what there is to know; from there it opens. */
+function WeekCard({ assignment, color, open, onToggle, onOpen }: {
+  assignment: AssignmentWithDetails;
+  color?: AthleteColor;
+  open: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+}) {
+  const { t, language } = useLanguage();
+  const { setNodeRef, listeners, isDragging } = useDraggable({
+    id: assignment.id,
+    disabled: !!assignment.completedAt || !!assignment.selfLogged,
+  });
+  const { workout, rpe, athleteNotes } = assignment;
+  const item = useMemo(() => libraryItems([workout], libraryLabels(t), language === "pt" ? "pt-BR" : "en")[0], [workout, t, language]);
+  const facts =
+    workout.type === "strength"
+      ? [t.admin.assign.exercisesCount.replace("{{n}}", String(workout.exercises?.length ?? 0))]
+      : [item?.total, item?.summary].filter((x, n, all) => x && x !== workout.name && all.indexOf(x) === n);
+  return (
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      style={athleteColorVars(color)}
+      className={cn(chipClass(assignment, true), "!gap-0", open && "opacity-100", isDragging && "opacity-30")}
+    >
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full flex-col gap-0.5 rounded-xl text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+        <ChipBody assignment={assignment} detailed open={open} />
+      </button>
+      <div className={cn("grid w-full motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200", open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0")}>
+        <div className="min-h-0 overflow-hidden" inert={!open}>
+          <div className="space-y-1.5 pt-2 text-xs leading-snug text-muted-foreground">
+            {facts.map((fact) => <p key={fact} className="break-words">{fact}</p>)}
+            {rpe !== undefined && <p>{t.admin.results.effort}: {t.admin.results.effortValue.replace("{{n}}", String(rpe))}</p>}
+            {athleteNotes && <p className="line-clamp-5 break-words italic text-foreground">“{athleteNotes}”</p>}
+            {/* Only then: a glass per closed card would be drawn for nothing */}
+            {open && <GlassButton size="sm" className="w-full" onClick={onOpen}>{t.admin.workoutEditor.fixAction}</GlassButton>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface PhoneMonthProps {
   days: Date[];
@@ -325,6 +389,9 @@ interface CalendarDayProps {
   onEmptyCellClick: (date: Date) => void;
 }
 
+/** Forty glasses side by side: a quiet line, and no shadow of their own */
+const DAY_RIM = { borderColor: "#000000", borderAlpha: 0.1, dark: { borderColor: "#ffffff", borderAlpha: 0.26 } };
+
 const CalendarDay = ({
   date,
   currentMonth,
@@ -337,11 +404,12 @@ const CalendarDay = ({
   const { t, language } = useLanguage();
   const isCurrentMonth = isSameMonth(date, currentMonth);
   const isTodayDate = isToday(date);
-  const isWeekendDay = isWeekend(date);
   const dayAssignments = assignments.filter((a) =>
     isSameDay(a.scheduledDate, date)
   );
 
+  // Week: the one card of this day that is open
+  const [openId, setOpenId] = useState<string | null>(null);
   const { setNodeRef, isOver } = useDroppable({ id: toDayString(date) });
   // A month cell holds three rows: with more workouts, the third row is the "+N" button
   const maxVisible = detailed || dayAssignments.length <= 3 ? dayAssignments.length : 2;
@@ -349,16 +417,21 @@ const CalendarDay = ({
   const hiddenCount = dayAssignments.length - maxVisible;
 
   return (
-    <div
-      ref={setNodeRef}
-      className={cn(
-        "min-h-[120px] border border-border p-1 relative group md:flex md:min-h-0 md:flex-col md:overflow-hidden",
-        !isCurrentMonth && "bg-muted/30",
-        isWeekendDay && isCurrentMonth && "bg-muted/10",
-        isTodayDate && "bg-primary/5 ring-2 ring-primary ring-inset",
-        isOver && "bg-primary/15"
-      )}
+    <GlassCard
+      {...({ ref: setNodeRef } as object)}
+      tint={1}
+      optics={DAY_RIM}
+      className="glass-tone group relative flex min-h-0 min-w-0 flex-col rounded-[18px] p-1.5 [&>span[aria-hidden]]:!shadow-none"
     >
+      {/* What sets this day apart lies on the glass, under what is written on it */}
+      <i
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-[1] rounded-[inherit]",
+          !isCurrentMonth && "bg-background/45",
+          isTodayDate && "bg-primary/10 ring-2 ring-primary ring-inset",
+          isOver && "bg-primary/20"
+        )}
+      />
       {/* Date number */}
       <div className="flex shrink-0 items-center justify-between">
         <span
@@ -385,18 +458,28 @@ const CalendarDay = ({
       </div>
 
       {/* Assignments */}
-      <ScrollArea className="h-[calc(100%-32px)] md:h-auto md:min-h-0 md:flex-1">
-        <div className="space-y-1 pr-2">
+      <div className={cn("min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]", detailed ? "space-y-1" : "space-y-0.5")}>
           {visibleAssignments.map((assignment) => {
             const isCompleted = !!assignment.completedAt;
             const status = statusOf(assignment);
 
+            if (detailed) {
+              return (
+                <WeekCard
+                  key={assignment.id}
+                  assignment={assignment}
+                  color={athleteColors.get(assignment.athleteId)}
+                  open={openId === assignment.id}
+                  onToggle={() => setOpenId(openId === assignment.id ? null : assignment.id)}
+                  onOpen={() => onAssignmentClick(assignment)}
+                />
+              );
+            }
             return (
               <Tooltip key={assignment.id}>
                 <TooltipTrigger asChild>
                   <DayChip
                     assignment={assignment}
-                    detailed={detailed}
                     color={athleteColors.get(assignment.athleteId)}
                     onClick={() => onAssignmentClick(assignment)}
                   />
@@ -480,9 +563,8 @@ const CalendarDay = ({
               </PopoverContent>
             </Popover>
           )}
-        </div>
-      </ScrollArea>
-    </div>
+      </div>
+    </GlassCard>
   );
 };
 
@@ -771,7 +853,7 @@ const AdminCalendar = () => {
     <AdminLayout>
       <div className="flex flex-col md:h-full">
         {/* Header */}
-        <div className="@container z-10 px-4 pb-3 pt-2 md:sticky md:top-0 md:border-b md:bg-background md:py-3">
+        <div className="@container z-10 px-4 pb-3 pt-2 md:shrink-0 md:py-3">
           {/* Where you are on the left, what you're looking at on the right.
               One line from md up: when it gets tight, words go before anything wraps */}
           <div className="flex items-center gap-2 md:gap-1.5 @3xl:md:gap-2">
@@ -869,7 +951,7 @@ const AdminCalendar = () => {
         {createPortal(
         <DragOverlay dropAnimation={null}>
           {dragged && (
-            <div style={athleteColorVars(athleteColors.get(dragged.athleteId))} className={cn(chipClass(dragged, byWeek), "shadow-lg")}>
+            <div style={athleteColorVars(athleteColors.get(dragged.athleteId))} className={cn(chipClass(dragged, byWeek), "shadow-lg backdrop-blur-md")}>
               <ChipBody assignment={dragged} detailed={byWeek} />
             </div>
           )}
@@ -898,7 +980,7 @@ const AdminCalendar = () => {
         <GlassFab hideFrom="md" label={t.admin.dashboard.assign} onClick={() => handleEmptyCellClick(phoneDay)} />
 
         {/* Legend: the chip says who, the dot says which sport */}
-        <div className="hidden border-t bg-background px-4 py-2 md:block md:shrink-0">
+        <div className="hidden px-4 pb-3 pt-1 md:block md:shrink-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm md:text-xs">
             {(["swimming", "cycling", "running", "strength"] as WorkoutType[]).map((type) => (
               <span key={type} className="flex items-center gap-1.5">
@@ -916,7 +998,7 @@ const AdminCalendar = () => {
                 </span>
               ))}
             <span className="flex items-center gap-1 text-muted-foreground">
-              <Check className="h-3 w-3" />
+              <Check className="h-3 w-3 text-success-ink" />
               {t.admin.calendar.legend.completed}
             </span>
             {(["skipped", "late"] as const).map((status) => (

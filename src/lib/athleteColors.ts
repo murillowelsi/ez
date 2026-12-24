@@ -68,9 +68,9 @@ export const athleteColorVars = (color?: AthleteColor): CSSProperties =>
     ? { "--ah": color.hue, "--as": `${color.saturation}%`, "--al": `${color.lightness}%` }
     : { "--ah": 0, "--as": "0%", "--al": "60%" }) as CSSProperties;
 
-// One solid block in the athlete's colour: no border or stripe, which read as a card behind a card
+// A light wash of the athlete's colour over the glass: no border or stripe, which read as a card behind a card
 export const athleteChipClass =
-  "text-foreground bg-[hsl(var(--ah)_var(--as)_90%)] dark:bg-[hsl(var(--ah)_var(--as)_22%)]";
+  "text-foreground bg-[hsl(var(--ah)_var(--as)_var(--al)/0.14)] dark:bg-[hsl(var(--ah)_var(--as)_var(--al)/0.24)]";
 
 /** Solid accent color, e.g. for icons. */
 export const athleteAccentTextClass = "text-[hsl(var(--ah)_var(--as)_var(--al))]";

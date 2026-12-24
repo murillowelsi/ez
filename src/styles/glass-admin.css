@@ -92,9 +92,8 @@ body.ez-glass main :is(.sticky, .fixed):is(.bg-background, [class*="bg-backgroun
   backdrop-filter: blur(20px) saturate(1.6);
 }
 
-/* Month grid: soft separate tiles instead of a ruled table */
-body.ez-glass .ez-month .grid-cols-7 { gap: 4px; margin-bottom: 4px; }
-body.ez-glass .ez-month .border { border-radius: 14px; border-color: var(--ez-edge); }
+/* Month grid: separate glass tiles */
+body.ez-glass .ez-month .grid-cols-7 { gap: 6px; margin-bottom: 6px; }
 
 /*
  * Desktop: the content is one panel with the sidebar's top, bottom and corners.
@@ -121,4 +120,4 @@ body.ez-glass .ez-month .border { border-radius: 14px; border-color: var(--ez-ed
     min-height: 0;
   }
 }
-body.ez-glass .ez-month .grid-cols-7 > div.border { border-radius: 12px; }
+

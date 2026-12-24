@@ -1,10 +1,11 @@
+import { RaceIcon } from "@/components/icons/sport-icons";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { AthleteEvent } from "@/types/athleteEvent";
 import { eventCountdown } from "@/utils/eventCountdown";
 import { differenceInCalendarDays } from "date-fns";
-import { Flag, Target, Trophy, Sparkles, ChevronRight } from "lucide-react";
+import { Target, Trophy, Sparkles, ChevronRight } from "lucide-react";
 import { formatDate } from "@/lib/dates";
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 }
 
 const typeIcon = {
-  race: Flag,
+  race: RaceIcon,
   test: Target,
   milestone: Trophy,
   other: Sparkles,

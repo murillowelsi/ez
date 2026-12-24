@@ -38,6 +38,13 @@ export const StrengthIcon = createLucideIcon("EzStrength", [
   ["path", { d: "M11 16 L8 18.4 L8.4 22.6 M13 16 L16 18.4 L15.6 22.6", strokeWidth: "2.4", key: "legs" }],
 ]);
 
+/** The finish flag: races and other dates an athlete trains for. Source: docs/design/icons/events.vectorcraft */
+export const RaceIcon = createLucideIcon("EzRace", [
+  ["path", { d: "M4.6 2.4 L4.6 22", strokeWidth: "2.2", key: "pole" }],
+  ["path", { d: "M4.6 3.6 C7.8 2 10.6 2.4 13 3.6 C15.6 4.8 18.4 4.8 21.2 3.6 L21.2 13.2 C18.4 14.4 15.6 14.4 13 13.2 C10.6 12 7.8 11.6 4.6 13.2", strokeWidth: "1.8", key: "flag" }],
+  ["path", { d: "M4.6 3.6 C7.8 2 10.6 2.4 13 3.6 L13 8.4 C10.6 7.2 7.8 6.8 4.6 8.4 Z M13 8.4 C15.6 9.6 18.4 9.6 21.2 8.4 L21.2 13.2 C18.4 14.4 15.6 14.4 13 13.2 Z", fill: "currentColor", stroke: "none", key: "checks" }],
+]);
+
 const BY_TYPE: Record<string, LucideIcon> = {
   running: RunIcon,
   cycling: BikeIcon,

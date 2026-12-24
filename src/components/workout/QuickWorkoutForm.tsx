@@ -10,6 +10,7 @@ import { findSameWorkout, quickStages, type QuickShape } from "@/utils/quickWork
 import { libraryTitle } from "@/utils/workoutLibrary";
 import { Dumbbell } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
+import { EditorNotes } from "./EditorChrome";
 import { QuickStages } from "./QuickStages";
 
 const SPORTS: WorkoutType[] = ["running", "cycling", "swimming", "strength"];
@@ -95,18 +96,24 @@ export function QuickWorkoutForm({ draft, onChange, suggestedName, library, onUs
         </div>
       ) : (
         <>
-          <QuickStages sport={draft.type} stages={draft.stages} onChange={(stages) => set({ stages })} />
-
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="space-y-1.5">
-              <label htmlFor="quick-name" className="text-sm font-medium">{tq.name}</label>
-              <Input id="quick-name" value={draft.name} placeholder={suggestedName} onChange={(e) => set({ name: e.target.value })} />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="quick-notes" className="text-sm font-medium">{tq.notes}</label>
-              <Input id="quick-notes" value={draft.notes ?? ""} placeholder={tq.notesPlaceholder} onChange={(e) => set({ notes: e.target.value })} />
-            </div>
+          {/* Name, note and steps: the same fields, in the same order, as the full editor */}
+          <div className="grid items-start gap-3 md:grid-cols-2">
+            <Input
+              aria-label={tq.name}
+              value={draft.name}
+              placeholder={suggestedName}
+              onChange={(e) => set({ name: e.target.value })}
+              className="font-semibold"
+            />
+            <EditorNotes value={draft.notes ?? ""} onChange={(notes) => set({ notes })} />
           </div>
+
+          <QuickStages
+            sport={draft.type}
+            stages={draft.stages}
+            onChange={(stages) => set({ stages })}
+            action={!draft.basedOn && <Button type="button" variant="outline" onClick={onFullEditor}>{tq.fullEditor}</Button>}
+          />
 
           <div className="rounded-2xl bg-foreground/5 p-3">
             <label className="flex items-center justify-between gap-3">
@@ -123,12 +130,6 @@ export function QuickWorkoutForm({ draft, onChange, suggestedName, library, onUs
               </div>
             )}
           </div>
-
-          {!draft.basedOn && (
-            <button type="button" onClick={onFullEditor} className="min-h-9 text-sm font-medium text-primary hover:underline">
-              {tq.fullEditor}
-            </button>
-          )}
         </>
       )}
     </div>

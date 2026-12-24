@@ -1,5 +1,5 @@
+import { RaceIcon } from "@/components/icons/sport-icons";
 import { format, isSameDay } from "date-fns";
-import { Flag } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/dates";
@@ -79,7 +79,7 @@ export function MonthGrid({ days, selected, onSelect, raceDays }: Props) {
                   );
                 })}
               </span>
-              {race && <Flag aria-hidden className="absolute right-1 top-1 h-3 w-3 text-sport-strength" />}
+              {race && <RaceIcon aria-hidden className="absolute right-1 top-1 h-3 w-3 text-sport-strength" />}
             </button>
           );
         })}
@@ -90,7 +90,7 @@ export function MonthGrid({ days, selected, onSelect, raceDays }: Props) {
         <Legend dot="bg-foreground/70 opacity-55">{tc.legend.partial}</Legend>
         <Legend dot="border-[1.5px] border-destructive-ink">{tc.legend.missed}</Legend>
         <span className="inline-flex items-center gap-1">
-          <Flag className="h-3 w-3 text-sport-strength" aria-hidden />
+          <RaceIcon className="h-3 w-3 text-sport-strength" aria-hidden />
           {tc.legend.race}
         </span>
       </p>

@@ -4,11 +4,11 @@
  * lists that take the remaining height.
  */
 import { GlassButton } from "@/components/liquid-glass";
-import { Check, ChevronRight, Flag, MessageCircle, CalendarPlus, MessageSquareQuote, Send, Users } from "lucide-react";
+import { Check, ChevronRight, MessageCircle, CalendarPlus, MessageSquareQuote, Send, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { SportIcon } from "@/components/icons/sport-icons";
+import { SportIcon, RaceIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
 import type { AttentionItem, AttentionReason } from "./AttentionList";
 import { useAuth } from "@/contexts/AuthContext";
@@ -195,7 +195,7 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
         <ul className="flex h-full max-h-44 flex-col justify-center overflow-y-auto rounded-[inherit]">
           {races.map((r) => (
             <li key={r.eventId} className={ROW}>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sport-strength/15 text-sport-strength"><Flag className="h-5 w-5" /></span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sport-strength/15 text-sport-strength"><RaceIcon className="h-5 w-5" /></span>
               <Link to={`/admin/athletes/${r.athleteId}?tab=events`} className="min-w-0 flex-1 text-[15px] after:absolute after:inset-0">
                 {(r.days === 0 ? tv.raceToday : tv.raceNotice).replace("{{name}}", athleteName(r.athleteId)).replace("{{race}}", r.title).replace("{{n}}", String(r.days))}
               </Link>

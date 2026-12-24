@@ -5,7 +5,7 @@ import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import LogExtraWorkoutSheet from "@/components/athlete/LogExtraWorkoutSheet";
 import { WeekStrip } from "@/components/athlete/WeekStrip";
 import { MonthGrid } from "@/components/athlete/MonthGrid";
-import { SportIcon } from "@/components/icons/sport-icons";
+import { SportIcon, RaceIcon } from "@/components/icons/sport-icons";
 import { sportKey } from "@/components/timeline/sport";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -32,7 +32,7 @@ import {
   startOfDay,
   startOfWeek,
 } from "date-fns";
-import { ChevronLeft, ChevronRight, Flag, Play, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CalendarSkeleton } from "@/components/feedback/skeletons";
@@ -283,7 +283,7 @@ function DaySection({
           >
             <Link to={`/athlete/events/${race.id}`} className="flex items-center gap-3 p-4">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sport-strength/15 text-sport-strength">
-              <Flag className="h-5 w-5" aria-hidden />
+              <RaceIcon className="h-5 w-5" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold">{race.title}</span>

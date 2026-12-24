@@ -15,7 +15,7 @@ import { modalityColors } from "@/utils/modalityColors";
 import { autoName, copyStages, findSameWorkout, isComplete, quickStages } from "@/utils/quickWorkout";
 import { libraryItems, libraryTitle, matchesSearch, type LibraryItem } from "@/utils/workoutLibrary";
 import { libraryLabels, workoutLabels } from "@/utils/workoutLabels";
-import { ChevronRight, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Library, Plus, Search, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { WorkoutTypeTabs } from "@/components/admin/WorkoutTypeTabs";
@@ -295,8 +295,8 @@ export const CalendarAssignDialog = ({
             onValueChange={setSource}
             className="!flex w-full [&>[role=radio]]:flex-1"
             options={[
-              { value: "quick", label: tq.tabQuick },
-              { value: "library", label: tq.tabLibrary },
+              { value: "quick", label: <span className="flex items-center gap-2"><Plus className="h-4 w-4" aria-hidden />{tq.tabQuick}</span> },
+              { value: "library", label: <span className="flex items-center gap-2"><Library className="h-4 w-4" aria-hidden />{tq.tabLibrary}</span> },
             ]}
           />
         </div>
