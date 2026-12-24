@@ -1,6 +1,7 @@
-import { GlassActionBar } from "@/components/glass/GlassActionBar";
+import { GlassCard, GlassTabs } from "@/components/liquid-glass";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { startTransition, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export interface GlassTabItem {
@@ -18,31 +19,108 @@ interface GlassTabBarProps {
   className?: string;
 }
 
-/** The phone's bottom bar: the same component as the top bar's actions, one item per page */
+/*
+ * Every page mounts its own layout, which would cut the lens off halfway through its slide.
+ * So the page only says which bar it wants, and one bar (GlassTabBarHost, in App) stays put.
+ */
+let shown: GlassTabBarProps | null = null;
+let hideTimer = 0;
+const listeners = new Set<() => void>();
+const show = (next: GlassTabBarProps | null) => {
+  shown = next;
+  listeners.forEach((listener) => listener());
+};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+/** The phone's bottom bar, asked for by a page's layout */
 export function GlassTabBar({ items, label, className }: GlassTabBarProps) {
+  // Icons are components, so they are left out of the comparison
+  const key = JSON.stringify([items.map((i) => [i.href, i.label, i.exact, i.badge]), label, className]);
+  useLayoutEffect(() => {
+    clearTimeout(hideTimer);
+    show({ items, label, className });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for the props
+  }, [key]);
+  // A layout effect too: its cleanup runs before the next page's bar asks to stay
+  useLayoutEffect(
+    () => () => {
+      hideTimer = window.setTimeout(() => show(null), 60);
+    },
+    []
+  );
+  return null;
+}
+
+/** The bar itself: icon over name, and the kit's glass lens sliding to the open page */
+export function GlassTabBarHost() {
+  const bar = useSyncExternalStore(subscribe, () => shown);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t } = useLanguage();
-  const current = items.find((item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)));
+  // The tab just tapped, until its page is up: the lens leaves at once instead of waiting for the page
+  const [tapped, setTapped] = useState<string | null>(null);
+  useEffect(() => setTapped(null), [pathname]);
+  if (!bar) return null;
+
+  const { items, className } = bar;
+  const label = bar.label ?? t.common.mainNavigation;
+  const current = items.find((item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)))?.href ?? null;
+  const value = tapped ?? current;
 
   return (
     <nav
-      aria-label={label ?? t.common.mainNavigation}
-      className={cn("fixed inset-x-0 z-50 flex justify-center", className)}
-      style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      aria-label={label}
+      className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4", className)}
+      // Tapping the open tab from one of its subpages goes back to it
+      onClick={(e) => {
+        const href = (e.target as Element).closest('[role="radio"]')?.querySelector<HTMLElement>("[data-href]")?.dataset.href;
+        if (href && href === current && href !== pathname) navigate(href);
+      }}
     >
-      <GlassActionBar
-        large
-        label={label ?? t.common.mainNavigation}
-        value={current?.href ?? null}
-        items={items.map((item) => ({
-          id: item.href,
-          label: item.label,
-          icon: item.icon,
-          badge: item.badge || undefined,
-          onSelect: () => navigate(item.href),
-        }))}
-      />
+      {/* The page fades out behind the bar instead of showing through around it */}
+      <div aria-hidden className="absolute inset-x-0 -top-6 bottom-0 bg-linear-to-t from-background from-25% to-transparent" />
+      <GlassCard
+        material="clear"
+        tint={0.82}
+        blur={14}
+        className="tab-bar-glass pointer-events-auto relative mx-auto max-w-[420px] rounded-full p-1"
+        style={{ marginBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <GlassTabs
+          aria-label={label}
+          value={value}
+          onValueChange={(href) => {
+            setTapped(href === current ? null : href);
+            startTransition(() => navigate(href));
+          }}
+          highlightClassName="bg-black/[0.07] dark:bg-white/[0.13]"
+          className="!flex w-full !gap-0 !bg-transparent !p-0 [&>[role=radio]]:!h-14 [&>[role=radio]]:min-w-0 [&>[role=radio]]:flex-1 [&>[role=radio]]:!px-0 [&>[role=radio]]:text-foreground/85 [&>[role=radio][aria-checked=true]]:!text-primary-ink"
+          options={items.map((item) => {
+            const open = item.href === value;
+            return {
+              value: item.href,
+              "aria-label": item.badge ? `${item.label}, ${item.badge}` : item.label,
+              label: (
+                <span data-href={item.href} className="flex flex-col items-center gap-1">
+                  <span className="relative">
+                    {/* Filled when open; as attributes, because the lens redraws the icon without its classes */}
+                    <item.icon className="!size-6" strokeWidth={open ? 2.2 : 1.9} fill={open ? "currentColor" : "none"} fillOpacity={0.28} aria-hidden />
+                    {!!item.badge && (
+                      <span className="absolute -right-2.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+                        {item.badge > 9 ? "9+" : item.badge}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[11px] font-semibold leading-none">{item.label}</span>
+                </span>
+              ),
+            };
+          })}
+        />
+      </GlassCard>
     </nav>
   );
 }

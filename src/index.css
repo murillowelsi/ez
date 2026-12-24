@@ -809,6 +809,15 @@ html[data-glass-app] [data-glass-host][role="toolbar"],
 html[data-glass-app] .glass-grey {
   --glass-tint: #ececf0;
 }
+/* The bottom bar: near the page's own colour, so the open tab is what stands out */
+.tab-bar-glass,
+html[data-glass-app] .tab-bar-glass {
+  --glass-tint: #ffffff;
+}
+.dark .tab-bar-glass,
+html.dark[data-glass-app] .tab-bar-glass {
+  --glass-tint: #2a2a2d;
+}
 .dark button[data-glass-host],
 .dark [data-glass-host][role="toolbar"],
 .dark .glass-grey,

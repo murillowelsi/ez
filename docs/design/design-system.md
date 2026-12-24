@@ -197,7 +197,7 @@ As animações de entrada do site (`fade-in`, `slide-up`, 0,6 s) passam para 350
 |---|---|
 | Atleta, avançar (lista → detalhe) | entrada: `x 24px → 0` + fade, 280 ms `ease-standard`. A tela de trás faz fade até 0,6 |
 | Atleta, voltar | o inverso, 200 ms `ease-exit` |
-| Trocar aba na barra inferior | crossfade de 150 ms, sem deslize (as abas são irmãs, não uma pilha) |
+| Trocar aba na barra inferior | a lente de vidro desliza até a aba no toque (`GlassTabBarHost`, uma barra só, fixa acima das páginas); a página troca sem deslize |
 | Sheet ou drawer | sobe de baixo, 280 ms. Ao fechar, 200 ms. Pode ser arrastado (vaul já faz) |
 | Dialog | fade + `scale 0.96 → 1`, 200 ms |
 | Coach (desktop) | fade de 150 ms no conteúdo. A navegação lateral não anima |

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { AppToaster } from "@/components/glass/AppToaster";
+import { GlassTabBarHost } from "@/components/glass/GlassTabBar";
 import ConsentBanner from "@/components/ConsentBanner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -300,6 +301,7 @@ const App = () => (
                 {/* Catch-all 404 */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <GlassTabBarHost />
             </BrowserRouter>
             </TimelineActionsProvider>
             </TopBarMenuProvider>
