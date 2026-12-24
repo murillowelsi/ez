@@ -1,7 +1,8 @@
 /**
  * ResponsiveConfirm: every yes/no question of the app.
  * - Desktop (md+): centred panel; Phone: sheet from the bottom
- * No X: Cancel is the way out. The rules are in docs/design/sheets-and-dialogs.md.
+ * No X: Cancel is the way out. Only a question with a second answer (`alternative`) has the X, in
+ * the place of Cancel, so there are never more than two buttons. The rules are in docs/design/sheets-and-dialogs.md.
  *
  * Usage:
  *   <ResponsiveConfirm
@@ -15,6 +16,7 @@
  *     onConfirm={handleDelete}
  *   />
  */
+import { CloseButton } from "@/components/CloseButton";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { ModalActions } from "@/components/ui/modal-actions";
@@ -61,10 +63,7 @@ export function ResponsiveConfirm({
 
   const actions = (
     <ModalActions className="mt-5">
-      <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-        {cancelLabel ?? t.common.cancel}
-      </Button>
-      {alternative && (
+      {alternative ? (
         <Button
           type="button"
           variant="outline"
@@ -74,6 +73,10 @@ export function ResponsiveConfirm({
         >
           {alternative.label}
         </Button>
+      ) : (
+        <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
+          {cancelLabel ?? t.common.cancel}
+        </Button>
       )}
       <Button type="button" variant={destructive ? "destructive" : "default"} onClick={onConfirm} disabled={loading}>
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -82,13 +85,20 @@ export function ResponsiveConfirm({
     </ModalActions>
   );
 
+  const close = alternative && (
+    <CloseButton className="shrink-0" onClick={() => onOpenChange(false)} disabled={loading} aria-label={cancelLabel ?? t.common.cancel} />
+  );
+
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange} onAnimationEnd={onAnimationEnd} shouldScaleBackground={false}>
         <DrawerContent>
           <GlassUIContext.Provider value={true}>
             <div className="p-4 pb-5">
-              <DrawerTitle className="leading-snug">{title}</DrawerTitle>
+              <div className="flex items-center justify-between gap-3">
+                <DrawerTitle className="leading-snug">{title}</DrawerTitle>
+                {close}
+              </div>
               <DrawerDescription className="mt-1.5">{description}</DrawerDescription>
               {actions}
             </div>
@@ -108,7 +118,10 @@ export function ResponsiveConfirm({
         >
           <GlassUIContext.Provider value={true}>
             <GlassCard tint={0.92} blur={24} className="rounded-[28px] p-5">
-              <AlertDialog.Title className="text-lg font-semibold leading-snug tracking-tight">{title}</AlertDialog.Title>
+              <div className="flex items-center justify-between gap-3">
+                <AlertDialog.Title className="text-lg font-semibold leading-snug tracking-tight">{title}</AlertDialog.Title>
+                {close}
+              </div>
               <AlertDialog.Description className="mt-1.5 text-sm text-muted-foreground">{description}</AlertDialog.Description>
               {actions}
             </GlassCard>
