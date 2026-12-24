@@ -300,7 +300,7 @@
       "catalog": "Catálogo",
       "catalogUnavailable": "Não foi possível carregar o catálogo de exercícios.",
       "retry": "Tentar de novo",
-      "catalogCount": "{{n}} exercício(s)",
+      "catalogCount": "{{n}} {{n|exercício|exercícios}}",
       "showMore": "Mostrar mais",
       "catalogSource": "Catálogo: free-exercise-db (domínio público). Ao adicionar, o exercício e as fotos são copiados para a sua biblioteca.",
       "myLibrary": "Minha Biblioteca",
@@ -344,7 +344,7 @@
     },
     "deleteDialog": {
       "deleteExercise": "Excluir Exercício",
-      "confirmDelete": "Tem certeza que deseja excluir \"{{name}}\"? Esta ação não pode ser desfeita."
+      "confirmDelete": "“{{name}}” sai da sua biblioteca. Não dá para desfazer."
     },
     "toast": {
       "exerciseCreated": "Exercício criado",
@@ -615,7 +615,7 @@
       "skippedExercise": "não feito",
       "notLogged": "sem registro",
       "setsSummary": "{{done}}/{{total}} séries",
-      "records": "{{n}} recorde(s) pessoal(is)",
+      "records": "{{n}} {{n|recorde pessoal|recordes pessoais}}",
       "volume": "Volume",
       "time": "Tempo",
       "completion": "Conclusão"
@@ -627,20 +627,20 @@
       "selectAll": "Selecionar todos",
       "clearAll": "Limpar",
       "noAthletes": "Nenhum atleta encontrado",
-      "selectedCount": "{{n}} selecionado(s)",
+      "selectedCount": "{{n}} {{n|selecionado|selecionados}}",
       "dates": "Dias",
       "datesHint": "Toque em um ou mais dias no calendário",
       "noDates": "Nenhum dia escolhido",
       "repeat": "Repetir toda semana",
       "repeatFor": "por",
       "weeks": "semanas",
-      "summary": "{{workouts}} treino(s): {{athletes}} atleta(s) × {{days}} dia(s)",
+      "summary": "{{workouts}} {{workouts|treino|treinos}}: {{athletes}} {{athletes|atleta|atletas}} × {{days}} {{days|dia|dias}}",
       "submit": "Atribuir",
       "cancel": "Cancelar",
       "back": "Voltar",
       "resultTitle": "Treino atribuído",
-      "resultCreated": "{{n}} atribuição(ões) criada(s).",
-      "resultSkipped": "{{n}} já estava(m) agendada(s) e foi(ram) ignorada(s).",
+      "resultCreated": "{{n}} {{n|treino atribuído|treinos atribuídos}}.",
+      "resultSkipped": "{{n}} já {{n|estava|estavam}} no dia.",
       "resultNothing": "Nada novo: todos já estavam agendados nesses dias.",
       "error": "Não foi possível atribuir o treino.",
       "loadError": "Não foi possível carregar os atletas.",
@@ -653,9 +653,9 @@
       "createNew": "Criar novo treino",
       "searchWorkouts": "Buscar treino…",
       "noWorkouts": "Nenhum treino encontrado",
-      "workoutsCount": "{{n}} treino(s)",
-      "exercisesCount": "{{n}} exercício(s)",
-      "stagesCount": "{{n}} etapa(s)",
+      "workoutsCount": "{{n}} {{n|treino|treinos}}",
+      "exercisesCount": "{{n}} {{n|exercício|exercícios}}",
+      "stagesCount": "{{n}} {{n|etapa|etapas}}",
       "pastDate": "inclui dias passados",
       "assignNowTitle": "Treino salvo",
       "assignNow": "Atribuir agora"
@@ -724,8 +724,8 @@
     },
     "dashboard": {
       "attention": {
-        "overdue": "{{n}} atrasado(s)",
-        "skipped": "{{n}} não feito(s)",
+        "overdue": "{{n}} {{n|atrasado|atrasados}}",
+        "skipped": "{{n}} {{n|não feito|não feitos}}",
         "highEffort": "Esforço {{n}}/10",
         "noPlan": "Nada nos próximos 7 dias",
         "plan": "Planejar",
@@ -799,7 +799,7 @@
         "reminderText": "Oi, {{name}}! Hoje tem {{workout}}. Conseguiu encaixar? Se precisar ajustar, me avisa.",
         "noWorkoutToday": "Nenhum treino hoje",
         "tomorrow": "Amanhã",
-        "tomorrowLine": "{{name}} · {{n}} atleta(s)",
+        "tomorrowLine": "{{name}} · {{n}} {{n|atleta|atletas}}",
         "view": "Ver",
         "thisWeek": "Esta semana",
         "calendar": "Calendário",
@@ -807,7 +807,7 @@
         "openDay": "Abrir {{day}} no Calendário",
         "raceNotice": "{{name}} · {{race}} em {{n}} dias",
         "raceToday": "{{name}} · {{race}} hoje",
-        "testimonialNotice": "{{n}} depoimento(s) para revisar",
+        "testimonialNotice": "{{n}} {{n|depoimento|depoimentos}} para revisar",
         "review": "Revisar"
       }
     },
@@ -916,13 +916,13 @@
         "description": "Crie seu primeiro treino para começar."
       },
       "delete": {
-        "descriptionPending": "Excluir “{{name}}”? {{pending}} atribuição(ões) ainda não feita(s) também serão removidas dos atletas.",
-        "descriptionArchive": "“{{name}}” sai da biblioteca. {{pending}} atribuição(ões) não feita(s) serão removidas; {{completed}} sessão(ões) concluída(s) continuam no histórico dos atletas.",
+        "descriptionPending": "“{{name}}” sai da biblioteca e de {{pending}} {{pending|dia|dias}} no calendário dos atletas.",
+        "descriptionArchive": "“{{name}}” sai da biblioteca, e os dias ainda não feitos saem dos calendários. O que os atletas já fizeram continua no histórico.",
         "title": "Excluir Treino",
         "description": "Tem certeza que quer excluir \"{{name}}\"?"
       },
       "toast": {
-        "archivedDescription": "Removido da biblioteca. {{completed}} sessão(ões) concluída(s) continuam no histórico dos atletas.",
+        "archivedDescription": "O que os atletas já fizeram continua no histórico.",
         "loadError": "Erro ao carregar treinos.",
         "deleted": "Treino excluído",
         "deletedDescription": "O treino e suas atribuições foram excluídos permanentemente.",
@@ -943,9 +943,11 @@
       "exercisesCountOne": "1 exercício",
       "noResults": {
         "title": "Nada encontrado",
-        "description": "Tente outra palavra ou outro esporte."
+        "description": "Tente outra palavra."
       },
-      "identicalHint": "Mesmo nome e mesmo conteúdo. Fique com um e exclua os outros."
+      "identicalHint": "Mesmo nome e mesmo conteúdo. Fique com um e exclua os outros.",
+      "seeAll": "Ver todos",
+      "seeLess": "Ver menos"
     },
     "userForm": {
       "createTitle": "Criar Novo Usuário",
@@ -963,7 +965,7 @@
         "admin": "Acesso total para gerir usuários e a equipe",
         "athlete": "Acesso ao painel do atleta"
       },
-      "editNote": "O email e a senha não podem ser alterados aqui. Contate o administrador do sistema.",
+      "editNote": "O email e a senha não mudam por aqui.",
       "createButton": "Criar Usuário",
       "updateButton": "Atualizar Usuário",
       "toast": {
@@ -986,7 +988,7 @@
       "repeatCount": "Repetições",
       "stagesToRepeat": "Etapas do bloco",
       "repeatTitle": "Repetir {{n}}×",
-      "blockStages": "{{n}} etapa(s) por volta",
+      "blockStages": "{{n}} {{n|etapa|etapas}} por volta",
       "editStage": "Editar etapa",
       "backToBlock": "Voltar ao bloco",
       "blockNeedsStage": "Um bloco de repetição precisa de pelo menos uma etapa",
@@ -1037,8 +1039,8 @@
         "minAboveMax": "Um alvo tem o mínimo acima do máximo",
         "noStages": "Adicione as etapas do treino",
         "noExercises": "Adicione os exercícios",
-        "noTarget": "{{n}} etapa(s) sem alvo",
-        "noDuration": "{{n}} etapa(s) sem duração"
+        "noTarget": "{{n}} {{n|etapa|etapas}} sem alvo",
+        "noDuration": "{{n}} {{n|etapa|etapas}} sem duração"
       },
       "fixAction": "Abrir",
       "totalsLine": "{{parts}}"
@@ -1052,7 +1054,7 @@
       "dateClash": "O atleta já tem este treino nesse dia.",
       "editForAthlete": "Editar só para {{name}}",
       "editForAll": "Editar para todos",
-      "editForAllHint": "“Editar para todos” muda o treino da biblioteca e afeta todos os atletas que o têm.",
+      "editForAllHint": "“Editar para todos” muda o treino de todos os atletas que o têm.",
       "copyCreated": "Cópia criada só para este atleta",
       "title": "Calendário",
       "allAthletes": "Todos os Atletas",
@@ -1069,7 +1071,7 @@
       "noWorkouts": "Sem treinos",
       "completedOn": "Concluído em",
       "deleteAssignment": "Excluir Atribuição",
-      "deleteAssignmentDescription": "Tem certeza que quer excluir esta atribuição? Esta ação não pode ser desfeita.",
+      "deleteAssignmentDescription": "O treino sai do calendário deste atleta. Não dá para desfazer.",
       "editWorkout": "Editar Treino",
       "add": "Adicionar",
       "tomorrow": "Amanhã",
@@ -1086,7 +1088,7 @@
         "skipped": "Não feito",
         "late": "Atrasado",
         "workoutTypes": "Tipos de treino:",
-        "completed": "= Concluído"
+        "completed": "Concluído"
       },
       "upcomingAthleteEvents": "Próximos eventos dos atletas",
       "toast": {
@@ -1112,7 +1114,7 @@
       "noMessages": "Sem mensagens",
       "deleteChat": "Excluir Chat",
       "deleteConversation": "Excluir Conversa",
-      "deleteConversationDescription": "Tem certeza que quer excluir esta conversa com {{name}}? Todas as mensagens serão excluídas permanentemente.",
+      "deleteConversationDescription": "Todas as mensagens com {{name}} serão apagadas para os dois. Não dá para desfazer.",
       "toast": {
         "deleteSuccess": "Chat excluído com sucesso",
         "deleteError": "Erro ao excluir o chat. Tente novamente."
@@ -1417,7 +1419,7 @@
       "completeWorkout": "Concluir Treino",
       "markAsDone": "Marcar como feito",
       "markDoneTitle": "Marcar treino como feito?",
-      "markDoneDescription": "O treino inteiro é marcado como concluído sem registrar nenhuma série.",
+      "markDoneDescription": "Conta como feito, sem séries registradas.",
       "markDoneConfirm": "Marcar como feito",
       "undo": "Desfazer",
       "completedBadge": "Concluído",
@@ -2023,7 +2025,7 @@
     "selectFiles": "Selecionar arquivos",
     "toast": {
       "uploaded": "Fotos enviadas",
-      "uploadedDescription": "{{n}} foto(s) adicionada(s)",
+      "uploadedDescription": "{{n}} {{n|foto adicionada|fotos adicionadas}}",
       "removed": "Foto removida",
       "removedDescription": "A foto foi removida da galeria"
     }

@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { CloseButton } from "@/components/CloseButton";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -109,8 +110,8 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
         toast({
           title: ta.resultTitle,
           description: [
-            ta.resultCreated.replace("{{n}}", String(result.created)),
-            result.skipped ? ta.resultSkipped.replace("{{n}}", String(result.skipped)) : "",
+            fill(ta.resultCreated, { n: result.created }),
+            result.skipped ? fill(ta.resultSkipped, { n: result.skipped }) : "",
           ]
             .filter(Boolean)
             .join(" "),
@@ -180,7 +181,7 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
             )}
           </div>
           {selected.length > 0 && (
-            <p className="text-xs text-muted-foreground">{ta.selectedCount.replace("{{n}}", String(selected.length))}</p>
+            <p className="text-xs text-muted-foreground">{fill(ta.selectedCount, { n: selected.length })}</p>
           )}
         </div>
       )}
@@ -248,15 +249,12 @@ export function AssignmentForm({ workoutId: source, initialDates, preSelectedAth
       <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 border-t pt-4 md:col-span-2">
         <p className="text-xs text-muted-foreground sm:mr-auto">
           {selected.length > 0 && allDays.length > 0
-            ? ta.summary
-                .replace("{{workouts}}", String(selected.length * allDays.length))
-                .replace("{{athletes}}", String(selected.length))
-                .replace("{{days}}", String(allDays.length))
+            ? fill(ta.summary, { workouts: selected.length * allDays.length, athletes: selected.length, days: allDays.length })
             : ""}
           {hasPastDay && <span className="text-warning-ink"> · {ta.pastDate}</span>}
         </p>
         <Button className="h-11 px-8 max-sm:w-full" onClick={handleSubmit} disabled={!canSubmit}>
-          {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+          {submitting && <Loader2 className="-ml-6 h-4 w-4 animate-spin" />}
           {ta.submit}
         </Button>
       </div>

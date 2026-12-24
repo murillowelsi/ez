@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { BikeIcon, RunIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { isSuggestedWorkoutId } from "@/data/suggestedWorkouts";
 import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassCard, GlassTabs } from "@/components/liquid-glass";
@@ -212,7 +213,7 @@ function GrowCard({ assignment, color, open, fixed, onToggle, onOpen }: {
   const item = useMemo(() => libraryItems([workout], libraryLabels(t), language === "pt" ? "pt-BR" : "en")[0], [workout, t, language]);
   const facts =
     workout.type === "strength"
-      ? [t.admin.assign.exercisesCount.replace("{{n}}", String(workout.exercises?.length ?? 0))]
+      ? [fill(t.admin.assign.exercisesCount, { n: workout.exercises?.length ?? 0 })]
       : [item?.total, item?.summary].filter((x, n, all) => x && x !== workout.name && all.indexOf(x) === n);
   const status = statusOf(assignment);
   return (
@@ -974,7 +975,7 @@ const AdminCalendar = () => {
 
       {/* Assignment Details Modal: who and how it went, what it is, then the actions */}
       <ResponsiveModal
-        open={detailsDialogOpen}
+        open={detailsDialogOpen && !confirmDeleteOpen}
         onOpenChange={setDetailsDialogOpen}
         title={selectedAssignment?.workout.name ?? ""}
         size="lg"
@@ -982,8 +983,8 @@ const AdminCalendar = () => {
           selectedAssignment
             ? `${
                 selectedAssignment.workout.type === "strength"
-                  ? t.admin.assign.exercisesCount.replace("{{n}}", String(selectedAssignment.workout.exercises?.length || 0))
-                  : t.admin.assign.stagesCount.replace("{{n}}", String(selectedAssignment.workout.stages.length))
+                  ? fill(t.admin.assign.exercisesCount, { n: selectedAssignment.workout.exercises?.length || 0 })
+                  : fill(t.admin.assign.stagesCount, { n: selectedAssignment.workout.stages.length })
               } · ${workoutLabels(t).type(selectedAssignment.workout.type)}`
             : undefined
         }

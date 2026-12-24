@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Workout, WorkoutStage } from "@/types/workout";
-import { libraryItems, librarySections, libraryTitle, matchesSearch, workoutTotal } from "./workoutLibrary";
+import { splitTitle, libraryItems, librarySections, libraryTitle, matchesSearch, workoutTotal } from "./workoutLibrary";
 
 const L = { stage: (t: string) => t, lap: "lap" };
 let n = 0;
@@ -76,4 +76,25 @@ describe("matchesSearch", () => {
     expect(matchesSearch(item, "subida")).toBe(true);
     expect(matchesSearch(item, "bike")).toBe(false);
   });
+});
+
+describe("splitTitle", () => {
+  it.each([
+    ["10 km · 6:00–6:30 /km", "10 km", "6:00–6:30 /km"],
+    ["1 h 10 min · 6:30–6:45 /km", "1 h 10 min", "6:30–6:45 /km"],
+    ["4 km · Z2 (after bike)", "4 km", "Z2 (after bike)"],
+    ["7 km Z2", "7 km", "Z2"],
+    ["1 h 15 min Z2", "1 h 15 min", "Z2"],
+    ["45 min steady", "45 min", "steady"],
+    ["45–55 min easy", "45–55 min", "easy"],
+    ["40 min (speed 6)", "40 min", "speed 6"],
+    ["4 × 5 min at 5:45–6:00 /km, 1 min 30 s easy", "4 × 5 min", "5:45–6:00 /km · 1 min 30 s easy"],
+    ["4 × 5 min a 5:45–6:00 /km, 2 min leve", "4 × 5 min", "5:45–6:00 /km · 2 min leve"],
+    ["6 × 4 min, 2 min easy", "6 × 4 min", "2 min easy"],
+  ])("%s", (title, size, how) => expect(splitTitle(title)).toEqual({ size, how }));
+
+  it.each(["Run/walk 40 min (20 s run, 40 s walk)", "2 min Z5 + 1 min 30 s Z2 × 5", "Corrida: intervalado 5 × 800 m", "6 × 400 m"])(
+    "leaves %s whole",
+    (title) => expect(splitTitle(title)).toEqual({ size: title, how: "" })
+  );
 });

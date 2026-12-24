@@ -353,7 +353,8 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold">{w.name}</span>
-          <span className="block text-[13px] text-muted-foreground">
+          {/* To do is what the calendar is for: only what happened is said */}
+          {status !== "planned" && <span className="block text-[13px] text-muted-foreground">
             <span className={cn("font-semibold", STATUS_CLASS[status])}>
               {tc.status[status]}
               {status === "partial" && assignment.completionPercentage !== undefined && ` · ${assignment.completionPercentage}%`}
@@ -362,7 +363,7 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
             {assignment.completedAt && !isSameDay(assignment.completedAt, assignment.scheduledDate) && (
               <span> · {formatDate(assignment.completedAt, "weekdayShort", language)}</span>
             )}
-          </span>
+          </span>}
         </span>
       </Link>
       {canStart ? (

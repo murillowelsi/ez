@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { Camera, Globe, LogOut, MessageSquareQuote, Moon, Trash2, Watch } from "lucide-react";
 import LanguageChoice from "@/components/LanguageChoice";
+import { InstallGuide } from "@/components/push/InstallGuide";
 import { PushToggle } from "@/components/push/PushToggle";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,9 @@ export function SettingsModal({ testimonialHref, watch }: { testimonialHref?: st
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  // Each takes the place of this window, which comes back after
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [guide, setGuide] = useState(false);
 
   const pickPhoto = () => fileInput.current?.click();
 
@@ -74,7 +77,7 @@ export function SettingsModal({ testimonialHref, watch }: { testimonialHref?: st
 
   return (
     <>
-      <ResponsiveModal open={isMenuOpen} onOpenChange={setIsMenuOpen} title={t.settings.title} size="sm">
+      <ResponsiveModal open={isMenuOpen && !confirmRemove && !guide} onOpenChange={setIsMenuOpen} title={t.settings.title} size="sm">
         {/* Clipped at the window's own edge: the glass shadow of the last button made it scroll for nothing */}
         <div className="-mx-4 -mb-6 space-y-5 overflow-clip px-4 pb-6">
           <div className="flex flex-col items-center text-center">
@@ -112,8 +115,8 @@ export function SettingsModal({ testimonialHref, watch }: { testimonialHref?: st
           </div>
 
           <div className="rounded-3xl bg-foreground/5 py-1">
-            <PushToggle />
-            <SettingsRow icon={Moon} label={t.settings.darkMode} labelId="dark-mode-label">
+            <PushToggle onGuide={() => setGuide(true)} />
+            <SettingsRow icon={Moon} label={t.settings.darkMode} labelId="dark-mode-label" onToggle={toggleTheme}>
               <Switch aria-labelledby="dark-mode-label" checked={theme === "dark"} onCheckedChange={toggleTheme} />
             </SettingsRow>
             <SettingsRow icon={Globe} label={t.settings.language}>
@@ -154,6 +157,7 @@ export function SettingsModal({ testimonialHref, watch }: { testimonialHref?: st
           </Button>
         </div>
       </ResponsiveModal>
+      <InstallGuide open={guide} onOpenChange={setGuide} />
       <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={upload} />
       <ResponsiveConfirm
         open={confirmRemove}

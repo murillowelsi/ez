@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GlassTabs } from "@/components/liquid-glass";
@@ -135,7 +136,7 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-muted-foreground">{tl.catalogCount.replace("{{n}}", String(results.length))}</p>
+              <p className="text-xs text-muted-foreground">{fill(tl.catalogCount, { n: results.length })}</p>
               {results.slice(0, limit).map((item) => {
                 const animation = animationOf(item);
                 return (

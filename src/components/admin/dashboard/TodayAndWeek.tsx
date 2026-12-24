@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { Link, useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { Bell, ChevronRight, Flag, MessageSquareQuote } from "lucide-react";
@@ -111,7 +112,7 @@ export function TodayCard({ groups, tomorrow }: { groups: WorkoutGroup[]; tomorr
           <span className="font-semibold text-foreground">{tv.tomorrow}:</span>
           <span className="min-w-0 flex-1 truncate">
             {tomorrow
-              .map((g) => tv.tomorrowLine.replace("{{name}}", g.name).replace("{{n}}", String(g.done.length + g.missing.length)))
+              .map((g) => fill(tv.tomorrowLine, { name: g.name, n: g.done.length + g.missing.length }))
               .join(" · ")}
           </span>
           <Link
@@ -214,7 +215,7 @@ export function NoticeChips({ races, pendingTestimonials, athleteName }: { races
       {pendingTestimonials > 0 && (
         <Link to="/admin/testimonials" className={cn(chip, "hover:bg-accent")}>
           <MessageSquareQuote className="h-4 w-4 text-primary-ink" aria-hidden />
-          <span className="whitespace-nowrap">{tv.testimonialNotice.replace("{{n}}", String(pendingTestimonials))}</span>
+          <span className="whitespace-nowrap">{fill(tv.testimonialNotice, { n: pendingTestimonials })}</span>
           <span className="font-semibold text-primary-ink">{tv.review}</span>
         </Link>
       )}

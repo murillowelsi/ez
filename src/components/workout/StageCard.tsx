@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { BikeIcon, RunIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -119,7 +120,7 @@ const StageCard = ({
                     {t.admin.workoutEditor.repeatTitle.replace("{{n}}", String(stage.repeatCount || 2))}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {t.admin.workoutEditor.blockStages.replace("{{n}}", String(stage.stages?.length || 0))}
+                    {fill(t.admin.workoutEditor.blockStages, { n: stage.stages?.length || 0 })}
                   </p>
                 </div>
                 <ChevronDown

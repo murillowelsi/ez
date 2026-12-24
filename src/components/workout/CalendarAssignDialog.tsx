@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { BikeIcon, RunIcon, SportIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { CloseButton } from "@/components/CloseButton";
 import { GlassRow } from "@/components/glass/GlassRow";
@@ -194,7 +195,7 @@ export const CalendarAssignDialog = ({
   const itemMeta = (i: LibraryItem) => {
     // Named by its content: the sport is all that is left to say
     if (i.summary === i.title) return L.type(i.workout.type);
-    const total = i.workout.type === "strength" ? ta.exercisesCount.replace("{{n}}", String(i.workout.exercises?.length || 0)) : i.total;
+    const total = i.workout.type === "strength" ? fill(ta.exercisesCount, { n: i.workout.exercises?.length || 0 }) : i.total;
     return [total, i.summary].filter((x, n, all) => x && all.indexOf(x) === n).join(" · ") || L.type(i.workout.type);
   };
 

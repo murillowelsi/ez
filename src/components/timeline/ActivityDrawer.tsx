@@ -163,7 +163,7 @@ export function ActivityDrawer({ open, onOpenChange }: ActivityDrawerProps) {
 
   return (
     <>
-    <ResponsiveModal open={open} onOpenChange={onOpenChange} title={t.timeline.activity.title}>
+    <ResponsiveModal open={open && !commentsPostId} onOpenChange={onOpenChange} title={t.timeline.activity.title}>
         <div>
           {loading && notifications.length === 0 ? (
             <ListSkeleton rows={4} />

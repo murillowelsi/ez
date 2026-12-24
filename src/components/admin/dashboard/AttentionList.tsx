@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CalendarPlus, Check, Eye, Loader2, MessageSquare, Send } from "lucide-react";
@@ -201,9 +202,9 @@ function ReasonChip({
   const base = "rounded-full px-2 py-0.5 text-[11px] font-semibold";
   switch (reason.kind) {
     case "overdue":
-      return <span className={cn(base, "bg-destructive/15 text-destructive-ink")}>{labels.overdue.replace("{{n}}", String(reason.count))}</span>;
+      return <span className={cn(base, "bg-destructive/15 text-destructive-ink")}>{fill(labels.overdue, { n: reason.count })}</span>;
     case "skipped":
-      return <span className={cn(base, "bg-destructive/15 text-destructive-ink")}>{labels.skipped.replace("{{n}}", String(reason.count))}</span>;
+      return <span className={cn(base, "bg-destructive/15 text-destructive-ink")}>{fill(labels.skipped, { n: reason.count })}</span>;
     case "highEffort":
       return (
         <span className={cn(base, "bg-sport-strength/15 text-sport-strength")}>{labels.highEffort.replace("{{n}}", String(reason.rpe))}</span>

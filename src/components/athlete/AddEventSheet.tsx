@@ -212,7 +212,7 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event, onDeleted }: Prop
             </Button>
           )}
           <Button onClick={handleSave} disabled={!canSave}>
-            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            {saving && <Loader2 className="-ml-6 h-4 w-4 animate-spin" />}
             {isEdit ? te.saveChanges : te.addAction}
           </Button>
         </ModalActions>

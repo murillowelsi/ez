@@ -828,15 +828,9 @@ const WorkoutEditor = () => {
 
               <section className="space-y-2" aria-labelledby="stages-title">
                 <div className="flex min-h-7 items-center gap-2 px-1 text-sm text-muted-foreground">
+                  <SportIcon type={formData.type} className="h-5 w-5" style={{ color: `hsl(var(--sport-${sport}))` }} role="img" aria-label={t.workoutMeta.types[formData.type]} />
                   <h2 id="stages-title" className="mr-auto text-base font-bold text-foreground">{te.stagesTitle}</h2>
                   {totalsLine && <span className="tabular-nums">{totalsLine}</span>}
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold"
-                    style={{ backgroundColor: `hsl(var(--sport-${sport}) / 0.15)`, color: `hsl(var(--sport-${sport}))` }}
-                  >
-                    <SportIcon type={formData.type} className="h-3.5 w-3.5" aria-hidden />
-                    {t.workoutMeta.types[formData.type]}
-                  </span>
                 </div>
                 <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
                   <SortableContext items={getAllSortableIds()} strategy={verticalListSortingStrategy}>

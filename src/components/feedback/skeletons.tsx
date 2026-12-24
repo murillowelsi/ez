@@ -110,6 +110,17 @@ export const TodaySkeleton = ({ className, label }: PresetProps) => (
   </SkeletonFrame>
 );
 
+/** The athlete's own page: card, tabs, list. */
+export const ProfileSkeleton = ({ className, label }: PresetProps) => (
+  <SkeletonFrame className={className} label={label}>
+    <div className="mx-auto max-w-2xl space-y-4">
+      <Skeleton className="h-23 w-full rounded-[28px]" />
+      <Skeleton className="h-10 w-full rounded-full" />
+      <Skeleton className="h-80 w-full rounded-[28px]" />
+    </div>
+  </SkeletonFrame>
+);
+
 /** Detail screens: 120 px header block, 3 metric tiles, 4 lines. */
 export const DetailSkeleton = ({ className, label }: PresetProps) => (
   <SkeletonFrame className={className} label={label}>

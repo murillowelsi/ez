@@ -7,6 +7,7 @@ import {
   FeedSkeleton,
   FormSkeleton,
   ListSkeleton,
+  ProfileSkeleton,
   StatsSkeleton,
   TodaySkeleton,
 } from "@/components/feedback/skeletons";
@@ -20,6 +21,7 @@ const screenFor = (path: string) => {
   if (path.startsWith("/admin")) {
     if (path === "/admin") return <StatsSkeleton />;
     if (path.startsWith("/admin/calendar")) return <CalendarSkeleton />;
+    if (path.startsWith("/admin/timeline")) return <FeedSkeleton />;
     if (/\/(new|edit)\b/.test(path)) return <FormSkeleton />;
     if (/^\/admin\/athletes\/[^/]+/.test(path)) return <DetailSkeleton />;
     return <ListSkeleton />;
@@ -27,6 +29,10 @@ const screenFor = (path: string) => {
   if (path === "/athlete" || path === "/app") return <TodaySkeleton />;
   if (path.startsWith("/athlete/calendar")) return <CalendarSkeleton />;
   if (path.startsWith("/athlete/timeline")) return <FeedSkeleton />;
+  if (path.startsWith("/athlete/profile")) return <ProfileSkeleton />;
+  if (path.startsWith("/athlete/testimonial")) return <FormSkeleton fields={2} />;
+  if (path.startsWith("/athlete/watch")) return <DetailSkeleton />;
+  if (/\/session$/.test(path)) return <ListSkeleton rows={4} avatar={false} />;
   if (/^\/athlete\/(workout|activity|events)\/[^/]+/.test(path)) return <DetailSkeleton />;
   return <ListSkeleton />;
 };

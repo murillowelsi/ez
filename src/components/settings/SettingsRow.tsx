@@ -11,12 +11,14 @@ interface Props {
   hint?: ReactNode;
   /** The control on the right */
   children?: ReactNode;
+  /** The control is a switch: a press anywhere on the row turns it */
+  onToggle?: () => void;
   /** Makes the whole row open something, with a chevron */
   onClick?: () => void;
 }
 
 /** One option in the settings block: icon and name on the left, its control on the right */
-export function SettingsRow({ icon: Icon, label, labelId, hint, children, onClick }: Props) {
+export function SettingsRow({ icon: Icon, label, labelId, hint, children, onToggle, onClick }: Props) {
   const content = (
     <>
       <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -29,7 +31,17 @@ export function SettingsRow({ icon: Icon, label, labelId, hint, children, onClic
   );
   const row = "flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left";
 
-  if (!onClick) return <div className={row}>{content}</div>;
+  if (!onClick) {
+    return (
+      <div
+        className={`${row} ${onToggle ? "cursor-pointer" : ""}`}
+        // The switch answers for itself, to the keyboard and to screen readers too
+        onClick={onToggle && ((e) => !(e.target as Element).closest("button, a, input") && onToggle())}
+      >
+        {content}
+      </div>
+    );
+  }
   return (
     <button type="button" onClick={onClick} className={`${row} rounded-3xl outline-hidden transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-primary`}>
       {content}

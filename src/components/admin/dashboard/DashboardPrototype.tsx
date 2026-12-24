@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 /**
  * Coach home: Apple-like layout (large title, grouped lists, rings) that uses the
  * whole width: header and search on one line, the week beside the notices, and two
@@ -124,8 +125,8 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
 
   const reasonText = (r: AttentionReason) => {
     switch (r.kind) {
-      case "overdue": return { text: ta.overdue.replace("{{n}}", String(r.count)), tone: "text-destructive-ink" };
-      case "skipped": return { text: ta.skipped.replace("{{n}}", String(r.count)), tone: "text-destructive-ink" };
+      case "overdue": return { text: fill(ta.overdue, { n: r.count }), tone: "text-destructive-ink" };
+      case "skipped": return { text: fill(ta.skipped, { n: r.count }), tone: "text-destructive-ink" };
       case "highEffort": return { text: ta.highEffort.replace("{{n}}", String(r.rpe)), tone: "text-sport-strength" };
       case "note": return { text: `“${r.text}”`, tone: "text-muted-foreground" };
       case "noPlan": return { text: ta.noPlan, tone: "text-warning-ink" };
@@ -206,7 +207,7 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
             <li className={ROW}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary-ink"><MessageSquareQuote className="h-5 w-5" /></span>
               <Link to="/admin/testimonials" className="min-w-0 flex-1 text-[15px] after:absolute after:inset-0">
-                {tv.testimonialNotice.replace("{{n}}", String(pendingTestimonials))}
+                {fill(tv.testimonialNotice, { n: pendingTestimonials })}
               </Link>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
             </li>
@@ -227,7 +228,7 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
                 return (
                   <li key={item.athlete.id} className={ROW}>
                     <CachedAvatar src={item.athlete.photoURL} alt="" fallback={item.athlete.displayName.charAt(0).toUpperCase()} className="h-10 w-10 shrink-0" />
-                    <Link to={`/admin/athletes/${item.athlete.id}`} className="min-w-0 flex-1">
+                    <Link to={`/admin/athletes/${item.athlete.id}`} className="min-w-0 flex-1 after:absolute after:inset-0">
                       <span className="block truncate text-[17px] font-semibold tracking-tight">{item.athlete.displayName}</span>
                       <span className="line-clamp-2 text-[13px] leading-snug">
                         {item.reasons.map((r, i) => {
@@ -241,11 +242,13 @@ export function DashboardPrototype({ greeting, athletes, actions, attention, tod
                         })}
                       </span>
                     </Link>
+                    <span className="relative z-10 shrink-0">
                     {onlyNoPlan ? (
                       <GlassButton className="w-10 !px-0" aria-label={ta.plan} onClick={() => onAssign(item.athlete.id)} icon={<CalendarPlus />} />
                     ) : (
                       <Reply athlete={item.athlete} />
                     )}
+                    </span>
                   </li>
                 );
               })}

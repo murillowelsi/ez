@@ -115,7 +115,7 @@ const FinishWorkoutSheet = ({ open, onOpenChange, assignment, onSaved }: Props) 
       footer={
         <ModalActions>
           <Button onClick={handleSave} disabled={saving}>
-            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            {saving && <Loader2 className="-ml-6 h-4 w-4 animate-spin" />}
             {editing ? ta.save : tw.completeWorkout}
           </Button>
         </ModalActions>

@@ -114,6 +114,20 @@ export const libraryTitle = (w: Workout, summary: string): string => {
   return shorten(inside ? inside[1].trim() || w.name : rest.replace(/^[-–:·]\s*/, ""));
 };
 
+/**
+ * A name in two parts, to read a wall of them: what is done, and how. "10 km · 6:00–6:30 /km" is
+ * "10 km" and "6:00–6:30 /km"; "4 × 5 min at 5:45–6:00 /km, 2 min easy" is "4 × 5 min" and
+ * "5:45–6:00 /km · 2 min easy". A name of another form stays whole.
+ */
+export const splitTitle = (title: string): { size: string; how: string } => {
+  const whole = { size: title, how: "" };
+  if (!/^\d/.test(title)) return whole;
+  const steady = /^([^·,(]+?)\s*·\s*(.+)$/.exec(title) ?? /^([\d.,–\s]+(?:km|m|min|h|s)(?:\s\d+\smin)?)\s+(Z\d[^+]*|\(.+\)|\p{L}{3}[\p{L}\s]*)$/iu.exec(title);
+  if (steady) return { size: steady[1], how: steady[2].replace(/^\((.+)\)$/, "$1") };
+  const sets = /^(\d+\s×\s[^,(+]+?)(?:\s(?:at|a)\s([^,]+))?(?:,\s(.+))?$/.exec(title);
+  return sets && (sets[2] || sets[3]) ? { size: sets[1], how: [sets[2], sets[3]].filter(Boolean).join(" · ") } : whole;
+};
+
 // Rough speeds, only used to draw and sort: seconds per km
 const SEC_PER_KM: Record<WorkoutType, number> = { running: 360, cycling: 120, swimming: 1200, strength: 0 };
 

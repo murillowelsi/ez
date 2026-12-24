@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -284,17 +283,8 @@ const AdminUsers = () => {
       }
       subtitle={u.email}
       right={
-        <Badge
-          variant="outline"
-          className="text-xs font-normal border-transparent"
-          style={
-            u.role === "admin"
-              ? { backgroundColor: "#f59e0b22", color: "#d97706" }
-              : { backgroundColor: "#e0b50718", color: "#e0b507" }
-          }
-        >
-          {t.admin.users.roles[u.role] ?? u.role}
-        </Badge>
+        // The tab already says it, except where both kinds are together
+        shownTab === "disabled" && <span className="text-sm text-muted-foreground">{t.admin.users.roles[u.role] ?? u.role}</span>
       }
       actions={menuFor(u)}
     />
@@ -437,7 +427,7 @@ const AdminUsers = () => {
           </div>
           <Button type="submit" className="h-11 w-full"
             disabled={creating || !newUserForm.displayName.trim() || !newUserForm.email.trim() || !newUserForm.password}>
-            {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {creating && <Loader2 className="-ml-6 h-4 w-4 animate-spin" />}
             {t.admin.userForm.createButton}
           </Button>
         </form>

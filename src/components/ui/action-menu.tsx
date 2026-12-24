@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { ResponsiveModal } from "@/components/ui/responsive-modal";
+import { ResponsiveModal, useInWindow } from "@/components/ui/responsive-modal";
 import {
   GlassDropdownMenu,
   GlassDropdownMenuContent,
@@ -38,7 +38,9 @@ interface ActionMenuProps {
  * sheet on mobile — so desktop never gets a sheet rising from the bottom.
  */
 export function ActionMenu({ title, items, children, align = "end" }: ActionMenuProps) {
-  const isMobile = useIsMobile();
+  // Inside a window even a phone gets the menu by the button: never a sheet on a sheet
+  const inWindow = useInWindow();
+  const isMobile = useIsMobile() && !inWindow;
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const visible = items.filter((i) => !i.hidden);

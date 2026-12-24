@@ -1,16 +1,18 @@
+import { fill } from "@/lib/plural";
 import { BikeIcon, RunIcon, StrengthIcon, SwimIcon } from "@/components/icons/sport-icons";
 import { GlassRow } from "@/components/glass/GlassRow";
 import { WorkoutLibrarySection } from "@/components/admin/WorkoutLibrarySection";
-import { GlassTabs } from "@/components/liquid-glass";
+import { ActionMenu } from "@/components/ui/action-menu";
+import { Button } from "@/components/ui/button";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { useToast } from "@/hooks/use-toast";
 import { deleteAssignmentsByWorkout, deletePendingAssignmentsByWorkout, getAssignmentCountsForWorkout } from "@/services/workoutAssignmentsService";
 import { archiveWorkout, deleteWorkout, getAllWorkouts } from "@/services/workoutsService";
 import { libraryItems, librarySections, matchesSearch } from "@/utils/workoutLibrary";
 import { libraryLabels } from "@/utils/workoutLabels";
-import type { Workout } from "@/types/workout";
+import type { Workout, WorkoutType } from "@/types/workout";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { Dumbbell, Search } from "lucide-react";
+import { Check, Clock, Dumbbell, Layers, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
@@ -28,6 +30,9 @@ const workoutTypeColors: Record<string, string> = {
   swimming: "#06b6d4",
   strength: "#f59e0b",
 };
+
+// Back from the editor, the coach finds the sport they left
+let lastSport: WorkoutType = "running";
 
 const AdminWorkouts = () => {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -49,21 +54,26 @@ const AdminWorkouts = () => {
   }, [confirmWorkout]);
   const [newWorkoutDrawerOpen, setNewWorkoutDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState<"all" | "running" | "cycling" | "swimming" | "strength">("all");
+  const [activeTab, setActiveTab] = useState<WorkoutType>(lastSport);
+  // One sport at a time; a search looks through all of them
+  const searching = search.trim() !== "";
+  const openSport = (type: WorkoutType) => {
+    lastSport = type;
+    setActiveTab(type);
+  };
   const [view, setView] = useState<"grouped" | "newest">("grouped");
   const { t, language } = useLanguage();
   const items = useMemo(() => {
     return libraryItems(workouts, libraryLabels(t), language === "pt" ? "pt-BR" : "en");
   }, [workouts, t, language]);
   const shown = useMemo(
-    () => items.filter((i) => (activeTab === "all" || i.workout.type === activeTab) && matchesSearch(i, search)),
-    [items, activeTab, search]
+    () => items.filter((i) => (searching || i.workout.type === activeTab) && matchesSearch(i, search)),
+    [items, activeTab, search, searching]
   );
   const sections = useMemo(() => librarySections(shown), [shown]);
 
   const tabCounts = useMemo(
     () => ({
-      all: workouts.length,
       running: workouts.filter((w) => w.type === "running").length,
       cycling: workouts.filter((w) => w.type === "cycling").length,
       swimming: workouts.filter((w) => w.type === "swimming").length,
@@ -86,6 +96,7 @@ const AdminWorkouts = () => {
       const assignId = searchParams.get("assign");
       const justCreated = assignId ? allWorkouts.find((w) => w.id === assignId) : undefined;
       if (justCreated) {
+        openSport(justCreated.type);
         setSelectedWorkout(justCreated);
         setAssignDialogOpen(true);
         setSearchParams((prev) => {
@@ -123,7 +134,7 @@ const AdminWorkouts = () => {
         title: t.admin.workouts.toast.deleted,
         description:
           counts.completed > 0
-            ? t.admin.workouts.toast.archivedDescription.replace("{{completed}}", String(counts.completed))
+            ? t.admin.workouts.toast.archivedDescription
             : t.admin.workouts.toast.deletedDescription,
       });
     } catch (error) {
@@ -145,19 +156,11 @@ const AdminWorkouts = () => {
 
   const rowActions = { deletingId: deleting, onAssign: handleAssignClick, onDelete: setConfirmWorkout };
 
-  const orderSwitch = (
-    <GlassTabs<"grouped" | "newest">
-      size="sm"
-      aria-label={t.admin.workouts.view.label}
-      value={view}
-      onValueChange={setView}
-      className="shrink-0"
-      options={[
-        { value: "grouped" as const, label: t.admin.workouts.view.grouped },
-        { value: "newest" as const, label: t.admin.workouts.view.newest },
-      ]}
-    />
-  );
+  const orders = [
+    { value: "grouped" as const, label: t.admin.workouts.view.grouped, icon: Layers },
+    { value: "newest" as const, label: t.admin.workouts.view.newest, icon: Clock },
+  ];
+  const OrderIcon = view === "grouped" ? Layers : Clock;
 
   return (
     <AdminLayout>
@@ -169,13 +172,16 @@ const AdminWorkouts = () => {
             <>
               <WorkoutTypeTabs
                 label={t.admin.workouts.title}
-                value={activeTab}
-                onChange={setActiveTab}
+                value={searching ? null : activeTab}
+                onChange={(type) => {
+                  if (type !== "all") openSport(type);
+                  setSearch("");
+                }}
                 counts={tabCounts}
-                allLabel={t.common.all}
                 typeLabel={(type) => t.workoutMeta.types[type]}
               />
-              <div className="relative w-full min-w-40 md:flex-1">
+              <div className="flex w-full min-w-40 items-center gap-2 md:flex-1">
+              <div className="relative min-w-0 flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                 <Input
                   placeholder={t.admin.workouts.searchPlaceholder}
@@ -183,6 +189,15 @@ const AdminWorkouts = () => {
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-8 h-9 text-base md:text-sm rounded-full"
                 />
+              </div>
+              <ActionMenu
+                title={t.admin.workouts.view.label}
+                items={orders.map((o) => ({ icon: o.value === view ? Check : o.icon, label: o.label, onClick: () => setView(o.value) }))}
+              >
+                <Button variant="ghost" size="sm" className="h-9 w-9 shrink-0 p-0" aria-label={t.admin.workouts.view.label}>
+                  <OrderIcon className="h-4 w-4" />
+                </Button>
+              </ActionMenu>
               </div>
             </>
           }
@@ -195,15 +210,15 @@ const AdminWorkouts = () => {
           ) : shown.length === 0 ? (
             <AdminEmptyState
               icon={Dumbbell}
-              title={workouts.length ? t.admin.workouts.noResults.title : t.admin.workouts.empty.title}
-              description={workouts.length ? t.admin.workouts.noResults.description : t.admin.workouts.empty.description}
+              title={searching ? t.admin.workouts.noResults.title : t.admin.workouts.empty.title}
+              description={searching ? t.admin.workouts.noResults.description : t.admin.workouts.empty.description}
             />
           ) : view === "newest" ? (
-            <WorkoutLibrarySection items={shown} aside={orderSwitch} {...rowActions} />
+            <WorkoutLibrarySection items={shown} showSport={searching} rows={searching ? undefined : 6} {...rowActions} />
           ) : (
             <div className="space-y-5">
-              {sections.map((s, i) => (
-                <WorkoutLibrarySection key={s.key} type={s.type} kind={s.kind} items={s.items} aside={i === 0 && orderSwitch} {...rowActions} />
+              {sections.map((s) => (
+                <WorkoutLibrarySection key={s.key} type={s.type} kind={s.kind} items={s.items} showSport={searching || s.kind === "strength"} rows={searching ? undefined : 3} {...rowActions} />
               ))}
             </div>
           )}
@@ -254,14 +269,9 @@ const AdminWorkouts = () => {
           !deleteCounts
             ? t.admin.workouts.delete.description.replace("{{name}}", confirmWorkout?.name || "")
             : deleteCounts.completed > 0
-              ? t.admin.workouts.delete.descriptionArchive
-                  .replace("{{name}}", confirmWorkout?.name || "")
-                  .replace("{{pending}}", String(deleteCounts.pending))
-                  .replace("{{completed}}", String(deleteCounts.completed))
+              ? t.admin.workouts.delete.descriptionArchive.replace("{{name}}", confirmWorkout?.name || "")
               : deleteCounts.pending > 0
-                ? t.admin.workouts.delete.descriptionPending
-                    .replace("{{name}}", confirmWorkout?.name || "")
-                    .replace("{{pending}}", String(deleteCounts.pending))
+                ? fill(t.admin.workouts.delete.descriptionPending, { name: confirmWorkout?.name || "", pending: deleteCounts.pending })
                 : t.admin.workouts.delete.description.replace("{{name}}", confirmWorkout?.name || "")
         }
         confirmLabel={t.common.delete}

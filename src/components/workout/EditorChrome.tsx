@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 import { BackButton } from "@/components/BackButton";
 import { AlertTriangle, CalendarPlus, Loader2 } from "lucide-react";
 import { GlassButton, GlassTabs } from "@/components/liquid-glass";
@@ -63,8 +64,9 @@ export function EditorActions({ dirty, saving, blocked = false, onAssign, onSave
         disabled={saving || blocked || !dirty}
         title={blocked ? te.fixToSave : undefined}
       >
-        {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-        {t.workout.editor.saveWorkout}
+        {/* On top of the label, so the button keeps its width */}
+        {saving && <Loader2 className="absolute inset-0 m-auto h-4 w-4 animate-spin" />}
+        <span className={cn(saving && "opacity-0")}>{t.workout.editor.saveWorkout}</span>
       </GlassButton>
     </>
   );
@@ -131,6 +133,9 @@ export function EditorNotes({ value, onChange }: { value: string; onChange: (not
 export function IssuesBanner({ issues, onOpen }: { issues: WorkoutIssue[]; onOpen?: (id: string) => void }) {
   const { t } = useLanguage();
   const ti = t.admin.workoutEditor.issues as Record<IssueCode, string>;
+  // Nothing in it yet: the buttons to add steps already say so
+  const empty: IssueCode[] = ["noStages", "noExercises"];
+  issues = issues.filter((i) => !empty.includes(i.code));
   if (!issues.length) return null;
   // Group repeated warnings ("3 steps without a target")
   const groups = new Map<IssueCode, WorkoutIssue[]>();
@@ -146,7 +151,7 @@ export function IssuesBanner({ issues, onOpen }: { issues: WorkoutIssue[]; onOpe
         {ordered.map(([code, list]) => (
           <li key={code} className="flex items-center gap-2">
             <AlertTriangle className={cn("h-4 w-4 shrink-0", list[0].level === "error" ? "text-destructive-ink" : "text-warning-ink")} aria-hidden />
-            <span className="min-w-0 flex-1">{ti[code].replace("{{n}}", String(list.length))}</span>
+            <span className="min-w-0 flex-1">{fill(ti[code], { n: list.length })}</span>
             {onOpen && list[0].stageId && (
               <button type="button" onClick={() => onOpen(list[0].stageId!)} className="min-h-9 shrink-0 px-1 font-semibold text-primary-ink">
                 {t.admin.workoutEditor.fixAction}

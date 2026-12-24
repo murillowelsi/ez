@@ -23,8 +23,13 @@ import { GlassCard } from "@/components/liquid-glass/glass-card";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ignoreToastPress } from "@/hooks/use-toast";
-import { ReactNode } from "react";
+import { ReactNode, createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
+
+const InWindow = createContext(false);
+
+/** True inside a window: what opens from there must not be a second one on top */
+export const useInWindow = () => useContext(InWindow);
 
 /** Desktop widths; a phone sheet is always as wide as the screen */
 const WIDTHS = {
@@ -72,7 +77,7 @@ export function ResponsiveModal({
   // A body that lays itself out (its own scrolling list) needs a height to fill
   const tall = fullHeight || !!bodyClassName;
   const footerNode = footer && (
-    <div data-glass-layer="" className="shrink-0 border-t border-border/50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
+    <div data-glass-layer="" className="shrink-0 border-t border-border/50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"><InWindow.Provider value>{footer}</InWindow.Provider></div>
   );
 
   if (isMobile) {
@@ -103,7 +108,7 @@ export function ResponsiveModal({
               <CloseButton className="self-start" />
             </DrawerClose>
           </DrawerHeader>
-          <div className={body}>{children}</div>
+          <div className={body}><InWindow.Provider value>{children}</InWindow.Provider></div>
           {footerNode}
         </DrawerContent>
       </Drawer>
@@ -137,7 +142,7 @@ export function ResponsiveModal({
                 <CloseButton className="self-start" />
               </Dialog.Close>
             </div>
-            <div className={body}>{children}</div>
+            <div className={body}><InWindow.Provider value>{children}</InWindow.Provider></div>
             {footerNode}
           </GlassCard>
         </Dialog.Content>

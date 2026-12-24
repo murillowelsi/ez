@@ -306,7 +306,7 @@ export function CreatePostModal({
         <span className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-200" style={{ width: `${uploadProgress}%` }} />
       )}
       <span className="relative flex items-center justify-center gap-2">
-        {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+        {submitting && <Loader2 className="-ml-6 h-4 w-4 animate-spin" />}
         {uploadProgress !== null ? tc.uploading.replace("{{p}}", String(uploadProgress)) : (submitLabel ?? tc.post)}
       </span>
     </>

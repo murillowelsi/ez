@@ -1,3 +1,4 @@
+import { fill } from "@/lib/plural";
 
 import React, { useState, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,7 +52,7 @@ const PhotoGallery = () => {
       setPhotos(prev => [...prev, ...newPhotos]);
       toast({
         title: t.gallery.toast.uploaded,
-        description: t.gallery.toast.uploadedDescription.replace("{{n}}", String(newPhotos.length)),
+        description: fill(t.gallery.toast.uploadedDescription, { n: newPhotos.length }),
       });
     }
   };

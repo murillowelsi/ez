@@ -11,7 +11,7 @@ import { ProgressCard } from "@/components/athlete/ProgressCard";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Flame, Plus, Settings } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ProfileSkeleton } from "@/components/feedback/skeletons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
@@ -87,12 +87,7 @@ const AthleteProfile = () => {
     // Skeleton in the page's own shape keeps the top bar and tab bar on screen
     return (
       <AthletePortalLayout title={tp.title}>
-        <div className="mx-auto max-w-2xl space-y-4 px-4 pb-4 pt-2" aria-busy="true" aria-label={t.common.loading}>
-          {/* Athlete card, tabs, list */}
-          <Skeleton className="h-23 w-full rounded-[28px]" />
-          <Skeleton className="h-10 w-full rounded-full" />
-          <Skeleton className="h-80 w-full rounded-[28px]" />
-        </div>
+        <ProfileSkeleton className="px-4 pb-4 pt-2" />
       </AthletePortalLayout>
     );
   }

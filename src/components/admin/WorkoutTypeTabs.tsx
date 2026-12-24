@@ -9,10 +9,12 @@ type Value = WorkoutType | "all";
 
 /** Modality filter of the coach's workout lists: the library's tabs, with a count on each */
 export function WorkoutTypeTabs({ value, onChange, counts, allLabel, typeLabel, label }: {
-  value: Value;
+  /** Nothing is lit while a search looks through every sport */
+  value: Value | null;
   onChange: (value: Value) => void;
-  counts: Record<Value, number>;
-  allLabel: string;
+  counts: Partial<Record<Value, number>>;
+  /** Left out, there is no "all" */
+  allLabel?: string;
   typeLabel: (type: WorkoutType) => string;
   label: string;
 }) {
@@ -27,7 +29,7 @@ export function WorkoutTypeTabs({ value, onChange, counts, allLabel, typeLabel, 
         value={value}
         onValueChange={onChange}
         options={[
-          { value: "all" as Value, label: <span className="flex items-center gap-1.5">{allLabel} {count("all")}</span> },
+          ...(allLabel ? [{ value: "all" as Value, label: <span className="flex items-center gap-1.5">{allLabel} {count("all")}</span> }] : []),
           ...TYPES.map((type) => ({
             value: type as Value,
             label: (

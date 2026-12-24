@@ -163,19 +163,19 @@ const AdminTestimonials = () => {
       <div className="p-4 md:p-8 pb-24 md:pb-8 space-y-4 max-w-5xl mx-auto">
         <AdminPageHeader
           title={tt.title}
-          description={tt.description}
           action={{ label: tt.addAction, onClick: openNew, icon: Plus }}
-        />
-
-        <GlassTabs<"all" | "pending" | "approved">
-          aria-label={tt.title}
-          value={filter}
-          onValueChange={setFilter}
-          options={(["all", "pending", "approved"] as const).map((k) => ({
-            value: k,
-            label: k === "pending" && pendingCount > 0 ? `${tt.filters[k]} ${pendingCount}` : tt.filters[k],
-          }))}
-          className="max-md:!flex max-md:w-full max-md:[&>:not(canvas):not(svg)]:flex-1 max-md:[&>:not(canvas):not(svg)]:!px-0"
+          toolbar={
+            <GlassTabs<"all" | "pending" | "approved">
+              aria-label={tt.title}
+              value={filter}
+              onValueChange={setFilter}
+              options={(["all", "pending", "approved"] as const).map((k) => ({
+                value: k,
+                label: k === "pending" && pendingCount > 0 ? `${tt.filters[k]} ${pendingCount}` : tt.filters[k],
+              }))}
+              className="max-md:!flex max-md:w-full max-md:[&>:not(canvas):not(svg)]:flex-1 max-md:[&>:not(canvas):not(svg)]:!px-0"
+            />
+          }
         />
 
         {loading ? (
@@ -189,7 +189,7 @@ const AdminTestimonials = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filtered.map((item) => (
-              <Card key={item.id} className="">
+              <Card key={item.id}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-3">
                     <CachedAvatar
@@ -202,9 +202,6 @@ const AdminTestimonials = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-semibold truncate">{item.name}</p>
-                        <Badge variant="secondary">
-                          {item.source === "athlete" ? tt.fromAthlete : tt.manual}
-                        </Badge>
                         {!item.approved && (
                           <Badge variant="outline" className="border-warning/50 text-warning-ink">
                             {tt.pending}
@@ -275,11 +272,10 @@ const AdminTestimonials = () => {
         open={editorOpen}
         onOpenChange={setEditorOpen}
         title={editing ? tt.editTitle : tt.addTitle}
-        description={tt.formDescription}
       footer={
 <ModalActions>
             <Button onClick={handleSave} disabled={saving}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+              {saving && <Loader2 className="-ml-6 h-4 w-4 animate-spin" />}
               {tt.save}
             </Button>
           </ModalActions>
