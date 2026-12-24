@@ -23,6 +23,7 @@ import { CommentsDrawer } from "./CommentsDrawer";
 import ShareWorkoutSheet from "@/components/athlete/ShareWorkoutSheet";
 import { haptics } from "@/lib/haptics";
 import type { ComposerResult, PostMention, TimelinePost } from "@/types/timeline";
+import { splitMentions } from "@/utils/mentions";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { fullDateTime } from "./relativeTime";
 import { formatDate } from "@/lib/dates";
@@ -506,19 +507,7 @@ function PostCaption({
     setClamped(el.scrollHeight > el.clientHeight + 1);
   }, [caption, expanded]);
 
-  // Split on known @names (longest first so "Ana Beatriz" wins over "Ana")
-  const names = [...mentions.map((m) => m.name)].sort((a, b) => b.length - a.length);
-  const parts: { text: string; mention: boolean }[] = [];
-  if (names.length) {
-    const escaped = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    const re = new RegExp(`(@(?:${escaped.join("|")}))`, "g");
-    caption.split(re).forEach((chunk) => {
-      if (chunk) parts.push({ text: chunk, mention: re.test(chunk) && chunk.startsWith("@") });
-      re.lastIndex = 0;
-    });
-  } else {
-    parts.push({ text: caption, mention: false });
-  }
+  const parts = splitMentions(caption, mentions);
 
   return (
     <div className={textOnly ? "px-4 pb-1" : "px-4 pt-1"}>

@@ -43,6 +43,6 @@ Não defina largura com `className`.
 
 ## Exceção
 
-- Novo post no celular ocupa a tela inteira, com o mesmo cabeçalho (título à esquerda, X à direita).
+- Novo post no celular ocupa a tela inteira, como a sessão de treino: X à esquerda, título no centro, um botão principal embaixo.
 
 O lint impede importar `ui/drawer`, `ui/dialog`, `ui/alert-dialog` e `ui/sheet` direto numa tela.

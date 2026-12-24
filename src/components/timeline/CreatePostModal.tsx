@@ -1,13 +1,16 @@
 import { CloseButton } from "@/components/CloseButton";
 import { GlassTabs } from "@/components/liquid-glass";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AtSign, Camera, ImagePlus, Images, Loader2 } from "lucide-react";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { Button } from "@/components/ui/button";
+import { Button as GlassButton } from "@/components/glass/AppButton";
+import { Card } from "@/components/ui/card";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { SOFT_BUTTON } from "@/components/admin/dashboard/styles";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { getPublicProfiles } from "@/services/usersService";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,6 +21,7 @@ import type { PublicProfile } from "@/types/user";
 import type { ComposerResult, PostMention, WorkoutSummary } from "@/types/timeline";
 import type { WorkoutType } from "@/types/workout";
 import { renderPostImage, uploadPostImage, type PostAspect } from "@/lib/postImages";
+import { splitMentions } from "@/utils/mentions";
 import { summaryStats } from "@/utils/workoutSummaryStats";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 import { ListSkeleton } from "@/components/feedback/skeletons";
@@ -37,6 +41,7 @@ interface CreatePostModalProps {
 
 const MAX_PHOTOS = 4;
 const DRAFT_KEY = "timeline-post-draft";
+const ROUND_BUTTON = "!h-14 !w-14 shrink-0 rounded-full !px-0 [&_svg]:!size-6";
 
 type Photo =
   | { kind: "remote"; id: string; url: string }
@@ -67,6 +72,7 @@ export function CreatePostModal({
   const { t, language } = useLanguage();
   const tc = t.timeline.create;
   const isMobile = useIsMobile();
+  const { keyboardOpen } = useVisualViewport(open && isMobile);
   // Editing or a prefilled workout post — those never use the saved draft
   const isEditing = !!initialImageUrls || initialCaption !== undefined;
 
@@ -124,6 +130,14 @@ export function CreatePostModal({
     setTimeout(() => textareaRef.current?.focus(), 150);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // The text grows with what is written, so it never scrolls inside itself (the coloured names lie over it)
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!open || !el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [open, isMobile, caption]);
 
   // Save the unsent text of a plain new post
   useEffect(() => {
@@ -287,6 +301,8 @@ export function CreatePostModal({
 
   const heading = title ?? (workoutSummary ? tc.workoutPost : tc.title);
   const full = photos.length >= MAX_PHOTOS || submitting;
+  const textClass = isMobile ? "border-none pt-1.5 text-xl leading-snug" : "rounded-2xl border px-4 py-3 text-[16px] leading-relaxed";
+  const photoCard = !workoutSummary && !keyboardOpen;
   const submitContent = (
     <>
       {uploadProgress !== null && (
@@ -301,7 +317,7 @@ export function CreatePostModal({
   const content = (
     <>
         {/* Author + text */}
-        <div className={cn("flex gap-3 px-4 pt-2", !isMobile && "flex-wrap items-center pb-3 pt-1")}>
+        <div className={cn("flex gap-3 px-4", isMobile ? "py-3" : "flex-wrap items-center pb-3 pt-1")}>
           <CachedAvatar
             src={photoURL}
             alt={t.common.profilePhoto}
@@ -310,23 +326,45 @@ export function CreatePostModal({
             fallbackClassName="bg-primary text-primary-foreground font-bold text-lg"
           />
           <div className={cn("flex-1 min-w-0", !isMobile && "contents")}>
-            <p className={cn("font-bold text-sm", !isMobile && "flex-1")}>{authorName}</p>
-            <textarea
-              ref={textareaRef}
-              value={caption}
-              onChange={(e) => handleCaptionChange(e.target.value, e.target.selectionStart ?? e.target.value.length)}
-              onSelect={(e) => {
-                const el = e.currentTarget;
-                setMentionQuery(mentionQueryAt(el.value, el.selectionStart ?? el.value.length));
-              }}
-              placeholder={t.timeline.create.placeholder}
-              aria-label={tc.captionLabel}
-              rows={isMobile ? 4 : 5}
-              className={cn(
-                "w-full resize-none bg-transparent text-[16px] leading-relaxed outline-hidden placeholder:text-muted-foreground focus:ring-0",
-                isMobile ? "mt-1 border-none" : "rounded-2xl border border-foreground/10 bg-foreground/[0.04] px-4 py-3 focus:border-primary/60"
+            {/* On a phone the name is in the header */}
+            {!isMobile && <p className="flex-1 text-sm font-bold">{authorName}</p>}
+            <div className="relative w-full">
+              <textarea
+                ref={textareaRef}
+                value={caption}
+                onChange={(e) => handleCaptionChange(e.target.value, e.target.selectionStart ?? e.target.value.length)}
+                onSelect={(e) => {
+                  const el = e.currentTarget;
+                  setMentionQuery(mentionQueryAt(el.value, el.selectionStart ?? el.value.length));
+                }}
+                placeholder={t.timeline.create.placeholder}
+                aria-label={tc.captionLabel}
+                rows={isMobile ? 2 : 5}
+                data-big-text=""
+                className={cn(
+                  "block w-full resize-none overflow-hidden bg-transparent outline-hidden placeholder:text-muted-foreground focus:ring-0",
+                  textClass,
+                  !isMobile && "border-foreground/10 bg-foreground/[0.04] focus:border-primary/60",
+                  mentions.length > 0 && "text-transparent caret-foreground"
+                )}
+              />
+              {/* A textarea has one colour only: with someone tagged, the same text is drawn over it, names in gold.
+                  Same size and weight, or the lines would break elsewhere. iOS insets a textarea's text by 3px. */}
+              {mentions.length > 0 && (
+                <div
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap wrap-break-word",
+                    textClass,
+                    isMobile ? "supports-[-webkit-touch-callout:none]:px-[3px]" : "border-transparent supports-[-webkit-touch-callout:none]:px-[19px]"
+                  )}
+                >
+                  {splitMentions(caption, mentions).map((part, i) => (
+                    <span key={i} className={part.mention ? "text-primary-ink" : undefined}>{part.text}</span>
+                  ))}
+                </div>
               )}
-            />
+            </div>
           </div>
         </div>
 
@@ -387,7 +425,8 @@ export function CreatePostModal({
                 <div
                   key={photo.id}
                   className={cn(
-                    "relative shrink-0 snap-start overflow-hidden rounded-2xl bg-muted",
+                    "relative shrink-0 snap-start overflow-hidden bg-muted",
+                    isMobile ? "rounded-[28px]" : "rounded-2xl",
                     !isMobile ? "w-44" : photos.length === 1 ? "w-full" : "w-[72%]",
                     aspect === "1:1" ? "aspect-square" : aspect === "4:5" ? "aspect-4/5" : "aspect-4/5"
                   )}
@@ -407,7 +446,7 @@ export function CreatePostModal({
                   )}
                 </div>
               ))}
-              {photos.length < MAX_PHOTOS && (
+              {photos.length < MAX_PHOTOS && !isMobile && (
                 <button
                   onClick={() => galleryInputRef.current?.click()}
                   className={cn(
@@ -450,6 +489,35 @@ export function CreatePostModal({
 
         {/* Workout card */}
         {workoutSummary && <WorkoutSummaryCard summary={workoutSummary} />}
+
+        {/* Phone, no photos yet: takes the room that is left; only the buttons while typing or below a workout */}
+        {isMobile && photos.length === 0 && (
+          <div className={cn("flex flex-col gap-3 px-4", workoutSummary ? "pt-4" : "pt-1", photoCard && "flex-1")}>
+            {photoCard && (
+              <Card className="relative min-h-52 flex-1 overflow-hidden rounded-[28px]">
+                <button type="button" disabled={submitting} onClick={() => galleryInputRef.current?.click()} className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+                  <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/15 text-primary-ink">
+                    <ImagePlus className="h-9 w-9" aria-hidden />
+                  </span>
+                  <span className="text-center">
+                    <span className="block text-xl font-bold">{tc.addPhoto}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">{tc.maxPhotos.replace("{{n}}", String(MAX_PHOTOS))}</span>
+                  </span>
+                </button>
+              </Card>
+            )}
+            <div className="flex gap-3">
+              <GlassButton type="button" variant="outline" disabled={submitting} onClick={() => cameraInputRef.current?.click()} className="!h-14 min-w-0 flex-1 rounded-full !text-base font-semibold [&_svg]:!size-5">
+                <Camera />
+                {tc.camera}
+              </GlassButton>
+              <GlassButton type="button" variant="outline" disabled={submitting} onClick={() => galleryInputRef.current?.click()} className="!h-14 min-w-0 flex-1 rounded-full !text-base font-semibold [&_svg]:!size-5">
+                <Images />
+                {tc.gallery}
+              </GlassButton>
+            </div>
+          </div>
+        )}
     </>
   );
   const fileInputs = (
@@ -521,60 +589,63 @@ export function CreatePostModal({
     );
   }
 
+  // Phone: the whole screen, like the workout session (X, title in the middle, one big button)
   return (
-    <div role="dialog" aria-modal="true" aria-label={heading} data-state="open" className="fixed inset-0 z-toast bg-background flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 h-16 shrink-0">
-        <h2 className="text-lg font-semibold tracking-tight">{heading}</h2>
-        <CloseButton onClick={() => onOpenChange(false)} disabled={submitting} />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={heading}
+      data-state="open"
+      className="fixed inset-x-0 top-0 z-toast flex h-(--app-vh,100dvh) translate-y-(--app-vv-top,0px) flex-col bg-background after:absolute after:inset-x-0 after:top-full after:h-dvh after:bg-background"
+    >
+      <header data-glass-layer="" className="relative z-10 shrink-0 pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-14 max-w-lg items-center gap-3 px-4">
+          <CloseButton onClick={() => onOpenChange(false)} disabled={submitting} />
+          <div className="min-w-0 flex-1 text-center">
+            <h2 className="truncate text-sm font-semibold">{heading}</h2>
+            <p className="truncate text-xs text-muted-foreground">{authorName}</p>
+          </div>
+          {/* As wide as the X, so the title stays in the middle */}
+          <span aria-hidden className="w-10 shrink-0" />
+        </div>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {/* The room below is inside the scroller, or it would cut a glass button that grows under the finger */}
+        <div className="mx-auto flex min-h-full max-w-lg flex-col pb-3">{content}</div>
       </div>
 
-      {/* Scrollable body */}
-      <div className="flex-1 overflow-y-auto pb-4">{content}</div>
-
-      {/* Bottom bar: photo actions + big publish button near the thumb */}
-      <div className="shrink-0 border-t border-border/60 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 bg-background">
-        <div className="flex items-center gap-2">
-          <Button
+      <div data-glass-layer="" className="relative z-10 shrink-0">
+        <div className={cn("mx-auto flex max-w-lg gap-3 px-4", keyboardOpen ? "pb-3" : "pb-[max(0.75rem,env(safe-area-inset-bottom))]")}>
+          {!submitting && (
+            <>
+              <GlassButton type="button" variant="outline" onClick={startMention} aria-label={tc.peopleLabel} className={ROUND_BUTTON}>
+                <AtSign />
+              </GlassButton>
+              {/* More photos; with none yet, these two are in the photo area */}
+              {photos.length > 0 && photos.length < MAX_PHOTOS && (
+                <>
+                  <GlassButton type="button" variant="outline" onClick={() => cameraInputRef.current?.click()} aria-label={tc.camera} className={ROUND_BUTTON}>
+                    <Camera />
+                  </GlassButton>
+                  <GlassButton type="button" variant="outline" onClick={() => galleryInputRef.current?.click()} aria-label={tc.gallery} className={ROUND_BUTTON}>
+                    <Images />
+                  </GlassButton>
+                </>
+              )}
+            </>
+          )}
+          {/* Gold only once there is something to publish */}
+          <GlassButton
             type="button"
-            variant="outline"
-            onClick={() => cameraInputRef.current?.click()}
-            disabled={photos.length >= MAX_PHOTOS || submitting}
-            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
+            variant={canPost || submitting ? "default" : "outline"}
+            onClick={handleSubmit}
+            disabled={!canPost}
+            className="relative !h-14 min-w-0 flex-1 overflow-hidden rounded-full !text-lg font-bold"
           >
-            <Camera className="h-5 w-5 text-primary" />
-            {tc.camera}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => galleryInputRef.current?.click()}
-            disabled={photos.length >= MAX_PHOTOS || submitting}
-            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
-          >
-            <Images className="h-5 w-5 text-primary" />
-            {tc.gallery}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={startMention}
-            disabled={submitting}
-            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
-            aria-label={tc.peopleLabel}
-          >
-            <AtSign className="h-5 w-5 text-primary" />
-            {tc.people}
-          </Button>
+            {submitContent}
+          </GlassButton>
         </div>
-        <Button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!canPost}
-          className="relative h-12 w-full overflow-hidden rounded-full font-semibold"
-        >
-          {submitContent}
-        </Button>
       </div>
 
       {fileInputs}
