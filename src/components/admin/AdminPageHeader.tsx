@@ -45,7 +45,7 @@ export function AdminPageHeader({ title, description, action, actions, toolbar, 
         {actions && <div className="ml-auto hidden sm:flex gap-2 w-auto">{actions}</div>}
       </div>
 
-      {/* Mobile FAB — bottom-right, above BottomNav */}
+      {/* Mobile FAB — bottom-right, above the bottom bar */}
       {mobileFab ? (
         <div
           className="fixed right-4 z-30 sm:hidden"

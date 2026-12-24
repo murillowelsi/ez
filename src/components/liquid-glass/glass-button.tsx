@@ -14,6 +14,8 @@ export type GlassButtonProps = {
   children?: ReactNode
   /** Glass look. Default `clear`. */
   material?: GlassMaterial
+  /** CSS selector of an ancestor: the glass shows only what is inside it (default: the whole page). */
+  backdrop?: string
   size?: GlassButtonSize
   /** An icon element (e.g. a Hugeicons icon). */
   icon?: ReactNode
@@ -47,6 +49,7 @@ const fallback: Record<GlassMaterial, string> = {
 export function GlassButton({
   children,
   material = 'clear',
+  backdrop,
   size = 'md',
   icon,
   iconPosition = 'end',
@@ -66,7 +69,7 @@ export function GlassButton({
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} tint={material === 'clear' && isAppPath(window.location.pathname) ? Math.min(tint ?? APP_TINT, APP_TINT) : tint} pull={pull} />
+      <GlassLayer material={material} backdrop={backdrop} tint={material === 'clear' && isAppPath(window.location.pathname) ? Math.min(tint ?? APP_TINT, APP_TINT) : tint} pull={pull} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>

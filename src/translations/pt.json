@@ -683,8 +683,8 @@
       "noActivityThisWeek": "Sem atividade essa semana.",
       "backToList": "Voltar para usuários",
       "tabAthletes": "Atletas",
-      "tabTeam": "Equipe",
-      "noTeamMembers": "Nenhum admin ou editor.",
+      "tabAdmins": "Admins",
+      "noAdmins": "Nenhum admin.",
       "record": {
         "tab": "Ficha",
         "private": "Só administradores veem estas notas.",

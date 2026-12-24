@@ -214,7 +214,7 @@ const AdminUsers = () => {
   const disabledUsers = useMemo(() => users.filter((u) => u.disabled), [users]);
   // The last one was reactivated: that tab is gone
   const shownTab = tab === "disabled" && disabledUsers.length === 0 ? "athletes" : tab;
-  const teamMembers = useMemo(
+  const admins = useMemo(
     () => users.filter((u) => u.role !== "athlete" && !u.disabled),
     [users]
   );
@@ -244,7 +244,7 @@ const AdminUsers = () => {
   }, [athletes, assignments]);
 
   const filteredAggregates = aggregates.filter((a) => matchesQuery(a.athlete));
-  const filteredTeam = teamMembers.filter(matchesQuery);
+  const filteredAdmins = admins.filter(matchesQuery);
   const filteredDisabled = disabledUsers.filter(matchesQuery);
   const roleOptions = (["admin", "athlete"] as const).map((value) => ({ value, label: t.admin.users.roles[value] }));
   const menuFor = (u: User) => (
@@ -315,7 +315,7 @@ const AdminUsers = () => {
                 onValueChange={setTab}
                 options={[
                   { value: "athletes", label: `${t.admin.athletes.tabAthletes} (${athletes.length})` },
-                  { value: "team", label: `${t.admin.athletes.tabTeam} (${teamMembers.length})` },
+                  { value: "admins", label: `${t.admin.athletes.tabAdmins} (${admins.length})` },
                   ...(disabledUsers.length ? [{ value: "disabled", label: `${labels.tab} (${disabledUsers.length})` }] : []),
                 ]}
               />
@@ -355,15 +355,15 @@ const AdminUsers = () => {
               )}
             </TabsContent>
 
-            <TabsContent value="team" className="space-y-2 mt-0">
-              {filteredTeam.length === 0 ? (
+            <TabsContent value="admins" className="space-y-2 mt-0">
+              {filteredAdmins.length === 0 ? (
                 <AdminEmptyState
                   icon={Users}
-                  title={t.admin.athletes.noTeamMembers}
+                  title={t.admin.athletes.noAdmins}
                   description={t.admin.users.empty.description}
                 />
               ) : (
-                filteredTeam.map(personRow)
+                filteredAdmins.map(personRow)
               )}
             </TabsContent>
 

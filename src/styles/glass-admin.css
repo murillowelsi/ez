@@ -43,20 +43,8 @@ body.ez-glass :is(.bg-card, [class*="bg-card/"]):not([data-glass-host], [data-gl
   box-shadow: inset 0 1px 0 var(--ez-shine), 0 10px 30px -18px rgb(0 0 0 / 0.45);
 }
 
-/* Floating sidebar */
-body.ez-glass .ez-sidebar {
-  left: 12px;
-  top: 81px;
-  height: calc(100vh - 93px);
-  border: 1px solid var(--ez-edge);
-  border-radius: 28px;
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
-}
-
 /* Plain (non-library) controls take the same capsule shape */
-body.ez-glass :is(button, a).rounded-md,
-body.ez-glass .ez-sidebar :is(a button, button) {
+body.ez-glass :is(button, a).rounded-md {
   border-radius: 9999px;
 }
 body.ez-glass :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), button[role="combobox"]):not([data-glass-host] *).border {
@@ -124,10 +112,9 @@ body.ez-glass .ez-month .border { border-radius: 14px; border-color: var(--ez-ed
     margin-right: 12px;
     margin-bottom: 12px;
     padding-bottom: 0;
-    border: 1px solid var(--ez-edge);
+    /* The glass is GlassPanel, behind it (AdminLayout) */
+    border: 1px solid transparent;
     border-radius: 28px;
-    background-color: hsl(var(--card) / 0.35);
-    box-shadow: inset 0 1px 0 var(--ez-shine);
   }
   body.ez-glass .ez-shell > .flex {
     height: 100%;

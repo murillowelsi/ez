@@ -1,6 +1,6 @@
 import { EzMark } from "@/components/EzMark";
 import { GlassLogo } from "@/components/glass/GlassLogo";
-import { MessageSquare, Flame, Plus } from "lucide-react";
+import { Bell, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -17,7 +17,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
   const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
-  const { createOpen, setCreateOpen, activityOpen, setActivityOpen, activityUnreadCount } = useTimelineActions();
+  const { activityOpen, setActivityOpen, activityUnreadCount } = useTimelineActions();
 
   const navItems = [
     { href: "/admin", label: t.admin.nav.home, exact: true },
@@ -55,11 +55,10 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
 
         <GlassActionBar
           label={t.common.actions}
-          value={createOpen ? "create" : activityOpen ? "activity" : location.pathname.startsWith("/admin/chat") ? "chat" : null}
+          value={activityOpen ? "activity" : location.pathname.startsWith("/admin/chat") ? "chat" : null}
           items={[
-            { id: "create", label: t.timeline.newPost, icon: Plus, onSelect: () => setCreateOpen(true) },
-            { id: "activity", label: t.timeline.activity.title, icon: Flame, badge: activityUnreadCount > 0, onSelect: () => setActivityOpen(true) },
             { id: "chat", label: t.admin.nav.chat, icon: MessageSquare, badge: chatUnreadCount, onSelect: () => navigate("/admin/chat") },
+            { id: "activity", label: t.timeline.activity.title, icon: Bell, badge: activityUnreadCount > 0, onSelect: () => setActivityOpen(true) },
           ]}
         />
       </div>

@@ -113,7 +113,7 @@ export function ResponsiveConfirm({
           data-glass-skip=""
           className="fixed inset-0 z-50 m-auto h-fit w-[min(28rem,calc(100%-2rem))] outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
-          <GlassCard tint={0.97} blur={24} className="rounded-[28px] p-5">
+          <GlassCard tint={0.97} blur={24} className="glass-tone rounded-[28px] p-5">
             <div className="flex items-center justify-between gap-3">
               <AlertDialog.Title className="text-lg font-semibold leading-snug tracking-tight">{title}</AlertDialog.Title>
               {close}

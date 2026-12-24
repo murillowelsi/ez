@@ -200,7 +200,7 @@ function PhoneMonth({ days, month, label, onPrevious, onToday, onNext, selected,
 
   return (
     <div className="space-y-5 px-4 pb-16 md:hidden">
-      <GlassCard tint={1} className="rounded-3xl p-3">
+      <GlassCard tint={1} className="glass-tone rounded-3xl p-3">
         <div className="mb-3 flex items-center justify-between gap-2 pl-2">
           <h2 className="truncate text-xl font-bold capitalize tracking-tight" aria-live="polite">{label}</h2>
           <GlassButtonGroup material="clear" size="md" className="shrink-0 !p-0.5">
@@ -271,7 +271,7 @@ function PhoneMonth({ days, month, label, onPrevious, onToday, onNext, selected,
         {listed.length === 0 ? (
           <p className="mt-3 rounded-3xl border border-dashed border-foreground/15 px-4 py-8 text-center text-sm text-muted-foreground">{tc.noWorkouts}</p>
         ) : (
-          <GlassCard tint={1} className="mt-3 rounded-3xl px-4">
+          <GlassCard tint={1} className="glass-tone mt-3 rounded-3xl px-4">
             {/* The glass draws in a child of the card, so the dividers go on a box of their own */}
             <div className="divide-y divide-foreground/10">
             {listed.map((a) => {

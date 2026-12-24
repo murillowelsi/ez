@@ -140,32 +140,32 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
   );
 
   return (
-    <div className={cn("ez-feed flex flex-col h-full", className)}>
-      {/* Create post prompt — pinned, never scrolls; a card in the same column as the posts */}
-      <div className="shrink-0 px-2 pt-2 pb-1 md:px-4 md:pt-4">
-      <div className="mx-auto max-w-[600px] glass-panel px-3 py-2.5 flex items-center gap-3">
-        <CachedAvatar
-          src={photoURL}
-          alt={t.common.profilePhoto}
-          fallback={authorName.charAt(0).toUpperCase()}
-          className={cn("h-10 w-10 shrink-0", isAdmin && "ring-2 ring-primary ring-offset-2 ring-offset-card")}
-          fallbackClassName={isAdmin ? "bg-primary text-primary-foreground font-bold" : "bg-muted text-foreground font-bold"}
-        />
-        <button
-          onClick={() => setCreateOpen(true)}
-          className="flex-1 text-left text-muted-foreground text-base py-1 hover:text-foreground transition-colors"
-        >
-          {isAdmin ? t.timeline.coach.composerPlaceholder : t.timeline.create.placeholder}
-        </button>
-        <GlassButton tint={1} className="w-10 shrink-0 !px-0 [&_svg]:!size-5" onClick={() => setCreateOpen(true)} aria-label={t.timeline.create.addPhoto} icon={<Image />} />
-      </div>
+    <div className={cn("ez-feed relative flex flex-col h-full", className)}>
+      {/* Create post prompt: stays put, in the posts' column; the list starts behind its middle, so posts slide under it */}
+      <div className="pointer-events-none absolute inset-x-0 top-2 z-sticky px-2 md:top-4 md:px-0">
+        <div data-glass-layer="" className="feed-bar glass-panel pointer-events-auto mx-auto flex h-[62px] max-w-[600px] items-center gap-3 px-3">
+          <CachedAvatar
+            src={photoURL}
+            alt={t.common.profilePhoto}
+            fallback={authorName.charAt(0).toUpperCase()}
+            className={cn("h-10 w-10 shrink-0", isAdmin && "ring-2 ring-primary ring-offset-2 ring-offset-card")}
+            fallbackClassName={isAdmin ? "bg-primary text-primary-foreground font-bold" : "bg-muted text-foreground font-bold"}
+          />
+          <button
+            onClick={() => setCreateOpen(true)}
+            className="flex-1 text-left text-muted-foreground text-base py-1 hover:text-foreground transition-colors"
+          >
+            {isAdmin ? t.timeline.coach.composerPlaceholder : t.timeline.create.placeholder}
+          </button>
+          <GlassButton tint={1} backdrop=".feed-bar" className="w-10 shrink-0 !px-0 [&_svg]:!size-5" onClick={() => setCreateOpen(true)} aria-label={t.timeline.create.addPhoto} icon={<Image />} />
+        </div>
       </div>
 
       {/* Scrollable feed */}
-      <div ref={scrollRef} className="relative flex-1 touch-pan-y overflow-y-auto overscroll-x-none">
+      <div ref={scrollRef} className="relative mt-[39px] min-h-0 flex-1 md:mt-[47px] touch-pan-y overflow-y-auto overscroll-x-none">
         {/* New posts arrived while scrolled down: one tap goes back to the top */}
         {newPosts.length > 0 && (
-          <div className="pointer-events-none sticky top-2 z-sticky flex justify-center">
+          <div className="pointer-events-none sticky top-[43px] z-sticky flex md:top-[47px] justify-center">
             <button
               onClick={() => {
                 scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -191,7 +191,7 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
           </div>
         )}
         {/* 600px column; 8px gutters on phones so each card keeps its rounded edge */}
-        <div className={cn("max-w-[600px] mx-auto px-2 md:px-0 pt-2 pb-32", isAdmin && "md:pb-8")}>
+        <div className={cn("max-w-[600px] mx-auto px-2 md:px-0 pt-[43px] md:pt-[47px] pb-32", isAdmin && "md:pb-8")}>
           {toolbar && <div className="mb-3">{toolbar}</div>}
           {loadError && posts.length === 0 ? (
             <div role="alert" className="mt-2 flex flex-col items-center glass-panel px-6 py-10 text-center">

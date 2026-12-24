@@ -127,7 +127,7 @@ export function ResponsiveModal({
             className
           )}
         >
-          <GlassCard tint={0.97} blur={24} className="flex h-full max-h-[calc(100dvh-3rem)] min-h-0 flex-col rounded-[28px]">
+          <GlassCard tint={0.97} blur={24} className="glass-tone flex h-full max-h-[calc(100dvh-3rem)] min-h-0 flex-col rounded-[28px]">
             <div data-glass-layer="" className="flex shrink-0 items-center gap-3 p-4 pb-3">
               <div className="grid min-w-0 flex-1 gap-1.5">
                 <Dialog.Title className="truncate text-lg font-semibold leading-snug tracking-tight">{title}</Dialog.Title>

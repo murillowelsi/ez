@@ -1,26 +1,14 @@
-import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
+import { GlassPanel } from "@/components/glass/GlassPanel";
 import { cn } from "@/lib/utils";
-import { CalendarDays, Dumbbell, ExternalLink, Home, LayoutGrid, LogOut, Settings, MessageSquareQuote, Shield, UserRound, Users } from "lucide-react";
-import { CachedAvatar } from "@/components/ui/cached-avatar";
-import {
-  GlassDropdownMenu,
-  GlassDropdownMenuContent,
-  GlassDropdownMenuItem,
-  GlassDropdownMenuSeparator,
-  GlassDropdownMenuTrigger,
-} from "@/components/liquid-glass/glass-dropdown-menu";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
-import { auth } from "../lib/firebase";
 import AdminTopBar from "./AdminTopBar";
-import { SideNav } from "@/components/admin/SideNav";
 import "@/styles/glass-admin.css";
 import { useGlassRefresh } from "@/hooks/use-glass-refresh";
 import { ChatService } from "../services/chat";
 import { NotificationService } from "../services/notifications";
-import { BottomNav } from "./admin/BottomNav";
+import { AdminNav } from "./admin/AdminNav";
 import { CreatePostModal } from "./timeline/CreatePostModal";
 import type { ComposerResult } from "@/types/timeline";
 import { ActivityDrawer } from "./timeline/ActivityDrawer";
@@ -65,15 +53,6 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
     toast({ title: t.timeline.postShared });
   };
 
-  const navItems = [
-    { href: "/admin", label: t.admin.nav.home, icon: Home },
-    { href: "/admin/users", label: t.admin.nav.users, icon: Users },
-    { href: "/admin/workouts", label: t.admin.nav.workouts, icon: Dumbbell },
-    { href: "/admin/calendar", label: t.admin.nav.calendar, icon: CalendarDays },
-    { href: "/admin/timeline", label: t.admin.nav.timeline, icon: LayoutGrid },
-    { href: "/admin/testimonials", label: t.admin.nav.testimonials, icon: MessageSquareQuote },
-  ];
-  const navigate = useNavigate();
   const [chatUnreadCount, setChatUnreadCount] = useState(0);
 
   // Track previous lastMessageTime per chat to detect genuinely new messages
@@ -110,56 +89,6 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
     return () => document.body.classList.remove("ez-glass");
   }, []);
 
-  const { setIsMenuOpen } = useTopBarMenu();
-
-  const handleLogout = async () => {
-    await auth.signOut();
-    navigate("/admin/login");
-  };
-
-  const account = (
-    <>
-      {/* Account */}
-      <div className="p-3 flex shrink-0 flex-col items-center">
-        <GlassDropdownMenu>
-          <GlassDropdownMenuTrigger
-            className="!h-11 !w-11 !px-0"
-            title={displayName || user?.email || undefined}
-            aria-label={displayName || user?.email || t.admin.panel}
-          >
-            <CachedAvatar
-              src={photoURL}
-              alt={displayName || ""}
-              fallback={(displayName || user?.email || "?").charAt(0).toUpperCase()}
-              className="h-8 w-8 shrink-0"
-              fallbackClassName="bg-primary text-primary-foreground text-sm font-semibold"
-            />
-          </GlassDropdownMenuTrigger>
-          <GlassDropdownMenuContent
-            side="top"
-            align="start"
-            // Near-solid behind the items: on plain glass the names on the page showed through
-            className="w-56 [&_[data-glass-list]]:rounded-[18px] [&_[data-glass-list]]:bg-popover/95"
-          >
-            <GlassDropdownMenuItem onSelect={() => setIsMenuOpen(true)}>
-              <Settings />
-              {t.settings.title}
-            </GlassDropdownMenuItem>
-            <GlassDropdownMenuItem onSelect={() => navigate("/")}>
-              <ExternalLink />
-              {t.admin.viewSite}
-            </GlassDropdownMenuItem>
-            <GlassDropdownMenuSeparator />
-            <GlassDropdownMenuItem destructive onSelect={handleLogout}>
-              <LogOut />
-              {t.auth.logout}
-            </GlassDropdownMenuItem>
-          </GlassDropdownMenuContent>
-        </GlassDropdownMenu>
-      </div>
-    </>
-  );
-
   return (
     <div className={cn("ez-shell bg-background", fullHeight ? "h-dvh overflow-hidden" : "min-h-dvh")}>
       <div className={cn(immersive && "max-md:hidden")}>
@@ -167,28 +96,18 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
       </div>
 
       <div className={cn("pt-[73px] flex", fullHeight ? "h-dvh" : "min-h-[calc(100dvh-73px)]")}>
-        {/* Desktop Sidebar */}
-        <aside className={cn(
-          "ez-sidebar hidden md:flex border-r bg-card flex-col fixed left-0 top-[73px] h-[calc(100dvh-73px)] overflow-clip transition-[width] duration-300",
-          "w-20"
-        )}>
-          <SideNav
-            label={t.admin.panel}
-            items={navItems.map((item) => ({ ...item, badge: item.href === "/admin/chat" ? chatUnreadCount : 0 }))}
-          />
-          {account}
-        </aside>
-
+        {/* Desktop: the panel under the page. Its own element, because the page scrolls and the glass must not */}
+        <GlassPanel except="main, nav, header" className="fixed bottom-3 left-[6.5rem] right-3 top-[81px] hidden rounded-[28px] md:block" />
         {/* Main content */}
         <main className={cn(
           "min-w-0 flex-1 transition-all duration-300",
           fullHeight ? (hideBottomNav || underNav ? "overflow-hidden flex flex-col min-h-0" : "overflow-hidden flex flex-col min-h-0 pb-22 md:pb-0") : cn("overflow-x-clip md:overflow-auto md:pb-0 [&>*]:overflow-x-clip", hideBottomNav ? "pb-6" : "pb-28"),
-          "md:ml-20"
+          "md:relative md:ml-20"
         )}>
           {children}
         </main>
       </div>
-      {!hideBottomNav && <BottomNav />}
+      <AdminNav hideBottom={hideBottomNav} />
 
       <CreatePostModal
         open={createOpen}

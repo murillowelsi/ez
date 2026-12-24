@@ -465,7 +465,7 @@ layer(base);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.08), 0 14px 32px rgb(0 0 0 / 0.05);
 
   .dark & {
-    background: #282828;
+    background: #2a2a2d; /* .glass-tone */
     border-color: rgb(255 255 255 / 0.28);
   }
 }
@@ -823,13 +823,13 @@ html[data-glass-app] [data-glass-host][role="toolbar"],
 html[data-glass-app] .glass-grey {
   --glass-tint: #ececf0;
 }
-/* The bottom bar: near the page's own colour, so the open tab is what stands out */
-.tab-bar-glass,
-html[data-glass-app] .tab-bar-glass {
+/* One tone for the bars, the page's panel, the cards and the windows */
+.glass-tone,
+html[data-glass-app] .glass-tone {
   --glass-tint: #ffffff;
 }
-.dark .tab-bar-glass,
-html.dark[data-glass-app] .tab-bar-glass {
+.dark .glass-tone,
+html.dark[data-glass-app] .glass-tone {
   --glass-tint: #2a2a2d;
 }
 .dark button[data-glass-host],

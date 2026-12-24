@@ -34,7 +34,7 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, Props>(({ className
     // Full tint: the page behind is one flat colour, with nothing to bend, and a see-through card
     // keeps traces of a sheet that opened over it. Never `overflow-hidden` on it: that cuts off the
     // rim and the shadow. What has to follow the corners goes in a `rounded-[inherit]` box inside.
-    <GlassCard tint={1} {...props} style={boxStyle} {...({ ref } as object)} className={cn("relative", className)}>
+    <GlassCard tint={1} {...props} style={boxStyle} {...({ ref } as object)} className={cn("glass-tone relative", className)}>
       {/* A card's glow lies on the glass, under what is written on it */}
       {backgroundImage && <span aria-hidden className="pointer-events-none absolute inset-0 -z-[1] rounded-[inherit]" style={{ backgroundImage }} />}
       {children}
