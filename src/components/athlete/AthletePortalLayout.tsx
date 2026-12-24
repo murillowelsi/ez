@@ -178,10 +178,10 @@ const AthletePortalLayout = ({
         // Standalone PWA with viewport-fit=cover: keep the bar below the iPhone status bar
         <header className={cn("sticky top-0 z-50 pt-[env(safe-area-inset-top)]", immersive && "max-md:hidden")}>
           <div aria-hidden className="glass-fade absolute inset-x-0 top-0 -bottom-4 pointer-events-none" />
-          {/* The mark and the title on the left, the actions together in one capsule on the right */}
-          <div className="relative flex h-16 items-center gap-3 px-4">
+          {/* The mark on the left, the title in the middle of the screen, the actions in one capsule on the right */}
+          <div className="relative flex h-16 items-center justify-between px-4">
             <GlassLogo to="/athlete" label={t.athlete.nav.home} />
-            <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">
+            <h1 className="pointer-events-none absolute inset-x-28 truncate text-center text-lg font-semibold">
               {location.pathname === "/athlete" || !title ? t.athlete.nav.home : title}
             </h1>
 

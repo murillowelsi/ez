@@ -51,8 +51,8 @@ const TopBar = ({ actions, className }: { actions: string; className?: string })
     <span className="grid size-[50px] shrink-0 place-items-center rounded-full border bg-card/80">
       <EzMark className="!h-[25px] !w-auto" />
     </span>
-    <Skeleton className="h-5 w-20 rounded-full" />
-    <Skeleton className={`ml-auto h-[50px] rounded-full ${actions}`} />
+    <Skeleton className="mx-auto h-5 w-20 rounded-full" />
+    <Skeleton className={`h-[50px] rounded-full ${actions}`} />
   </div>
 );
 
@@ -86,7 +86,7 @@ export const AppShellSkeleton = () => {
   return (
     <div data-app-shell-skeleton="athlete" className="min-h-dvh bg-background">
       <header aria-hidden="true" className="sticky top-0 z-chrome bg-background pt-[env(safe-area-inset-top)]">
-        <TopBar actions="w-[170px]" className="h-16 px-4" />
+        <TopBar actions="w-[90px]" className="h-16 px-4" />
       </header>
       <main className="mx-auto max-w-2xl p-4 pb-28">{screen}</main>
       <TabBar tabs={4} />

@@ -102,7 +102,7 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
         </Link>
 
         {currentTitle && (
-          <h1 className="mr-auto min-w-0 truncate pl-3 text-lg font-semibold md:absolute md:left-1/2 md:mr-0 md:-translate-x-1/2 md:pl-0">
+          <h1 className="min-w-0 flex-1 truncate px-2 text-center text-lg font-semibold md:absolute md:left-1/2 md:-translate-x-1/2">
             {currentTitle}
           </h1>
         )}
