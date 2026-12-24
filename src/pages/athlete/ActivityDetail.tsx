@@ -4,9 +4,8 @@ import AthletePortalLayout from "@/components/athlete/AthletePortalLayout";
 import { cn } from "@/lib/utils";
 import EditActivitySheet from "@/components/athlete/EditActivitySheet";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/glass/AppButton";
-import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { deleteAssignment, subscribeToAssignmentsByAthlete } from "@/services/workoutAssignmentsService";
@@ -16,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getPublicProfile } from "@/services/usersService";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { modalityAccent } from "@/utils/modalityColors";
+import { computeStrengthVolume } from "@/utils/strengthStats";
 import {
   formatDistance,
   formatHeartRate,
@@ -23,7 +23,7 @@ import {
   formatSpeed,
   formatTimeShort,
 } from "@/utils/activityFormat";
-import { Dumbbell, Flame, Footprints, Gauge, HeartPulse, MoreHorizontal, Pencil, Timer, Trash2, Zap } from "lucide-react";
+import { Dumbbell, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SessionResults } from "@/components/workout/SessionResults";
 import { GrSwim, GrBike, GrRun } from "react-icons/gr";
@@ -37,6 +37,8 @@ const icons = {
   swimming: GrSwim,
   strength: Dumbbell,
 } as const;
+
+const METRIC_COLUMNS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-2 sm:grid-cols-4", "grid-cols-2 sm:grid-cols-5"];
 
 const ActivityDetail = () => {
   // Coach route (/admin/athletes/:athleteId/activity/:id) shows an athlete's
@@ -101,135 +103,128 @@ const ActivityDetail = () => {
   const Icon = icons[type];
   const color = modalityAccent(type);
   const data = assignment.activityData;
-  const dateStr = formatDate(assignment.completedAt || assignment.scheduledDate, "dateTimeLong", lang);
+  const finishedAt = assignment.completedAt || assignment.scheduledDate;
 
   const isStrength = type === "strength";
-  const isSwim = type === "swimming";
   const isCycle = type === "cycling";
 
-  const metrics = isStrength
+  const sets = (assignment.progressData ?? []).flatMap((ex) => ex.sets);
+  const { volume } = computeStrengthVolume(assignment.progressData);
+  const heartRate = data?.avgHeartRate != null && { label: ta.metrics.avgHr, value: formatHeartRate(data.avgHeartRate) };
+  // Only what was recorded: an empty tile says nothing
+  const metrics = (isStrength
     ? [
-        { icon: Timer, label: ta.metrics.totalTime, value: formatTimeShort(assignment.totalTime) },
-        { icon: Footprints, label: ta.metrics.completion, value: assignment.completionPercentage != null ? `${Math.round(assignment.completionPercentage)}%` : "—" },
-        {
-          icon: Dumbbell,
-          label: ta.metrics.setsDone,
-          value: String(
-            (assignment.progressData ?? []).reduce(
-              (acc, ex) => acc + ex.sets.filter((s) => s.completed).length,
-              0
-            )
-          ),
-        },
+        assignment.totalTime != null && { label: ta.metrics.totalTime, value: formatTimeShort(assignment.totalTime) },
+        sets.length > 0 && { label: ta.metrics.sets, value: `${sets.filter((s) => s.completed).length}/${sets.length}` },
+        volume > 0 && { label: ta.metrics.volume, value: `${Math.round(volume).toLocaleString(lang === "pt" ? "pt-BR" : "en")} kg` },
       ]
     : [
-        { icon: Footprints, label: ta.metrics.distance, value: formatDistance(data?.distance, type) },
+        data?.distance != null && { label: ta.metrics.distance, value: formatDistance(data.distance, type) },
+        data?.elapsedTime != null && { label: ta.metrics.time, value: formatTimeShort(data.elapsedTime) },
         isCycle
-          ? { icon: Gauge, label: ta.metrics.avgSpeed, value: formatSpeed(data?.avgSpeed) }
-          : { icon: Gauge, label: ta.metrics.avgPace, value: formatPace(data?.avgPace, type) },
-        { icon: Timer, label: ta.metrics.time, value: formatTimeShort(data?.elapsedTime) },
-        { icon: HeartPulse, label: ta.metrics.avgHr, value: formatHeartRate(data?.avgHeartRate) },
-        ...(isCycle && data?.avgPower != null
-          ? [{ icon: Zap, label: ta.metrics.avgPower, value: `${Math.round(data.avgPower)} W` }]
-          : []),
-      ];
+          ? data?.avgSpeed != null && { label: ta.metrics.avgSpeed, value: formatSpeed(data.avgSpeed) }
+          : data?.avgPace != null && { label: ta.metrics.avgPace, value: formatPace(data.avgPace, type) },
+        heartRate,
+        isCycle && data?.avgPower != null && { label: ta.metrics.avgPower, value: `${Math.round(data.avgPower)} W` },
+      ]
+  ).filter((m) => !!m);
+
+  const stageTimes = isStrength ? [] : (data?.stageTimes ?? []).filter((s) => assignment.workout.stages[s.stageIndex]);
+  const hasResults = isStrength || assignment.rpe !== undefined || !!assignment.athleteNotes || assignment.skipped;
 
   return (
     <Layout showHeader={false}>
-      <div className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border/50">
-        <div className="flex items-center gap-3 px-4 py-3">
-          <BackButton onClick={() => navigate(-1)} />
-          <h1 className="flex min-w-0 flex-1 items-center gap-2 font-display text-base font-bold md:text-lg">
-            <Icon className="h-5 w-5 shrink-0" style={{ color }} />
-            <span className="line-clamp-2 leading-tight">{assignment.workout.name}</span>
-          </h1>
-          <div className={cn("flex items-center gap-2", isCoachView && "hidden")}>
+      <header className={cn(!isCoachView && "sticky top-0 z-30 bg-background pt-[env(safe-area-inset-top)]")}>
+        <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
+          <BackButton className="!h-10 w-10" onClick={() => navigate(-1)} />
+          <h1 className="line-clamp-2 min-w-0 flex-1 text-center font-display text-[17px] font-bold leading-tight text-balance">{assignment.workout.name}</h1>
+          {isCoachView ? (
+            <span aria-hidden className="w-10 shrink-0" />
+          ) : (
             <ActionMenu items={[
               ...(isStrength ? [] : [{ icon: Pencil, label: t.common.edit, onClick: () => setEditOpen(true) }]),
               { icon: Trash2, label: ta.remove, destructive: true, onClick: () => setDeleteOpen(true) },
             ]}>
-              <Button variant="ghost" size="icon" aria-label={t.common.actions}>
+              <Button variant="outline" size="icon" className="!h-10 w-10 shrink-0" aria-label={t.common.actions}>
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
             </ActionMenu>
-          </div>
+          )}
         </div>
-      </div>
+      </header>
 
-      <div className="p-4 space-y-5">
-        <div className="flex items-center gap-3">
-          <CachedAvatar
-            src={photoURL}
-            alt={displayName}
-            fallback={displayName.charAt(0).toUpperCase()}
-            className="h-12 w-12"
-            fallbackClassName="bg-primary text-primary-foreground font-semibold"
-          />
-          <div>
-            <p className="font-semibold">{displayName}</p>
-            <p className="text-xs text-muted-foreground">{dateStr}</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          {metrics.map((m, i) => (
-            <Card key={i} className="last:odd:col-span-2">
-              <CardContent className="p-4 space-y-1">
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <m.icon className="h-3.5 w-3.5" />
-                  <p className="text-[11px] uppercase tracking-wide font-semibold">{m.label}</p>
-                </div>
-                <p className="font-display text-2xl font-extrabold leading-none">{m.value}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {(isStrength || assignment.rpe !== undefined || assignment.athleteNotes || assignment.skipped) && (
-          <>
-            <Separator />
-            <div>
-              {isCoachView && <h3 className="font-display font-bold text-base mb-2">{t.admin.results.title}</h3>}
-              <SessionResults assignment={assignment} history={history} hideStats showMissingFeedback={isCoachView} />
+      <div className="mx-auto max-w-2xl space-y-3 px-4 pt-2 pb-4">
+        {/* When it was, and what it came to */}
+        <Card className="p-5">
+          <div className="flex items-center gap-3">
+            {isCoachView ? (
+              <CachedAvatar
+                src={photoURL}
+                alt={displayName}
+                fallback={displayName.charAt(0).toUpperCase()}
+                className="h-11 w-11 shrink-0"
+                fallbackClassName="bg-primary text-primary-foreground font-semibold"
+              />
+            ) : (
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color }}>
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-semibold first-letter:uppercase">
+                {isCoachView ? displayName : formatDate(finishedAt, "weekdayLong", lang)}
+              </p>
+              <p className="truncate text-[13px] text-muted-foreground first-letter:uppercase">
+                {[
+                  isCoachView ? formatDate(finishedAt, "weekdayShort", lang) : null,
+                  assignment.completedAt ? formatDate(finishedAt, "time", lang) : null,
+                  assignment.selfLogged ? ta.extra : null,
+                ].filter(Boolean).join(" · ")}
+              </p>
             </div>
-          </>
+          </div>
+
+          {metrics.length > 0 && (
+            <dl className={cn("mt-5 grid gap-x-4 gap-y-4", METRIC_COLUMNS[metrics.length])}>
+              {metrics.map((m) => (
+                <div key={m.label} className="max-sm:nth-5:col-span-2 flex min-w-0 flex-col-reverse justify-end gap-1">
+                  <dt className="text-[13px] leading-tight text-muted-foreground">{m.label}</dt>
+                  <dd className="font-display text-2xl font-extrabold leading-none tracking-tight whitespace-nowrap tabular-nums">
+                    {m.value.split(" ")[0]}
+                    {m.value.includes(" ") && <span className="ml-1 text-sm leading-none font-semibold tracking-normal text-muted-foreground">{m.value.slice(m.value.indexOf(" ") + 1)}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </Card>
+
+        {hasResults && <SessionResults assignment={assignment} history={history} hideStats showMissingFeedback={isCoachView} />}
+
+        {stageTimes.length > 0 && (
+          <Card className="px-5 py-1.5">
+            <h2 className="sr-only">{ta.stages}</h2>
+            <ul className="divide-y divide-border/60">
+              {stageTimes.map((s, i) => {
+                const stage = assignment.workout.stages[s.stageIndex];
+                return (
+                  <li key={i} className="flex items-center justify-between gap-3 py-3 text-[15px]">
+                    <span>{t.workoutMeta.stages[stage.type] ?? stage.type}</span>
+                    <span className="font-semibold tabular-nums">
+                      {s.time != null ? formatTimeShort(s.time) : s.reps ? `${s.reps.length}× ${ta.reps}` : "—"}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
         )}
 
         {assignment.workout.notes && (
-          <>
-            <Separator />
-            <div>
-              <h3 className="font-display font-bold text-base mb-2">{ta.notes}</h3>
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{assignment.workout.notes}</p>
-            </div>
-          </>
-        )}
-
-        {!isStrength && data?.stageTimes && data.stageTimes.length > 0 && (
-          <>
-            <Separator />
-            <div>
-              <h3 className="font-display font-bold text-base mb-2">{ta.stages}</h3>
-              <div className="space-y-2">
-                {data.stageTimes.map((s, i) => {
-                  const stage = assignment.workout.stages[s.stageIndex];
-                  if (!stage) return null;
-                  return (
-                    <div key={i} className="flex items-center justify-between text-sm py-2 border-b border-border/30 last:border-0">
-                      <span>{t.workoutMeta.stages[stage.type] ?? stage.type}</span>
-                      <span className="font-semibold tabular-nums">
-                        {s.time != null
-                          ? formatTimeShort(s.time)
-                          : s.reps
-                          ? `${s.reps.length}× ${ta.reps}`
-                          : "—"}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </>
+          <Card className="px-5 py-4">
+            <h2 className="mb-1 text-[13px] text-muted-foreground">{ta.notes}</h2>
+            <p className="text-[15px] whitespace-pre-wrap">{assignment.workout.notes}</p>
+          </Card>
         )}
       </div>
 

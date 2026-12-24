@@ -1699,6 +1699,7 @@
       "saveFailed": "Erro ao salvar",
       "remove": "Remover treino",
       "removeAction": "Remover",
+      "extra": "Treino extra",
       "removed": "Treino removido",
       "removeFailed": "Erro ao remover",
       "removeConfirm": "Esta ação não pode ser desfeita. Os dados deste treino serão perdidos.",

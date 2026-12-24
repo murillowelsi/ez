@@ -1699,6 +1699,7 @@
       "saveFailed": "Save failed",
       "remove": "Remove workout",
       "removeAction": "Remove",
+      "extra": "Extra workout",
       "removed": "Workout removed",
       "removeFailed": "Delete failed",
       "removeConfirm": "This cannot be undone. All data for this workout will be lost.",
