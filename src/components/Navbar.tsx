@@ -1,3 +1,4 @@
+import { EzMark } from "@/components/EzMark";
 import { LayoutDashboard, Menu, Moon, Sun, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -33,11 +34,10 @@ const Navbar = () => {
       <div className="container mx-auto px-4 md:px-6 h-16 flex justify-between items-center">
         <a
           href="/#home"
-          className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+          aria-label="Edgar Zanin"
+          className="flex items-center gap-3 hover:opacity-80 transition-opacity"
         >
-          <span className="text-primary font-display font-extrabold text-3xl tracking-tighter">
-            EZ
-          </span>
+          <EzMark className="h-9" />
           <div className="text-foreground font-display font-bold text-xl hidden sm:block">
             Edgar Zanin
           </div>

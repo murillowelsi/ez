@@ -1,3 +1,4 @@
+import { EzMark } from "@/components/EzMark";
 import { Flame, Trophy } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { WorkoutSummary } from "@/types/timeline";
@@ -134,9 +135,7 @@ export function WorkoutSummaryCard({ summary, variant, flush, compact = false }:
       </div>
 
       {/* Signature when the card travels as an image */}
-      <span aria-hidden className="absolute bottom-2.5 right-4 font-display text-[13px] font-extrabold tracking-tight text-primary-ink">
-        EZ
-      </span>
+      <EzMark className="absolute bottom-2.5 right-4 h-[18px]" />
     </div>
   );
 }

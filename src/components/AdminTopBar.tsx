@@ -1,3 +1,4 @@
+import { EzMark } from "@/components/EzMark";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { CloseButton } from "@/components/CloseButton";
 import { GlassLogo } from "@/components/glass/GlassLogo";
@@ -95,11 +96,10 @@ const AdminTopBar = ({ chatUnreadCount = 0, pageTitle }: AdminTopBarProps) => {
         <GlassLogo to="/admin" label={t.admin.nav.home} className="md:hidden" />
         <Link
           to="/admin"
+          aria-label={t.admin.nav.home}
           className="hidden items-center gap-2 hover:opacity-80 transition-opacity md:flex"
         >
-          <span className="text-primary font-display font-extrabold text-3xl tracking-tighter">
-            EZ
-          </span>
+          <EzMark className="h-9" />
         </Link>
 
         {currentTitle && (

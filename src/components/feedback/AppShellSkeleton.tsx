@@ -1,3 +1,4 @@
+import { EzMark } from "@/components/EzMark";
 import { useLocation } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -44,9 +45,7 @@ const TabBar = ({ className }: { className?: string }) => (
   </div>
 );
 
-const Logo = () => (
-  <span className="text-primary font-display font-extrabold text-3xl tracking-tighter leading-none">EZ</span>
-);
+const Logo = () => <EzMark className="h-9" />;
 
 export const AppShellSkeleton = () => {
   const { pathname } = useLocation();
