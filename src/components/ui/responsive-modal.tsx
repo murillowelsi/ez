@@ -22,6 +22,7 @@ import {
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ignoreToastPress } from "@/hooks/use-toast";
 import { GlassUIContext } from "@/hooks/use-glass-ui";
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -120,6 +121,7 @@ export function ResponsiveModal({
         <Dialog.Overlay data-glass-skip="" className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           data-glass-skip=""
+          onInteractOutside={ignoreToastPress}
           {...(!description && { "aria-describedby": undefined })}
           className={cn(
             "fixed inset-0 z-50 m-auto flex h-fit flex-col outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",

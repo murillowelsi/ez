@@ -14,7 +14,6 @@ import { ExerciseThumb, exerciseMedia } from "@/components/athlete/session/Exerc
 import { workoutTotals } from "@/components/athlete/workoutTotals";
 import { PlanViz } from "@/components/timeline/workout-viz/PlanViz";
 import { formatPrescription } from "@/utils/exercisePrescription";
-import { ToastAction } from "@/components/ui/toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { CreatePostModal } from "@/components/timeline/CreatePostModal";
 import { createMentionNotifications, createTimelinePost, hasPostForAssignment } from "@/services/timelineService";
@@ -475,11 +474,7 @@ const AthleteWorkoutView = () => {
           ? {
               // Longer than the default 3 s so there's time to hit Undo
               duration: 6000,
-              action: (
-                <ToastAction altText={t.athlete.workoutView.undo} onClick={() => undoMarkDone(assignment.id)}>
-                  {t.athlete.workoutView.undo}
-                </ToastAction>
-              ),
+              action: { label: t.athlete.workoutView.undo, onClick: () => undoMarkDone(assignment.id) },
             }
           : {}),
       });

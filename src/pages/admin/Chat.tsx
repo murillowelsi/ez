@@ -17,7 +17,7 @@ import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { cn } from "@/lib/utils";
 import { formatChatTime } from "@/components/chat/chatDates";
-import { toast } from "sonner";
+import { toast } from "@/hooks/use-toast";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 import { PushInvite } from "@/components/push/PushInvite";
 
@@ -141,10 +141,10 @@ export default function AdminChat() {
             setSelectedChat(null);
             setMessages([]);
             setIsDeleteDialogOpen(false);
-            toast.success(t.admin.chat.toast.deleteSuccess);
+            toast({ title: t.admin.chat.toast.deleteSuccess });
         } catch (error) {
             console.error("Failed to delete chat", error);
-            toast.error(t.admin.chat.toast.deleteError);
+            toast({ title: t.admin.chat.toast.deleteError, variant: "destructive" });
         } finally {
             setDeleting(false);
         }

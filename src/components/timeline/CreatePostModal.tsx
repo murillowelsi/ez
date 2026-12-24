@@ -111,7 +111,7 @@ export function CreatePostModal({
         if (draft?.caption) {
           text = draft.caption;
           setMentions(draft.mentions ?? []);
-          toast({ title: tc.draftRestored });
+          toast({ title: tc.draftRestored, type: "info" });
         }
       } catch {
         // ignore

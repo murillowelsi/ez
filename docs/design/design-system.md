@@ -336,24 +336,20 @@ Nenhum `catch` termina só no `console.error`. Cada erro escolhe um dos níveis:
 
 Formato da mensagem: **o que aconteceu + o que fazer**, sem código técnico e sem culpar a pessoa.
 
-### 8.5 Toast: só sonner
-Hoje há `use-toast` em 47 arquivos e sonner em 4. Além disso, o `sonner.tsx` lê o tema do `next-themes`, que o app não usa. O tema do toast não acompanha o `ThemeContext`.
+### 8.5 Toast: só o da liquid glass
+Um só sistema: `toast()` de `@/hooks/use-toast`, desenhado pelo `AppToaster` (`GlassToaster` da lib) na raiz do `App.tsx`. Não importe `glass-toast` direto nas telas.
 
-- Crie `src/lib/notify.ts`, a única API de toast:
-  ```ts
-  notify.success("Treino salvo")
-  notify.error("Não foi possível salvar", { retry: () => save() })
-  notify.info("Link copiado")
-  notify.undo("Exercício removido", { onUndo: () => restore() })
-  notify.promise(p, { loading: "Enviando…", success: "Enviado", error: (e) => getErrorMessage(e, t) })
-  ```
-- `<Toaster>` único em `App.tsx`, com `theme` vindo do `ThemeContext`, `richColors={false}`, `closeButton` só no desktop, `visibleToasts={3}`.
-- **Posição:** `top-center` no mobile (embaixo ficam a barra de abas e o FAB) e `bottom-right` no desktop.
-- **Duração:** sucesso e info 3 s · undo 5 s · erro 6 s, ou fixo enquanto houver ação.
-- **Visual:** `rounded-lg`, `bg-surface-2`, borda, ícone de 20 à esquerda (`CheckCircle2` success-ink, `AlertCircle` destructive-ink, `Info` info-ink). Botão de ação em texto `primary-ink`.
-- **Texto:** curto, no particípio, sem "com sucesso" e sem "!": "Treino salvo", "2 atletas atribuídos, 1 já tinha esse treino".
-- **Quando NÃO usar:** quando a mudança já é visível na tela (curtir, marcar série, trocar filtro); para erro de formulário (vai no campo); para avisos que exigem decisão (use um dialog).
-- Depois da migração, apague `toast.tsx`, `toaster.tsx` e `use-toast.ts`.
+```ts
+toast({ title: "Treino salvo" })                                   // deu certo
+toast({ title: "Erro", description: "…", variant: "destructive" }) // falhou
+toast({ title: "Rascunho recuperado", type: "info" })              // ou "warning"
+toast({ title: "Etapa removida", action: { label: "Desfazer", onClick: restore } })
+```
+
+- **Posição:** no topo; no computador, à direita.
+- **Duração:** sucesso e info 4 s · alerta, erro e avisos com botão 6 s.
+- **Texto:** curto, no particípio, sem "com sucesso" e sem "!".
+- **Quando NÃO usar:** quando a mudança já é visível na tela; para erro de formulário (vai no campo); para avisos que exigem decisão (use um dialog).
 
 > Janelas, menus e confirmações seguem um padrão único: [sheets-and-dialogs.md](sheets-and-dialogs.md). Onde os dois divergirem, vale aquele.
 

@@ -26,7 +26,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { GlassTabs } from "@/components/liquid-glass";
 import { EDITOR_SPLIT, EDITOR_SPLIT_WIDE, useEditorSplit, useEditorWide } from "@/hooks/use-editor-split";
-import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -468,11 +467,7 @@ const WorkoutEditor = () => {
     toast({
       title: t.admin.workoutEditor.stageDeleted,
       duration: 6000,
-      action: (
-        <ToastAction altText={t.admin.workoutEditor.undo} onClick={() => setFormData((prev) => ({ ...prev, stages: before }))}>
-          {t.admin.workoutEditor.undo}
-        </ToastAction>
-      ),
+      action: { label: t.admin.workoutEditor.undo, onClick: () => setFormData((prev) => ({ ...prev, stages: before })) },
     });
 
   const handleDeleteStage = (stageId: string) => {
@@ -512,7 +507,7 @@ const WorkoutEditor = () => {
   const handleDeleteNestedStage = (repeatId: string, nestedStageId: string) => {
     const block = formData.stages.find((s) => s.id === repeatId);
     if ((block?.stages?.length ?? 0) <= 1) {
-      toast({ title: t.admin.workoutEditor.blockNeedsStage });
+      toast({ title: t.admin.workoutEditor.blockNeedsStage, type: "warning" });
       return;
     }
     const before = formData.stages;

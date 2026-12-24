@@ -522,6 +522,8 @@
     "removePhotoDescription": "Sua foto de perfil será removida. Você pode enviar outra quando quiser."
   },
   "common": {
+    "showLess": "Mostrar menos",
+    "clear": "Limpar",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
     "save": "Salvar",

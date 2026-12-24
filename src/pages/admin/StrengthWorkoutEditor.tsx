@@ -25,7 +25,6 @@ import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { EDITOR_SPLIT, useEditorSplit } from "@/hooks/use-editor-split";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { ToastAction } from "@/components/ui/toast";
 import ExerciseCatalogBrowser from "@/components/workout/ExerciseCatalogBrowser";
 import MyLibraryBrowser from "@/components/workout/MyLibraryBrowser";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -431,16 +430,11 @@ const StrengthWorkoutEditor = () => {
     const label = workoutExerciseTitle(removed, exerciseById.get(removed.exerciseId));
     toast({
       title: te.removed.replace("{{name}}", label),
-      action: (
-        <ToastAction
-          altText={te.undo}
-          onClick={() =>
-            setItems((prev) => (prev.some((i) => i.id === removed.id) ? prev : [...prev.slice(0, index), removed, ...prev.slice(index)]))
-          }
-        >
-          {te.undo}
-        </ToastAction>
-      ),
+      action: {
+        label: te.undo,
+        onClick: () =>
+          setItems((prev) => (prev.some((i) => i.id === removed.id) ? prev : [...prev.slice(0, index), removed, ...prev.slice(index)])),
+      },
     });
   };
 

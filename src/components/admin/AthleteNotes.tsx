@@ -1,6 +1,6 @@
 import { ModalActions } from "@/components/ui/modal-actions";
 import { GlassButton } from "@/components/liquid-glass";
-import { toast } from "@/components/liquid-glass/glass-toast";
+import { toast } from "@/hooks/use-toast";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -64,7 +64,7 @@ export const AthleteNotes = ({ athleteId }: { athleteId: string }) => {
       onDone();
     } catch (error) {
       console.error("Error saving athlete note:", error);
-      toast(t.common.error, { description: tr.saveError });
+      toast({ title: t.common.error, description: tr.saveError, variant: "destructive" });
     } finally {
       setSaving(false);
     }

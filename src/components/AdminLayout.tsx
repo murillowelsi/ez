@@ -17,7 +17,6 @@ import AdminTopBar from "./AdminTopBar";
 import { SideNav } from "@/components/admin/SideNav";
 import "@/styles/glass-admin.css";
 import { useGlassRefresh } from "@/hooks/use-glass-refresh";
-import { GlassToaster } from "@/components/liquid-glass/glass-toast";
 import { ChatService } from "../services/chat";
 import { NotificationService } from "../services/notifications";
 import { BottomNav } from "./admin/BottomNav";
@@ -183,7 +182,6 @@ const AdminLayout = ({ children, fullHeight = false, underNav = false, hideBotto
         </main>
       </div>
       {!hideBottomNav && <BottomNav />}
-      <GlassToaster />
 
       <CreatePostModal
         open={createOpen}

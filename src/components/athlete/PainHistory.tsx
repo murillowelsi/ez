@@ -3,7 +3,7 @@ import { GlassButton, GlassSlideToConfirm } from "@/components/liquid-glass";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { GlassDateReel } from "@/components/liquid-glass/glass-date-reel";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
-import { toast } from "@/components/liquid-glass/glass-toast";
+import { toast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -52,7 +52,7 @@ export const PainHistory = ({ athleteId, className }: { athleteId: string; class
 
   const saveError = (error: unknown) => {
     console.error("Error saving pain history:", error);
-    toast(t.common.error, { description: tr.saveError });
+    toast({ title: t.common.error, description: tr.saveError, variant: "destructive" });
   };
 
   const handleAdd = async (e: React.FormEvent) => {
