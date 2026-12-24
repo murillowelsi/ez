@@ -4,9 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { AtSign, Camera, ImagePlus, Images, Loader2 } from "lucide-react";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/glass/AppButton";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { SOFT_BUTTON } from "@/components/admin/dashboard/styles";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { getPublicProfiles } from "@/services/usersService";
@@ -16,9 +15,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { PublicProfile } from "@/types/user";
 import type { ComposerResult, PostMention, WorkoutSummary } from "@/types/timeline";
-import type { WorkoutType } from "@/types/workout";
 import { renderPostImage, uploadPostImage, type PostAspect } from "@/lib/postImages";
-import { summaryStats } from "@/utils/workoutSummaryStats";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 
@@ -93,8 +90,8 @@ export function CreatePostModal({
     if (!workoutSummary) return undefined;
     return {
       summary: workoutSummary,
-      stats: summaryStats(workoutSummary, t.timeline.summary, language === "pt" ? "pt-BR" : "en"),
-      typeLabel: t.workoutMeta.types[workoutSummary.workoutType as WorkoutType] ?? workoutSummary.workoutType,
+      labels: t.timeline.summary,
+      locale: language === "pt" ? "pt-BR" : "en",
     };
   }, [workoutSummary, t, language]);
 
@@ -321,7 +318,7 @@ export function CreatePostModal({
               }}
               placeholder={t.timeline.create.placeholder}
               aria-label={tc.captionLabel}
-              rows={isMobile ? 4 : 5}
+              rows={workoutSummary ? 3 : isMobile ? 4 : 5}
               className={cn(
                 "w-full resize-none bg-transparent text-[16px] leading-relaxed outline-hidden placeholder:text-muted-foreground focus:ring-0",
                 isMobile ? "mt-1 border-none" : "rounded-2xl border border-foreground/10 bg-foreground/[0.04] px-4 py-3 focus:border-primary/60"
@@ -491,15 +488,13 @@ export function CreatePostModal({
           bodyClassName="max-h-[calc(100dvh-14rem)] overflow-y-auto pb-2"
           footer={
             <div className="flex items-center gap-2">
-              <Button variant="ghost" className={SOFT_BUTTON} disabled={full} onClick={() => galleryInputRef.current?.click()}>
-                <Images className="text-primary" />
-                {tc.addPhoto}
+              <Button variant="outline" size="icon" className="!h-12 !w-12" disabled={full} onClick={() => galleryInputRef.current?.click()} aria-label={tc.addPhoto}>
+                <Images />
               </Button>
-              <Button variant="ghost" className={SOFT_BUTTON} disabled={submitting} onClick={startMention}>
-                <AtSign className="text-primary" />
-                {tc.people}
+              <Button variant="outline" size="icon" className="!h-12 !w-12" disabled={submitting} onClick={startMention} aria-label={tc.peopleLabel}>
+                <AtSign />
               </Button>
-              <Button className="relative ml-auto h-11 overflow-hidden rounded-full px-8" disabled={!canPost} onClick={handleSubmit}>
+              <Button className="relative !h-14 min-w-0 flex-1 overflow-hidden rounded-full !text-base font-bold" disabled={!canPost} onClick={handleSubmit}>
                 {submitContent}
               </Button>
             </div>
@@ -532,46 +527,22 @@ export function CreatePostModal({
       {/* Scrollable body */}
       <div className="flex-1 overflow-y-auto pb-4">{content}</div>
 
-      {/* Bottom bar: photo actions + big publish button near the thumb */}
-      <div className="shrink-0 border-t border-border/60 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 bg-background">
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => cameraInputRef.current?.click()}
-            disabled={photos.length >= MAX_PHOTOS || submitting}
-            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
-          >
-            <Camera className="h-5 w-5 text-primary" />
-            {tc.camera}
+      {/* One row near the thumb: photo, gallery, people and the big publish button */}
+      <div className="flex shrink-0 items-center gap-2 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {[
+          { icon: Camera, label: tc.camera, onClick: () => cameraInputRef.current?.click(), disabled: full },
+          { icon: Images, label: tc.gallery, onClick: () => galleryInputRef.current?.click(), disabled: full },
+          { icon: AtSign, label: tc.peopleLabel, onClick: startMention, disabled: submitting },
+        ].map(({ icon: Icon, ...button }) => (
+          <Button key={button.label} type="button" variant="outline" size="icon" className="!h-12 !w-12" onClick={button.onClick} disabled={button.disabled} aria-label={button.label}>
+            <Icon />
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => galleryInputRef.current?.click()}
-            disabled={photos.length >= MAX_PHOTOS || submitting}
-            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
-          >
-            <Images className="h-5 w-5 text-primary" />
-            {tc.gallery}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={startMention}
-            disabled={submitting}
-            className="h-10 flex-1 gap-1.5 rounded-full px-2 text-[13px]"
-            aria-label={tc.peopleLabel}
-          >
-            <AtSign className="h-5 w-5 text-primary" />
-            {tc.people}
-          </Button>
-        </div>
+        ))}
         <Button
           type="button"
           onClick={handleSubmit}
           disabled={!canPost}
-          className="relative h-12 w-full overflow-hidden rounded-full font-semibold"
+          className="relative !h-14 min-w-0 flex-1 overflow-hidden rounded-full !text-base font-bold"
         >
           {submitContent}
         </Button>
