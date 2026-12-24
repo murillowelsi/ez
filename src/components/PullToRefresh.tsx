@@ -1,10 +1,8 @@
-import { ArrowDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const PULL_RESISTANCE = 0.5;
 const MAX_PULL = 140;
 const THRESHOLD = 80;
-const REFRESH_DELAY = 200;
 
 const isStandalonePWA = () => {
   if (typeof window === "undefined") return false;
@@ -22,10 +20,10 @@ const hasScrolledAncestor = (target: EventTarget | null) => {
   return false;
 };
 
+/** Pulling the installed app down reloads it. On purpose it draws nothing on screen. */
 export const PullToRefresh = () => {
   const [enabled, setEnabled] = useState(false);
-  const [pull, setPull] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
+  const pull = useRef(0);
   const startY = useRef<number | null>(null);
   const tracking = useRef(false);
 
@@ -37,7 +35,6 @@ export const PullToRefresh = () => {
     if (!enabled) return;
 
     const handleTouchStart = (e: TouchEvent) => {
-      if (refreshing) return;
       if (window.scrollY > 0) return;
       if (hasScrolledAncestor(e.target)) return;
       // Full-screen layers with their own touch behaviour (the open conversation)
@@ -48,16 +45,15 @@ export const PullToRefresh = () => {
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (!tracking.current || startY.current === null || refreshing) return;
+      if (!tracking.current || startY.current === null) return;
 
       const delta = e.touches[0].clientY - startY.current;
       if (delta <= 0) {
-        setPull(0);
+        pull.current = 0;
         return;
       }
 
-      const dampened = Math.min(delta * PULL_RESISTANCE, MAX_PULL);
-      setPull(dampened);
+      pull.current = Math.min(delta * PULL_RESISTANCE, MAX_PULL);
 
       if (e.cancelable) e.preventDefault();
     };
@@ -67,21 +63,15 @@ export const PullToRefresh = () => {
       tracking.current = false;
       startY.current = null;
 
-      if (pull >= THRESHOLD) {
-        setRefreshing(true);
-        setPull(THRESHOLD);
-        window.setTimeout(() => {
-          window.location.reload();
-        }, REFRESH_DELAY);
-      } else {
-        setPull(0);
-      }
+      const reload = pull.current >= THRESHOLD;
+      pull.current = 0;
+      if (reload) window.location.reload();
     };
 
     const handleTouchCancel = () => {
       tracking.current = false;
       startY.current = null;
-      setPull(0);
+      pull.current = 0;
     };
 
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
@@ -95,36 +85,9 @@ export const PullToRefresh = () => {
       window.removeEventListener("touchend", handleTouchEnd);
       window.removeEventListener("touchcancel", handleTouchCancel);
     };
-  }, [enabled, pull, refreshing]);
+  }, [enabled]);
 
-  if (!enabled || (pull === 0 && !refreshing)) return null;
-
-  const passedThreshold = pull >= THRESHOLD || refreshing;
-  const progress = Math.min(pull / THRESHOLD, 1);
-
-  return (
-    <div
-      className="pointer-events-none fixed inset-x-0 z-toast flex justify-center"
-      style={{
-        top: "calc(env(safe-area-inset-top, 0px) + 12px)",
-        transform: `translateY(${pull * 0.6}px)`,
-        transition: tracking.current ? "none" : "transform 200ms ease-out",
-      }}
-    >
-      <div
-        className={`flex h-10 w-10 items-center justify-center rounded-full border border-border/40 bg-background/80 shadow-md backdrop-blur-md transition-colors ${
-          passedThreshold ? "text-primary" : "text-muted-foreground"
-        }`}
-        style={{ opacity: refreshing ? 1 : Math.max(progress, 0.4) }}
-      >
-        {/* No spinner: the arrow flips past the threshold and pulses while refreshing */}
-        <ArrowDown
-          className={`h-5 w-5 transition-transform duration-200 ${refreshing ? "motion-safe:animate-pulse" : ""}`}
-          style={{ transform: passedThreshold ? "rotate(180deg)" : "rotate(0deg)" }}
-        />
-      </div>
-    </div>
-  );
+  return null;
 };
 
 export default PullToRefresh;
