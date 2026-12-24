@@ -1,6 +1,6 @@
 import { GlassButton } from "@/components/liquid-glass";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, Image, Newspaper } from "lucide-react";
+import { AlertTriangle, ArrowUp, Image, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 import { TimelinePostCard } from "./TimelinePostCard";
@@ -15,8 +15,6 @@ import { useLocation } from "react-router-dom";
 import { FeedSkeleton } from "@/components/feedback/skeletons";
 import { cn } from "@/lib/utils";
 import "@/styles/feed.css";
-
-const PULL_THRESHOLD = 72;
 
 export type FeedFilter = "all" | "notices" | "workouts";
 
@@ -43,14 +41,8 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
   const [hasMore, setHasMore] = useState(false);
   const [lastTimestamp, setLastTimestamp] = useState<Timestamp | undefined>();
   const { createOpen, setCreateOpen, activityOpen, setActivityOpen, setActivityUnreadCount } = useTimelineActions();
-  const [pullY, setPullY] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const touchStartY = useRef(0);
-  const isPulling = useRef(false);
-  const pullYRef = useRef(0);
-  const refreshingRef = useRef(false);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || loadingMore || !lastTimestamp) return;
@@ -109,62 +101,6 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
     if (!user) return;
     return subscribeToMentionCount(user.uid, setActivityUnreadCount);
   }, [user, setActivityUnreadCount]);
-
-  // Pull-to-refresh via document-level touch events
-  useEffect(() => {
-    const onStart = (e: TouchEvent) => {
-      if (refreshingRef.current) return;
-      if ((e.currentTarget as HTMLElement).scrollTop > 0) return;
-      touchStartY.current = e.touches[0].clientY;
-      isPulling.current = true;
-    };
-
-    const onMove = (e: TouchEvent) => {
-      if (!isPulling.current || refreshingRef.current) return;
-      const delta = e.touches[0].clientY - touchStartY.current;
-      if (delta > 0) {
-        e.preventDefault();
-        const newY = Math.min(delta * 0.45, PULL_THRESHOLD + 20);
-        pullYRef.current = newY;
-        setPullY(newY);
-      } else {
-        isPulling.current = false;
-        pullYRef.current = 0;
-        setPullY(0);
-      }
-    };
-
-    const onEnd = () => {
-      if (!isPulling.current) return;
-      isPulling.current = false;
-      if (pullYRef.current >= PULL_THRESHOLD && !refreshingRef.current) {
-        refreshingRef.current = true;
-        setRefreshing(true);
-        pullYRef.current = 0;
-        setPullY(0);
-        // Reset extra pages — real-time subscription keeps first page live
-        setExtraPosts([]);
-        setTimeout(() => {
-          refreshingRef.current = false;
-          setRefreshing(false);
-        }, 600);
-      } else {
-        pullYRef.current = 0;
-        setPullY(0);
-      }
-    };
-
-    const el = scrollRef.current;
-    if (!el) return;
-    el.addEventListener("touchstart", onStart, { passive: true });
-    el.addEventListener("touchmove", onMove, { passive: false });
-    el.addEventListener("touchend", onEnd);
-    return () => {
-      el.removeEventListener("touchstart", onStart);
-      el.removeEventListener("touchmove", onMove);
-      el.removeEventListener("touchend", onEnd);
-    };
-  }, []);
 
   // Infinite scroll via IntersectionObserver
   useEffect(() => {
@@ -254,18 +190,6 @@ export function TimelineFeed({ filter = "all", toolbar, className }: {
             </button>
           </div>
         )}
-        {/* Pull-to-refresh indicator */}
-        <div
-          className="flex items-center justify-center overflow-hidden transition-all duration-200"
-          style={{ height: refreshing ? 48 : pullY > 0 ? pullY : 0 }}
-        >
-          {/* No spinner: the arrow turns as you pull and pulses while refreshing */}
-          <ArrowDown
-            className={`h-5 w-5 text-muted-foreground transition-transform ${refreshing ? "motion-safe:animate-pulse" : ""}`}
-            style={{ transform: `rotate(${refreshing ? 180 : Math.min((pullY / PULL_THRESHOLD) * 180, 180)}deg)` }}
-          />
-        </div>
-
         {/* 600px column; 8px gutters on phones so each card keeps its rounded edge */}
         <div className={cn("max-w-[600px] mx-auto px-2 md:px-0 pt-2 pb-32", isAdmin && "md:pb-8")}>
           {toolbar && <div className="mb-3">{toolbar}</div>}
