@@ -14,6 +14,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
+import { syncWatch } from "./watchService";
 import { ZONE_KINDS, type AthleteZones, type ZoneKind, type ZoneSetting } from "@/utils/zones";
 
 // Kept apart from users/{uid}, which every signed-in user can read.
@@ -147,12 +148,15 @@ export const subscribeToAthleteZones = (
   );
 
 /** Replaces one kind of zones and leaves the others alone */
-export const saveAthleteZone = (athleteId: string, kind: ZoneKind, setting: ZoneSetting, updatedBy: string) =>
-  setDoc(
+export const saveAthleteZone = async (athleteId: string, kind: ZoneKind, setting: ZoneSetting, updatedBy: string) => {
+  await setDoc(
     zonesRef(athleteId),
     { [kind]: setting, updatedBy, updatedAt: serverTimestamp() },
     { mergeFields: [kind, "updatedBy", "updatedAt"] }
   );
+  // The targets on the watch are the athlete's own numbers
+  syncWatch([athleteId]);
+};
 
 export const deleteAthleteRecord = async (athleteId: string): Promise<void> => {
   const [entries, notes] = await Promise.all([getDocs(painRef(athleteId)), getDocs(notesRef(athleteId))]);

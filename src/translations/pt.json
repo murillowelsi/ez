@@ -520,6 +520,38 @@
     "removePhoto": "Remover foto",
     "removePhotoDescription": "Sua foto de perfil será removida. Você pode enviar outra quando quiser."
   },
+  "watch": {
+    "title": "Relógio",
+    "needsAttention": "Falta um passo",
+    "introTitle": "Seus treinos no relógio",
+    "introText": "Tudo o que seu treinador marcar vai sozinho para lá. Você conecta uma vez só.",
+    "introSteps": [
+      "Toque em Conectar. O EZ usa o Intervals.icu, que é grátis: entre ou crie uma conta.",
+      "Permita que o EZ coloque treinos no seu calendário.",
+      "Volte aqui para ligar o seu relógio."
+    ],
+    "connect": "Conectar",
+    "reconnect": "Conectar de novo",
+    "connecting": "Conectando…",
+    "connectFailed": "Não deu para conectar. Tente de novo.",
+    "waitingTitle": "Agora ligue seu relógio",
+    "waitingText": "O EZ já está conectado. Falta dizer ao Intervals.icu qual é o seu relógio.",
+    "waitingSteps": [
+      "Abra as configurações do Intervals.icu.",
+      "Conecte a sua marca: Garmin, Coros, Suunto, Wahoo, Amazfit, Huawei ou Zwift.",
+      "Ligue \"Upload planned workouts\" e volte aqui."
+    ],
+    "openIntervals": "Abrir o Intervals.icu",
+    "readyTitle": "{{devices}} conectado",
+    "readyText": "Os treinos dos próximos 7 dias vão sozinhos para o relógio. Sincronize antes de sair.",
+    "expiredTitle": "A conexão parou",
+    "expiredText": "O EZ não consegue mais acessar sua conta do Intervals.icu.",
+    "disconnect": "Desconectar",
+    "disconnectTitle": "Desconectar o relógio?",
+    "disconnectText": "Os treinos marcados saem do calendário do relógio. No EZ eles continuam.",
+    "disconnectFailed": "Não deu para desconectar. Tente de novo.",
+    "unavailable": "Isso não está disponível agora. Tente mais tarde."
+  },
   "common": {
     "showLess": "Mostrar menos",
     "clear": "Limpar",

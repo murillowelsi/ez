@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { SettingsModal } from "@/components/settings/SettingsModal";
 import { usePushBootstrap } from "@/hooks/usePush";
+import { refreshWatchOnOpen, useWatchStatus } from "@/services/watchService";
 
 interface AthletePortalLayoutProps {
   children: React.ReactNode;
@@ -72,6 +73,11 @@ const AthletePortalLayout = ({
   useEffect(() => {
     if (!user) return;
     return subscribeToMentionCount(user.uid, setFeedUnreadCount);
+  }, [user]);
+
+  const watch = useWatchStatus();
+  useEffect(() => {
+    if (user) void refreshWatchOnOpen(user.uid);
   }, [user]);
 
   // Register for push notifications and listen for FCM messages
@@ -143,7 +149,7 @@ const AthletePortalLayout = ({
         </header>
       )}
 
-      <SettingsModal testimonialHref="/athlete/testimonial" />
+      <SettingsModal testimonialHref="/athlete/testimonial" watch={watch} />
 
       {/* Main content area */}
       <main className={fullHeight ? (hideBottomNav || underNav ? "h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-hidden flex flex-col" : "h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] overflow-hidden flex flex-col") : cn("flex-1 overflow-x-hidden", hideBottomNav ? "pb-6" : "pb-28")}>{children}</main>

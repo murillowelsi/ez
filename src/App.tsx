@@ -44,6 +44,7 @@ import AdminTestimonials from "./pages/admin/Testimonials";
 import AthleteTimeline from "./pages/athlete/Timeline";
 import AthleteProfile from "./pages/athlete/Profile";
 import AthleteTestimonial from "./pages/athlete/Testimonial";
+import AthleteWatch from "./pages/athlete/Watch";
 import AdminActivityDetail from "./pages/admin/ActivityDetail";
 import AthleteEventDetail from "./pages/athlete/EventDetail";
 
@@ -279,6 +280,14 @@ const App = () => (
                   element={
                     <ProtectedRoute requireAthlete>
                       <AthleteTestimonial />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/athlete/watch"
+                  element={
+                    <ProtectedRoute requireAthlete>
+                      <AthleteWatch />
                     </ProtectedRoute>
                   }
                 />

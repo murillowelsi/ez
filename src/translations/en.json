@@ -520,6 +520,38 @@
     "removePhoto": "Remove photo",
     "removePhotoDescription": "Your profile photo will be removed. You can upload a new one any time."
   },
+  "watch": {
+    "title": "Watch",
+    "needsAttention": "One step left",
+    "introTitle": "Your workouts on your watch",
+    "introText": "Everything your coach plans goes there by itself. You connect once.",
+    "introSteps": [
+      "Tap Connect. EZ uses Intervals.icu, which is free: sign in or create an account.",
+      "Allow EZ to add workouts to your calendar.",
+      "Come back here to turn on your watch."
+    ],
+    "connect": "Connect",
+    "reconnect": "Connect again",
+    "connecting": "Connecting…",
+    "connectFailed": "Could not connect. Try again.",
+    "waitingTitle": "Now turn on your watch",
+    "waitingText": "EZ is connected. Intervals.icu still needs to know your watch.",
+    "waitingSteps": [
+      "Open the Intervals.icu settings.",
+      "Connect your brand: Garmin, Coros, Suunto, Wahoo, Amazfit, Huawei or Zwift.",
+      "Turn on \"Upload planned workouts\" and come back."
+    ],
+    "openIntervals": "Open Intervals.icu",
+    "readyTitle": "{{devices}} connected",
+    "readyText": "Workouts of the next 7 days go to your watch by themselves. Sync it before you head out.",
+    "expiredTitle": "The connection stopped",
+    "expiredText": "EZ can no longer reach your Intervals.icu account.",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect your watch?",
+    "disconnectText": "Planned workouts leave your watch calendar. Your workouts stay in EZ.",
+    "disconnectFailed": "Could not disconnect. Try again.",
+    "unavailable": "This is not available right now. Try again later."
+  },
   "common": {
     "showLess": "Show less",
     "clear": "Clear",

@@ -1,9 +1,11 @@
 import { sendAssignPush } from "./assignPush";
+import { syncWatch } from "./watchService";
 import {
   addDoc,
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   onSnapshot,
   query,
@@ -83,6 +85,19 @@ const assignmentExists = async (
   });
 };
 
+/** The athlete of a changed assignment gets their watch updated */
+const syncWatchOf = async (assignmentId: string): Promise<void> => {
+  const athleteId = await athleteOf(assignmentId);
+  if (athleteId) syncWatch([athleteId]);
+};
+
+/** Never stops the change itself */
+const athleteOf = (assignmentId: string): Promise<string | undefined> =>
+  getDoc(doc(db, ASSIGNMENTS_COLLECTION, assignmentId)).then(
+    (snap) => snap.data()?.athleteId,
+    () => undefined
+  );
+
 // Create assignments for multiple athletes
 export const createAssignments = async (
   data: WorkoutAssignmentFormData,
@@ -117,6 +132,7 @@ export const createAssignments = async (
     ids.push(docRef.id);
   }
 
+  syncWatch(data.athleteIds);
   return ids;
 };
 
@@ -192,6 +208,7 @@ export const assignWorkoutToMany = async (
   }
   // One push per athlete for the new assignments only (skipped days are not new)
   if (assignedBy === auth.currentUser?.uid) sendAssignPush(newIdsByAthlete);
+  syncWatch([...newIdsByAthlete.keys()]);
   return { created, skipped };
 };
 
@@ -219,6 +236,7 @@ export const rescheduleAssignment = async (
     scheduledDay: day,
     updatedAt: serverTimestamp(),
   });
+  syncWatch([assignment.athleteId]);
   return true;
 };
 
@@ -228,6 +246,7 @@ export const setAssignmentWorkout = async (assignmentId: string, workoutId: stri
     workoutId,
     updatedAt: serverTimestamp(),
   });
+  await syncWatchOf(assignmentId);
 };
 
 // Athlete logs an extra session of a workout on a day the coach didn't schedule
@@ -305,11 +324,13 @@ export const markAssignmentSkipped = async (id: string): Promise<void> => {
     totalTime: null,
     updatedAt: serverTimestamp(),
   });
+  await syncWatchOf(id);
 };
 
 export const unmarkAssignmentSkipped = async (id: string): Promise<void> => {
   const docRef = doc(db, ASSIGNMENTS_COLLECTION, id);
   await updateDoc(docRef, { skipped: false, updatedAt: serverTimestamp() });
+  await syncWatchOf(id);
 };
 
 // Complete workout with progress data (for strength workouts)
@@ -417,8 +438,9 @@ export const subscribeToAssignmentsByAthlete = (
 
 // Delete a single assignment
 export const deleteAssignment = async (id: string): Promise<void> => {
-  const docRef = doc(db, ASSIGNMENTS_COLLECTION, id);
-  await deleteDoc(docRef);
+  const athleteId = await athleteOf(id);
+  await deleteDoc(doc(db, ASSIGNMENTS_COLLECTION, id));
+  if (athleteId) syncWatch([athleteId]);
 };
 
 /** How many assignments use a workout, split by whether the athlete already did it. */
@@ -440,11 +462,9 @@ export const deletePendingAssignmentsByWorkout = async (workoutId: string): Prom
   const snapshot = await getDocs(
     query(collection(db, ASSIGNMENTS_COLLECTION), where("workoutId", "==", workoutId))
   );
-  await Promise.all(
-    snapshot.docs
-      .filter((d) => !(d.data() as WorkoutAssignmentDocument).completedAt)
-      .map((d) => deleteDoc(d.ref))
-  );
+  const pending = snapshot.docs.filter((d) => !(d.data() as WorkoutAssignmentDocument).completedAt);
+  await Promise.all(pending.map((d) => deleteDoc(d.ref)));
+  syncWatch(pending.map((d) => d.data().athleteId));
 };
 
 // Delete all assignments for a specific workout (cascade delete)
@@ -460,6 +480,7 @@ export const deleteAssignmentsByWorkout = async (
   for (const docSnapshot of snapshot.docs) {
     await deleteDoc(docSnapshot.ref);
   }
+  syncWatch(snapshot.docs.map((d) => d.data().athleteId));
 };
 
 // Get all assignments (for admin calendar)

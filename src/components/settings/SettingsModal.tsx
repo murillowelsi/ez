@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
-import { Camera, Globe, LogOut, MessageSquareQuote, Moon, Trash2 } from "lucide-react";
+import { Camera, Globe, LogOut, MessageSquareQuote, Moon, Trash2, Watch } from "lucide-react";
 import LanguageChoice from "@/components/LanguageChoice";
 import { PushToggle } from "@/components/push/PushToggle";
 import { ActionMenu } from "@/components/ui/action-menu";
@@ -17,10 +17,11 @@ import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
 import { auth } from "@/lib/firebase";
 import { updateOwnPhoto } from "@/services/usersService";
+import type { WatchStatus } from "@/services/watchService";
 import { SettingsRow } from "./SettingsRow";
 
 /** Settings of the signed-in person, the same for athlete and coach. The top bar's menu state opens it. */
-export function SettingsModal({ testimonialHref }: { testimonialHref?: string }) {
+export function SettingsModal({ testimonialHref, watch }: { testimonialHref?: string; watch?: WatchStatus | null }) {
   const { user, displayName, photoURL, setPhotoURL } = useAuth();
   const { t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
@@ -118,6 +119,23 @@ export function SettingsModal({ testimonialHref }: { testimonialHref?: string })
             <SettingsRow icon={Globe} label={t.settings.language}>
               <LanguageChoice />
             </SettingsRow>
+            {watch?.available && (
+              <SettingsRow
+                icon={Watch}
+                label={t.watch.title}
+                hint={
+                  watch.connected && watch.devices.length > 0 ? (
+                    <span className="text-success-ink">{watch.devices.join(", ")}</span>
+                  ) : watch.connected || watch.expired ? (
+                    <span className="text-warning-ink">{t.watch.needsAttention}</span>
+                  ) : null
+                }
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  navigate("/athlete/watch");
+                }}
+              />
+            )}
             {testimonialHref && (
               <SettingsRow
                 icon={MessageSquareQuote}

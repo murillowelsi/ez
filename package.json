@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "test:rules": "npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-ez-rules \"vitest run --config vitest.rules.config.ts\"",
     "test:rules:running": "vitest run --config vitest.rules.config.ts",
+    "bundle:watch": "node scripts/intervals/bundle.mjs",
     "typecheck": "tsc -p tsconfig.app.json --noEmit"
   },
   "dependencies": {

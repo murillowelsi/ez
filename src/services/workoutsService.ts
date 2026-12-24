@@ -1,3 +1,4 @@
+import { syncWatchOfWorkout } from "./watchService";
 import { getAllSuggestedWorkouts, getSuggestedWorkout, isSuggestedWorkoutId } from "@/data/suggestedWorkouts";
 import { normalizeWorkoutName } from "@/utils/workoutName";
 import {
@@ -204,6 +205,7 @@ export const updateWorkout = async (
 
   await updateDoc(docRef, updateData);
   invalidateWorkoutsCache();
+  syncWatchOfWorkout(id);
 };
 
 // Delete workout

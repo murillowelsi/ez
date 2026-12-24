@@ -13,6 +13,7 @@ import {
 } from "firebase/firestore";
 import { db, secondaryAuth } from "../lib/firebase";
 import { deleteAthleteRecord } from "./athleteRecordsService";
+import { forgetWatchOf } from "./watchService";
 import type {
   PublicProfile,
   User,
@@ -270,6 +271,7 @@ export const updateUser = async (
 // Note: To fully delete a user, you'd need Firebase Admin SDK
 export const deleteUser = async (id: string): Promise<void> => {
   await deleteAthleteRecord(id);
+  await forgetWatchOf(id).catch((err) => console.error("Watch access not removed:", err));
   const batch = writeBatch(db);
   batch.delete(doc(db, USERS_COLLECTION, id));
   batch.delete(doc(db, PUBLIC_PROFILES_COLLECTION, id));
