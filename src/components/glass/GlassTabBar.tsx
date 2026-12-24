@@ -96,7 +96,8 @@ export function GlassTabBarHost() {
             setTapped(href === current ? null : href);
             startTransition(() => navigate(href));
           }}
-          highlightClassName="bg-black/[0.07] dark:bg-white/[0.13]"
+          // Opaque: the lens takes this colour as it lands and ignores its alpha, so a see-through white landed as solid white
+          highlightClassName="bg-[#ececee] dark:bg-[#454548]"
           className="!flex w-full !gap-0 !bg-transparent !p-0 [&>[role=radio]]:!h-14 [&>[role=radio]]:min-w-0 [&>[role=radio]]:flex-1 [&>[role=radio]]:!px-0 [&>[role=radio]]:text-foreground/85 [&>[role=radio][aria-checked=true]]:!text-primary-ink"
           options={items.map((item) => {
             const open = item.href === value;
