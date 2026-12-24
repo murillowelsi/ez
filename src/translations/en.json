@@ -1509,6 +1509,7 @@
       "stagesSection": "Workout Stages",
       "startWorkout": "Start Workout",
       "resumeWorkout": "Resume Workout",
+      "resumeShort": "Resume",
       "resumeProgress": "{{percent}}% · {{minutes}} min",
       "completeWorkout": "Complete Workout",
       "markIncomplete": "Mark as Incomplete",

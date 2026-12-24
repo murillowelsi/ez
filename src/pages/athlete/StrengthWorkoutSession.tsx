@@ -34,6 +34,7 @@ import { RestFocus } from "@/components/athlete/session/RestFocus";
 import { SessionList } from "@/components/athlete/session/SessionList";
 import { SetFocus } from "@/components/athlete/session/SetFocus";
 import { asksForLoad, nextOpenSet, type SetPosition } from "@/utils/focusSession";
+import { formatPrescription, REP_RANGE } from "@/utils/exercisePrescription";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { cancelRestPush, scheduleRestPush } from "@/services/restTimerPush";
@@ -98,21 +99,7 @@ const buildPreviousSets = (assignments: AssignmentWithWorkout[], currentId: stri
 };
 
 // "8 to 12" / "8-12" / "10" are rep counts; anything else ("10 minutos 3% inclinação") is shown as written
-const REP_RANGE = /^\s*\d+(\s*(-|–|to|a|até)\s*\d+)?\s*$/i;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const formatPrescription = (we: WorkoutExercise, t: any) => {
-  const reps = (we.reps || "10").trim();
-  const hold = parseTimedReps(reps);
-  const repsText = hold
-    ? formatHold(hold)
-    : REP_RANGE.test(reps) ? `${reps.replace(/\s*(-|–|to|a|até)\s*/i, "–")} reps` : reps;
-  const parts = [`${we.sets} × ${repsText}`];
-  // Coach's suggested load: "20" → "20 kg", free text ("peso corporal") as written
-  if (we.weight?.trim()) parts.push(/^\d+([.,]\d+)?$/.test(we.weight.trim()) ? `${we.weight.trim()} kg` : we.weight.trim());
-  if (we.restSeconds > 0) parts.push(`${we.restSeconds}s ${String(t.athlete.session.rest).toLowerCase()}`);
-  return parts.join(" · ");
-};
 
 // Coach target as a rep count: "10" → "10", "8 a 12" → "12" (top of the range is the goal)
 const repsFromTarget = (target: string): string => {

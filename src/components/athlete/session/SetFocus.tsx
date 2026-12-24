@@ -1,10 +1,10 @@
 import { Button } from "@/components/glass/AppButton";
 import { GlassTabs } from "@/components/liquid-glass";
+import { ExerciseHowTo } from "@/components/athlete/session/ExerciseHowTo";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Card } from "@/components/ui/card";
-import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { exerciseInstructions, workoutExerciseTitle } from "@/data/openReps";
+import { workoutExerciseTitle } from "@/data/openReps";
 import { cn } from "@/lib/utils";
 import type { Exercise, WorkoutExercise } from "@/types/exercise";
 import type { SetProgressData } from "@/types/workoutAssignment";
@@ -91,7 +91,6 @@ export function SetFocus({
   const set = sets[setIndex];
   const media = exerciseMedia(item, exercise);
   const name = workoutExerciseTitle(item, exercise, language) || ts.exerciseFallback;
-  const instructions = exerciseInstructions(media.animation, language, exercise?.instructions || item.exerciseInstructions, exercise);
   const number = String(setIndex + 1);
 
   const [howTo, setHowTo] = useState(false);
@@ -260,18 +259,7 @@ export function SetFocus({
         </Button>
       )}
 
-      <ResponsiveModal open={howTo} onOpenChange={setHowTo} title={name}>
-        <div className="space-y-4">
-          <ExerciseMedia
-            media={media}
-            alt={name}
-            playing
-            className={cn("w-full rounded-2xl", !media.animation && !media.gif && media.frames.length < 2 && media.videoId ? "aspect-video" : "aspect-square max-h-[45dvh]")}
-          />
-          {item.notes?.trim() && <p className="rounded-2xl bg-primary/10 px-3 py-2 text-sm whitespace-pre-wrap">{item.notes}</p>}
-          {instructions && <p className="text-base leading-relaxed whitespace-pre-wrap">{instructions}</p>}
-        </div>
-      </ResponsiveModal>
+      <ExerciseHowTo open={howTo} onOpenChange={setHowTo} item={item} exercise={exercise} target={target} />
     </div>
   );
 }

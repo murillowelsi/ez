@@ -1509,6 +1509,7 @@
       "stagesSection": "Etapas do Treino",
       "startWorkout": "Iniciar Treino",
       "resumeWorkout": "Retomar Treino",
+      "resumeShort": "Retomar",
       "resumeProgress": "{{percent}}% · {{minutes}} min",
       "completeWorkout": "Concluir Treino",
       "markIncomplete": "Marcar como Incompleto",
