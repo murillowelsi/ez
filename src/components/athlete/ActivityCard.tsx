@@ -80,7 +80,7 @@ const DefaultActivityCard = ({ assignment, athleteName, athletePhotoURL, href, h
 
   return (
     <GlassSurface className="group">
-    <Link to={href ?? `/athlete/activity/${assignment.id}`} className="block overflow-hidden rounded-[inherit]">
+    <Link to={href ?? `/athlete/workout/${assignment.id}`} state={{ back: true }} className="block overflow-hidden rounded-[inherit]">
       <div className="flex">
         <div className="w-1.5 shrink-0" style={{ background: accentColor }} aria-hidden />
         <div className="flex-1 p-4 space-y-3">
@@ -157,7 +157,7 @@ const CompactActivityCard = ({ assignment, allAssignments, href }: Props) => {
       className="[--wc-glow:0.14] dark:[--wc-glow:0.30]"
     >
     <Link
-      to={href ?? `/athlete/activity/${assignment.id}`}
+      to={href ?? `/athlete/workout/${assignment.id}`} state={{ back: true }}
       className="block rounded-[inherit] px-5 py-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.07em] text-foreground/80">

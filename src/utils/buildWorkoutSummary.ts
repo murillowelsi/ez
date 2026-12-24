@@ -5,6 +5,7 @@ import { swimDistanceMeters } from "@/utils/activityFormat";
 import {
   buildBestByExercise,
   computeStrengthVolume,
+  countWorkingSets,
   isPersonalRecord,
   isWorkingSet,
   parseNum,
@@ -80,7 +81,7 @@ export const buildWorkoutSummary = (
     ...(assignment.completionPercentage !== undefined ? { completionPercentage: assignment.completionPercentage } : {}),
     volumeKg: Math.round(volume),
     workingSets,
-    totalSets: progressData.reduce((sum, ex) => sum + ex.sets.length, 0),
+    totalSets: countWorkingSets(progressData),
     records,
     highlights,
   };

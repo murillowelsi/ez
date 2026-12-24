@@ -43,11 +43,6 @@ describe("computeAthleteStats", () => {
     expect(s.streakWeeks).toBe(3);
   });
 
-  it("marks each day of the week", () => {
-    expect(s.week).toEqual(["done", "empty", "partial", "empty", "empty", "empty", "empty"]);
-    expect([s.weekDone, s.weekPlanned]).toEqual([2, 4]);
-  });
-
   it("keeps the streak while this week has nothing yet", () => {
     const early = computeAthleteStats([a("lastWeek", d(10, 4), { done: d(10, 4) })], NOW);
     expect(early.streakWeeks).toBe(1);

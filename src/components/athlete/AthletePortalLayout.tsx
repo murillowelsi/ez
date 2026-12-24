@@ -1,11 +1,10 @@
 import { GlassRow } from "@/components/glass/GlassRow";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { CloseButton } from "@/components/CloseButton";
-import { Button } from "@/components/ui/button";
 import { GlassActionBar } from "@/components/glass/GlassActionBar";
 import { GlassLogo } from "@/components/glass/GlassLogo";
 import { cn } from "@/lib/utils";
-import { Bell, Calendar, Camera, Dumbbell, Home, LayoutGrid, LogOut, Moon, Shield, SquarePen, Sun, MessageSquare, User } from "lucide-react";
+import { Bell, Calendar, Camera, Home, LayoutGrid, LogOut, MessageSquareQuote, Moon, Sun, MessageSquare, User } from "lucide-react";
 import LanguageChoice from "@/components/LanguageChoice";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,9 +19,6 @@ import { createMentionNotifications, createTimelinePost, subscribeToMentionCount
 import { NotificationService } from "@/services/notifications";
 import { FCMService } from "@/services/fcm";
 import { useEffect, useRef, useState } from "react";
-import LogExtraWorkoutSheet from "@/components/athlete/LogExtraWorkoutSheet";
-import { getAssignmentsWithWorkoutsByAthlete } from "@/services/workoutAssignmentsService";
-import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { GlassTabBar } from "@/components/glass/GlassTabBar";
 import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
 import { useTimelineActions } from "@/contexts/TimelineActionsContext";
@@ -78,22 +74,6 @@ const AthletePortalLayout = ({
   const [feedUnreadCount, setFeedUnreadCount] = useState(0);
   const { isMenuOpen, setIsMenuOpen } = useTopBarMenu();
   const { createOpen, setCreateOpen, activityOpen, setActivityOpen, activityUnreadCount } = useTimelineActions();
-  // Quick "log a strength workout" from any page; the athlete's workouts load on first open
-  const [logExtraOpen, setLogExtraOpen] = useState(false);
-  const [logExtraAssignments, setLogExtraAssignments] = useState<AssignmentWithWorkout[] | null>(null);
-
-  const openLogExtra = () => {
-    setLogExtraOpen(true);
-    if (user && logExtraAssignments === null) {
-      getAssignmentsWithWorkoutsByAthlete(user.uid)
-        .then(setLogExtraAssignments)
-        .catch((err) => {
-          console.error("Error loading workouts:", err);
-          setLogExtraAssignments([]);
-        });
-    }
-  };
-
   const handleCreate = async ({ caption, imageUrls, mentions }: ComposerResult) => {
     if (!user || !userRole) return;
     const authorName = displayName || user.email || "User";
@@ -207,10 +187,8 @@ const AthletePortalLayout = ({
 
             <GlassActionBar
               label={t.common.actions}
-              value={createOpen ? "post" : logExtraOpen ? "extra" : activityOpen ? "activity" : location.pathname.startsWith("/athlete/chat") ? "chat" : null}
+              value={activityOpen ? "activity" : location.pathname.startsWith("/athlete/chat") ? "chat" : null}
               items={[
-                { id: "post", label: t.timeline.newPost, icon: SquarePen, onSelect: () => setCreateOpen(true) },
-                { id: "extra", label: t.athlete.home.logExtra, icon: Dumbbell, onSelect: openLogExtra },
                 { id: "chat", label: t.athlete.chat.title, icon: MessageSquare, badge: chatUnreadCount, onSelect: () => navigate("/athlete/chat") },
                 { id: "activity", label: t.timeline.activity.title, icon: Bell, badge: activityUnreadCount > 0, onSelect: () => setActivityOpen(true) },
               ]}
@@ -278,6 +256,17 @@ const AthletePortalLayout = ({
                 <span>{theme === "light" ? t.settings.darkMode : t.settings.lightMode}</span>
               </GlassRow>
 
+              {/* The athlete's words for the public site; opens the one already sent, to edit it */}
+              <GlassRow
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  navigate("/athlete/testimonial");
+                }}
+              >
+                <MessageSquareQuote size={18} />
+                {t.athlete.testimonial.settingsCta}
+              </GlassRow>
+
               {/* Logout */}
               <GlassRow onClick={handleLogout} className="!text-destructive-ink">
                 <LogOut size={18} />
@@ -318,16 +307,6 @@ const AthletePortalLayout = ({
         open={activityOpen}
         onOpenChange={setActivityOpen}
       />
-      {user && (
-        <LogExtraWorkoutSheet
-          open={logExtraOpen}
-          onOpenChange={setLogExtraOpen}
-          athleteId={user.uid}
-          date={new Date()}
-          assignments={logExtraAssignments ?? []}
-          loading={logExtraAssignments === null}
-        />
-      )}
     </div>
   );
 };

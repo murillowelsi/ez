@@ -222,7 +222,9 @@ export function GlassInput({
         readOnly={readOnly}
         onValueChange={(next, details) => {
           onValueChange?.(next, details)
-          queueMicrotask(() => setTyped(field.getValue() !== ''))
+          // Only when the value is not yours: this runs before React hears the keystroke, and a render
+          // here would put your old value back in the field, losing the letter just typed.
+          if (value === undefined) queueMicrotask(() => setTyped(field.getValue() !== ''))
         }}
         className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
         {...rest}

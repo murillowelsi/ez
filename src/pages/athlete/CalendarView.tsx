@@ -321,8 +321,8 @@ function DaySection({
           <p className="rounded-[28px] border border-dashed px-4 py-3.5 text-sm text-muted-foreground">{tc.freeDay}</p>
         ))}
 
-      {/* A past day with workouts can still get an extra session (today has the top-bar button) */}
-      {items.length > 0 && onLogExtra && !isToday(date) && (
+      {/* A day with workouts can still get an extra session */}
+      {items.length > 0 && onLogExtra && (
         <Button type="button" variant="outline" onClick={onLogExtra} className="gap-1 rounded-full font-semibold">
           <Plus className="h-4 w-4" aria-hidden />
           {t.athlete.home.logExtra}
@@ -344,7 +344,7 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
 
   return (
     <GlassSurface className="flex items-center gap-3 p-4">
-      <Link to={`/athlete/workout/${assignment.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+      <Link to={`/athlete/workout/${assignment.id}`} state={{ back: true }} className="flex min-w-0 flex-1 items-center gap-3">
         <span
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
           style={{ backgroundColor: `hsl(var(--sport-${sport}) / 0.14)`, color: `hsl(var(--sport-${sport}))` }}
@@ -367,7 +367,7 @@ function WorkoutRow({ assignment, showStart }: { assignment: AssignmentWithWorko
       </Link>
       {canStart ? (
         <GlassButton asChild material="tinted" tint={1} className="shrink-0 gap-1.5 bg-primary text-sm font-bold text-primary-foreground">
-          <Link to={startTo}>
+          <Link to={startTo} state={{ back: true }}>
             <Play className="h-4 w-4" fill="currentColor" aria-hidden />
             {tc.start}
           </Link>

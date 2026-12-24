@@ -87,7 +87,7 @@ export function TodayCard({ state, assignments, onDiscard, onLogExtra }: Props) 
               </GlassButton>
             ) : (
               <GlassButton asChild material="clear" className="font-semibold">
-                <Link to={`/athlete/workout/${state.assignment.id}`}>{tt.view}</Link>
+                <Link to={`/athlete/workout/${state.assignment.id}`} state={{ back: true }}>{tt.view}</Link>
               </GlassButton>
             )}
           </SubActions>
@@ -176,7 +176,7 @@ function PlannedBody({ state, accent }: { state: Extract<TodayState, { kind: "pl
         <SubActions>
           {isStrength ? (
             <GlassButton asChild material="clear" className="font-semibold">
-              <Link to={`/athlete/workout/${assignment.id}`}>{tt.view}</Link>
+              <Link to={`/athlete/workout/${assignment.id}`} state={{ back: true }}>{tt.view}</Link>
             </GlassButton>
           ) : null}
           {state.more > 0 && (
@@ -240,7 +240,7 @@ function DoneBody({
         </div>
       )}
       <GlassButton asChild material="clear" size="lg" className="mt-4 w-full text-base font-bold">
-        <Link to={`/athlete/activity/${assignment.id}`}>{tt.viewSummary}</Link>
+        <Link to={`/athlete/workout/${assignment.id}`} state={{ back: true }}>{tt.viewSummary}</Link>
       </GlassButton>
     </>
   );
@@ -270,7 +270,7 @@ const Meta = ({ children }: { children: ReactNode }) => <p className="mt-1 text-
 function MainAction({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
   return (
     <GlassButton asChild material="tinted" tint={1} size="lg" className="mt-4 w-full gap-2 bg-primary text-base font-bold text-primary-foreground">
-      <Link to={to}>
+      <Link to={to} state={{ back: true }}>
         {icon}
         {children}
       </Link>

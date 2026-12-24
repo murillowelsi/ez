@@ -1,5 +1,5 @@
 import { Button } from "@/components/glass/AppButton";
-import { GlassTabs } from "@/components/liquid-glass";
+import { EffortPicker } from "@/components/athlete/EffortPicker";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
@@ -7,7 +7,6 @@ import { motion } from "motion/react";
 import { Check, MessageSquare, Share2, Trophy } from "lucide-react";
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PushInvite } from "@/components/push/PushInvite";
 
 export interface SessionSummaryData {
   workoutName: string;
@@ -26,8 +25,6 @@ interface Props {
   onFinish: (feedback: { rpe?: number; notes: string }) => void;
   onShare: (feedback: { rpe?: number; notes: string }) => void;
 }
-
-const RPE_OPTIONS = Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: i + 1 }));
 
 /** Full-screen recap after saving a strength session, with effort + note for the coach. */
 const SessionSummary = ({ data, t, finishing, onFinish, onShare }: Props) => {
@@ -76,22 +73,7 @@ const SessionSummary = ({ data, t, finishing, onFinish, onShare }: Props) => {
             ))}
           </div>
 
-          <div className="space-y-3">
-            <p className="text-center text-lg font-semibold">{ts.rpeQuestion}</p>
-            <GlassTabs
-              size="lg"
-              aria-label={ts.rpeQuestion}
-              highlightClassName="bg-primary"
-              className="!flex w-full !gap-0 [&>:not(canvas):not(svg)]:min-w-0 [&>:not(canvas):not(svg)]:flex-1 [&>:not(canvas):not(svg)]:!px-0"
-              value={rpe ? String(rpe) : null}
-              onValueChange={(value) => setRpe(Number(value))}
-              options={RPE_OPTIONS}
-            />
-            <div className="flex justify-between px-2 text-sm text-muted-foreground">
-              <span>{ts.rpeEasy}</span>
-              <span>{ts.rpeMax}</span>
-            </div>
-          </div>
+          <EffortPicker value={rpe} onChange={setRpe} />
 
           {/* The rest is one tap away */}
           <div className="flex flex-wrap justify-center gap-2">
@@ -106,14 +88,6 @@ const SessionSummary = ({ data, t, finishing, onFinish, onShare }: Props) => {
               {ts.notesLabel}
             </Button>
           </div>
-
-          {/* Once, after the first finished workout: ask about notifications (tap only) */}
-          <PushInvite
-            compact
-            place="first-workout"
-            title={t.push.invite.firstWorkoutTitle}
-            description={t.push.invite.firstWorkoutDescription}
-          />
         </div>
       </div>
 

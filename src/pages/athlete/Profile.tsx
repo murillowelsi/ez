@@ -9,17 +9,10 @@ import { PainHistory } from "@/components/athlete/PainHistory";
 import { ZonesPanel } from "@/components/athlete/ZonesPanel";
 import { ProgressSummaryChart } from "@/components/athlete/ProgressSummaryChart";
 import { StrengthProgressChart } from "@/components/athlete/StrengthProgressChart";
-import { TrainingLogCalendar } from "@/components/athlete/TrainingLogCalendar";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Check, Dumbbell, Flame, Plus, Settings, Shield } from "lucide-react";
-import { LeaveTestimonialBanner } from "@/components/athlete/LeaveTestimonialBanner";
+import { Flame, Plus, Settings } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { GrBike, GrRun, GrSwim } from "react-icons/gr";
-import { type WorkoutType } from "@/types/workout";
-import { modalityAccent } from "@/utils/modalityColors";
-import { estimateWorkoutDurationSec, actualDurationSec, formatHours } from "@/utils/workoutDuration";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTopBarMenu } from "@/contexts/TopBarMenuContext";
@@ -27,11 +20,10 @@ import { subscribeToAssignmentsByAthlete } from "@/services/workoutAssignmentsSe
 import { subscribeToEventsByAthlete } from "@/services/athleteEventsService";
 import { getUserById } from "@/services/usersService";
 import { formatTotalTime, groupByMonth, useAthleteStats, type AthleteStats } from "@/hooks/useAthleteStats";
-import { dateLocale, formatDate } from "@/lib/dates";
-import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import type { AthleteEvent } from "@/types/athleteEvent";
-import { addDays, differenceInCalendarDays, format, isSameYear, isThisWeek, isToday, startOfWeek } from "date-fns";
+import { differenceInCalendarDays, isSameYear } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -88,29 +80,6 @@ const AthleteProfile = () => {
     [events]
   );
 
-  const weekStats = useMemo(() => {
-    const week = assignments.filter((a) => isThisWeek(a.scheduledDate, { weekStartsOn: 1 }));
-    return {
-      planned: week.length,
-      done: week.filter((a) => a.completedAt).length,
-    };
-  }, [assignments]);
-
-  const compliance = weekStats.planned > 0 ? Math.round((weekStats.done / weekStats.planned) * 100) : 0;
-
-  const modalityStats = useMemo(() => {
-    const types: WorkoutType[] = ["running", "cycling", "swimming", "strength"];
-    const weekly = assignments.filter((a) => isThisWeek(a.scheduledDate, { weekStartsOn: 1 }));
-    return types.map((type) => {
-      const items = weekly.filter((a) => a.workout.type === type);
-      const planned = items.reduce((acc, a) => acc + estimateWorkoutDurationSec(a.workout), 0);
-      const completedSec = items
-        .filter((a) => a.completedAt)
-        .reduce((acc, a) => acc + (actualDurationSec(a) || estimateWorkoutDurationSec(a.workout)), 0);
-      return { type, planned, completed: completedSec };
-    });
-  }, [assignments]);
-
   const tp = t.athlete.profile;
   const te = t.athlete.events;
 
@@ -130,9 +99,6 @@ const AthleteProfile = () => {
             </div>
             <div className="mt-5 grid grid-cols-3 gap-3">
               {[0, 1, 2].map((i) => <Skeleton key={i} className="h-11 rounded-xl" />)}
-            </div>
-            <div className="mt-5 flex justify-between pt-10">
-              {[0, 1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-8 w-8 rounded-full" />)}
             </div>
           </div>
           {/* Tabs */}
@@ -156,8 +122,6 @@ const AthleteProfile = () => {
           onSettings={() => setIsMenuOpen(true)}
         />
 
-        <LeaveTestimonialBanner mode="nudge" />
-
         <Tabs
           value={activeTab}
           onValueChange={(v) => setSearchParams(v === "activities" ? {} : { tab: v }, { replace: true })}
@@ -173,52 +137,8 @@ const AthleteProfile = () => {
           />
 
           <TabsContent value="progress" className="space-y-4 mt-5">
-            <div className="grid grid-cols-3 gap-3">
-              <StatCard label={tp.stats.planned} value={String(weekStats.planned)} sub={tp.stats.thisWeek} />
-              <StatCard label={tp.stats.done} value={String(weekStats.done)} sub={tp.stats.thisWeek} />
-              <StatCard label={tp.stats.compliance} value={`${compliance}%`} sub={tp.stats.thisWeek} />
-            </div>
-
-            <Card>
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-display font-bold">{tp.hoursByModality}</h3>
-                  <span className="text-xs text-muted-foreground ml-auto">{tp.stats.thisWeek}</span>
-                </div>
-                {modalityStats.filter((m) => m.planned > 0 || m.completed > 0).length === 0 ? (
-                  <p className="text-sm text-muted-foreground italic">{tp.noModalityActivity}</p>
-                ) : (
-                  <div className="space-y-3">
-                    {modalityStats
-                      .filter((m) => m.planned > 0 || m.completed > 0)
-                      .map((m) => (
-                        <ModalityBar
-                          key={m.type}
-                          type={m.type}
-                          planned={m.planned}
-                          completed={m.completed}
-                          label={tp.modalities[m.type]}
-                        />
-                      ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
             <ProgressSummaryChart assignments={assignments} />
             <StrengthProgressChart assignments={assignments} />
-
-            <TrainingLogCalendar assignments={assignments} />
-
-            <Card>
-              <CardContent className="p-5 space-y-3">
-                <h3 className="font-display font-bold">{tp.lifetimeSummary}</h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <SummaryStat label={tp.workoutsCompleted} value={String(completed.length)} />
-                  <SummaryStat label={tp.upcomingEventsCount} value={String(upcomingEvents.length)} />
-                </div>
-              </CardContent>
-            </Card>
           </TabsContent>
 
           <TabsContent value="events" className="space-y-4 mt-5">
@@ -328,7 +248,6 @@ const AthleteCard = ({
   const { t, language } = useLanguage();
   const tc = t.athlete.profile.card;
   const month = formatDate(new Date(), "month", language).replace(".", "");
-  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
 
   return (
     <GlassSurface
@@ -375,39 +294,9 @@ const AthleteCard = ({
           label={tc.streak}
         />
       </div>
-
-      <div className="mt-5 border-t border-foreground/10 pt-3.5" role="img" aria-label={`${tc.weekAria}: ${weekText(stats, tc)}`}>
-        <p className="mb-2.5 text-[13px] font-medium text-muted-foreground">{weekText(stats, tc)}</p>
-        <div className="flex justify-between">
-          {stats.week.map((day, i) => {
-            const date = addDays(weekStart, i);
-            return (
-              <span
-                key={i}
-                className={cn(
-                  "grid h-8 w-8 place-items-center rounded-full text-xs font-semibold",
-                  day === "done"
-                    ? "bg-primary text-primary-foreground"
-                    : day === "partial"
-                      ? "bg-primary/25 text-primary-ink"
-                      : "bg-foreground/[0.07] text-muted-foreground",
-                  isToday(date) && day === "empty" && "text-foreground ring-1 ring-primary"
-                )}
-              >
-                {day === "done" ? <Check className="h-4 w-4" strokeWidth={3} /> : format(date, "EEEEE", { locale: dateLocale(language) })}
-              </span>
-            );
-          })}
-        </div>
-      </div>
     </GlassSurface>
   );
 };
-
-const weekText = (s: AthleteStats, tc: { weekProgress: string; weekNone: string }) =>
-  s.weekPlanned === 0
-    ? tc.weekNone
-    : tc.weekProgress.replace("{{done}}", String(s.weekDone)).replace("{{planned}}", String(s.weekPlanned));
 
 const Kpi = ({ value, label }: { value: React.ReactNode; label: string }) => (
   <div className="min-w-0 px-3 first:pl-0 last:pr-0">
@@ -415,71 +304,6 @@ const Kpi = ({ value, label }: { value: React.ReactNode; label: string }) => (
     <p className="mt-1.5 text-xs leading-tight text-muted-foreground">{label}</p>
   </div>
 );
-
-const StatCard = ({ label, value, sub }: { label: string; value: string; sub: string }) => (
-  <Card>
-    <CardContent className="p-3 text-center">
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">{label}</p>
-      <p className="font-display text-2xl font-extrabold leading-none mt-1">{value}</p>
-      <p className="text-[10px] text-muted-foreground mt-1">{sub}</p>
-    </CardContent>
-  </Card>
-);
-
-const SummaryStat = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-2xl bg-foreground/5 p-3">
-    <p className="text-xs text-muted-foreground">{label}</p>
-    <p className="font-display text-xl font-extrabold mt-0.5">{value}</p>
-  </div>
-);
-
-const modalityIcons = {
-  running: GrRun,
-  cycling: GrBike,
-  swimming: GrSwim,
-  strength: Dumbbell,
-} as const;
-
-
-const ModalityBar = ({
-  type,
-  planned,
-  completed,
-  label,
-}: {
-  type: WorkoutType;
-  planned: number;
-  completed: number;
-  label: string;
-}) => {
-  const Icon = modalityIcons[type];
-  const accent = modalityAccent(type);
-  const pct = planned > 0 ? Math.min(100, Math.round((completed / planned) * 100)) : 0;
-
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center gap-2">
-        <div
-          className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: `${accent}1A` }}
-        >
-          <Icon className="h-3.5 w-3.5" style={{ color: accent }} />
-        </div>
-        <span className="font-semibold text-sm">{label}</span>
-        <span className="ml-auto text-sm tabular-nums">
-          <span className="font-bold">{formatHours(completed)}</span>
-          <span className="text-muted-foreground"> / {formatHours(planned)}</span>
-        </span>
-      </div>
-      <div className="relative h-2 rounded-full bg-foreground/10 overflow-hidden">
-        <div
-          className="absolute inset-y-0 left-0 rounded-full transition-all"
-          style={{ width: `${pct}%`, background: accent }}
-        />
-      </div>
-    </div>
-  );
-};
 
 const EmptyState = ({ text }: { text: string }) => (
   <div className="text-center py-12 px-4 rounded-[28px] border border-dashed border-border/60 bg-muted/20">

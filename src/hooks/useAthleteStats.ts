@@ -1,9 +1,7 @@
 import { useMemo } from "react";
-import { addDays, isSameDay, isSameMonth, startOfMonth, startOfWeek, subWeeks } from "date-fns";
+import { isSameMonth, startOfMonth, startOfWeek, subWeeks } from "date-fns";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { actualDurationSec } from "@/utils/workoutDuration";
-
-export type DayStatus = "done" | "partial" | "empty";
 
 export interface AthleteStats {
   /** Workouts completed this calendar month */
@@ -12,10 +10,6 @@ export interface AthleteStats {
   monthSeconds: number;
   /** Consecutive weeks (Mon–Sun) with at least one completed workout, up to this week */
   streakWeeks: number;
-  /** Mon..Sun of this week */
-  week: DayStatus[];
-  weekDone: number;
-  weekPlanned: number;
 }
 
 export interface MonthGroup {
@@ -28,7 +22,6 @@ export interface MonthGroup {
 }
 
 const WEEK = { weekStartsOn: 1 as const };
-const isPartial = (a: AssignmentWithWorkout) => a.completionPercentage !== undefined && a.completionPercentage < 100;
 
 /**
  * Numbers for the athlete card (docs/design/profile §2.1), only from assignments
@@ -50,23 +43,10 @@ export function computeAthleteStats(assignments: AssignmentWithWorkout[], now: D
     cursor = subWeeks(cursor, 1);
   }
 
-  const week: DayStatus[] = Array.from({ length: 7 }, (_, i) => {
-    const day = addDays(weekStart, i);
-    const doneThatDay = completed.filter((a) => isSameDay(a.completedAt, day));
-    if (doneThatDay.length === 0) return "empty";
-    return doneThatDay.some((a) => !isPartial(a)) ? "done" : "partial";
-  });
-
-  const weekEnd = addDays(weekStart, 7);
-  const thisWeek = assignments.filter((a) => a.scheduledDate >= weekStart && a.scheduledDate < weekEnd);
-
   return {
     monthWorkouts: month.length,
     monthSeconds,
     streakWeeks,
-    week,
-    weekDone: thisWeek.filter((a) => a.completedAt).length,
-    weekPlanned: thisWeek.length,
   };
 }
 

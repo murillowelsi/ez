@@ -16,9 +16,8 @@ import {
 } from "@/services/athleteEventsService";
 import type { AthleteEvent, AthleteEventType, EventGoal } from "@/types/athleteEvent";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, ClipboardList, Loader2, Plus, Trash2 } from "lucide-react";
+import { CalendarIcon, Loader2, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import EventChecklistDrawer from "./EventChecklistDrawer";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatDate } from "@/lib/dates";
@@ -28,13 +27,15 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   athleteId: string;
   event?: AthleteEvent | null;
+  /** The event is gone: its own page leaves instead of loading it again */
+  onDeleted?: () => void;
 }
 
 const newGoalId = () => `g_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 const typeOptions: AthleteEventType[] = ["race", "test", "milestone", "other"];
 
-const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
+const AddEventSheet = ({ open, onOpenChange, athleteId, event, onDeleted }: Props) => {
   const { t, language } = useLanguage();
   const te = t.athlete.events;
   const { toast } = useToast();
@@ -46,7 +47,6 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
   const [description, setDescription] = useState("");
   const [goals, setGoals] = useState<EventGoal[]>([]);
   const [saving, setSaving] = useState(false);
-  const [checklistOpen, setChecklistOpen] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -93,7 +93,8 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
     try {
       await deleteAthleteEvent(event.id);
       toast({ title: te.removed });
-      onOpenChange(false);
+      if (onDeleted) onDeleted();
+      else onOpenChange(false);
     } catch (e) {
       console.error(e);
     } finally {
@@ -193,23 +194,10 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
           </div>
         )}
       </div>
-
-        {isEdit && event && (
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={() => setChecklistOpen(true)}
-          >
-            <ClipboardList className="h-4 w-4 mr-2" />
-            {t.athlete.events.raceChecklist}
-          </Button>
-        )}
     </div>
   );
 
   return (
-    <>
     <ResponsiveModal
       open={open}
       onOpenChange={onOpenChange}
@@ -232,15 +220,6 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event }: Props) => {
     >
       {formContent}
     </ResponsiveModal>
-      {isEdit && event && (
-        <EventChecklistDrawer
-          open={checklistOpen}
-          onOpenChange={setChecklistOpen}
-          eventId={event.id}
-          athleteId={athleteId}
-        />
-      )}
-    </>
   );
 };
 

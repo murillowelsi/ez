@@ -4,7 +4,7 @@ import { GlassTabBarHost } from "@/components/glass/GlassTabBar";
 import ConsentBanner from "@/components/ConsentBanner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { isAppPath } from "@/hooks/use-glass-ui";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PullToRefresh } from "./components/PullToRefresh";
@@ -36,7 +36,6 @@ import AdminWorkouts from "./pages/admin/Workouts";
 import AthleteCalendarView from "./pages/athlete/CalendarView";
 import AthleteHome from "./pages/athlete/Home";
 import AthleteStrengthSession from "./pages/athlete/StrengthWorkoutSession";
-import AthleteWorkoutsList from "./pages/athlete/WorkoutsList";
 import AthleteWorkoutView from "./pages/athlete/WorkoutView";
 import AdminChat from "./pages/admin/Chat";
 import AthleteChat from "./pages/athlete/Chat";
@@ -45,7 +44,7 @@ import AdminTestimonials from "./pages/admin/Testimonials";
 import AthleteTimeline from "./pages/athlete/Timeline";
 import AthleteProfile from "./pages/athlete/Profile";
 import AthleteTestimonial from "./pages/athlete/Testimonial";
-import AthleteActivityDetail from "./pages/athlete/ActivityDetail";
+import AdminActivityDetail from "./pages/admin/ActivityDetail";
 import AthleteEventDetail from "./pages/athlete/EventDetail";
 
 const isRaiseYourHandsHost = typeof window !== "undefined" && window.location.hostname.startsWith("raiseyourhands.");
@@ -62,6 +61,12 @@ function GlassAppFlag() {
 
   return null;
 }
+
+/** Old links to a finished workout: it now shows on the workout's own page */
+const ActivityRedirect = () => {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/athlete/workout/${id}`} replace />;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -130,7 +135,7 @@ const App = () => (
                   path="/admin/athletes/:athleteId/activity/:id"
                   element={
                     <ProtectedRoute requireAdmin>
-                      <AthleteActivityDetail />
+                      <AdminActivityDetail />
                     </ProtectedRoute>
                   }
                 />
@@ -226,11 +231,7 @@ const App = () => (
                 />
                 <Route
                   path="/athlete/workouts"
-                  element={
-                    <ProtectedRoute requireAthlete>
-                      <AthleteWorkoutsList />
-                    </ProtectedRoute>
-                  }
+                  element={<Navigate to="/athlete/calendar" replace />}
                 />
                 <Route
                   path="/athlete/workout/:id"
@@ -291,11 +292,7 @@ const App = () => (
                 />
                 <Route
                   path="/athlete/activity/:id"
-                  element={
-                    <ProtectedRoute requireAthlete>
-                      <AthleteActivityDetail />
-                    </ProtectedRoute>
-                  }
+                  element={<ActivityRedirect />}
                 />
 
                 {/* Catch-all 404 */}

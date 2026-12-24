@@ -1,5 +1,5 @@
 import { GlassRow } from "@/components/glass/GlassRow";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { GlassFab } from "@/components/glass/GlassFab";
 import ChatWindow from "@/components/chat/ChatWindow";
@@ -18,7 +18,6 @@ import { Input } from "@/components/ui/input";
 import { CachedAvatar } from "@/components/ui/cached-avatar";
 
 import { cn } from "@/lib/utils";
-import { PushInvite } from "@/components/push/PushInvite";
 
 // Set when a conversation is opened from the list, so "back" can pop that entry
 type ChatLocationState = { fromList?: boolean } | null;
@@ -100,9 +99,21 @@ export default function AthleteChat() {
         });
     };
 
+    // One conversation: it opens at once, a list of one is only an extra tap
+    const autoOpened = useRef(false);
+    const onlyChatId = chats.length === 1 ? chats[0].id : null;
+    useEffect(() => {
+        if (loading || autoOpened.current || selectedChatId || !onlyChatId) return;
+        autoOpened.current = true;
+        setSearchParams({ c: onlyChatId }, { replace: true });
+    }, [loading, onlyChatId, selectedChatId, setSearchParams]);
+
     const closeChat = () => {
         if ((location.state as ChatLocationState)?.fromList) navigate(-1);
-        else setSearchParams({}, { replace: true });
+        // The list only helps when there is another conversation, or another coach to write to
+        else if (chats.length > 1 || admins.length > 1) setSearchParams({}, { replace: true });
+        else if (location.key !== "default" && window.history.state?.idx > 0) navigate(-1);
+        else navigate("/athlete", { replace: true });
     };
 
     // Subscribe to messages when a chat is selected
@@ -182,7 +193,6 @@ export default function AthleteChat() {
                     photoOf={getChatPhotoURL}
                     onSelect={(chat) => openChat(chat.id)}
                     onNew={() => setIsNewChatOpen(true)}
-                    invite={<PushInvite place="chat-athlete" title={t.push.invite.chatAthleteTitle} description={t.push.invite.chatAthleteDescription} />}
                     className={cn(selectedChat && "max-md:hidden")}
                 />
 

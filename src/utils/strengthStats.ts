@@ -17,6 +17,10 @@ export const formatWeight = (value: number, like?: string): string => {
 /** Working sets only: completed and not marked as warm-up. */
 export const isWorkingSet = (set: SetProgressData) => set.completed && !set.warmup;
 
+/** Sets that count: a warm-up is not part of "13 of 14" */
+export const countWorkingSets = (progressData?: ExerciseProgressData[]) =>
+  (progressData ?? []).reduce((sum, ex) => sum + ex.sets.filter((set) => !set.warmup).length, 0);
+
 export const computeStrengthVolume = (progressData?: ExerciseProgressData[]) => {
   if (!progressData) return { sets: 0, volume: 0 };
   let sets = 0;

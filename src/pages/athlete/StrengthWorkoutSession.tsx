@@ -4,8 +4,6 @@ import { openRepsLoop, workoutExerciseTitle } from "@/data/openReps";
 import { Button } from "@/components/glass/AppButton";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/contexts/AuthContext";
-import { CreatePostModal } from "@/components/timeline/CreatePostModal";
-import { createMentionNotifications, createTimelinePost } from "@/services/timelineService";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -17,12 +15,13 @@ import {
 } from "@/services/workoutAssignmentsService";
 import SessionSummary, { type SessionSummaryData } from "@/components/athlete/SessionSummary";
 import ShareWorkoutSheet from "@/components/athlete/ShareWorkoutSheet";
-import type { ComposerResult, SummaryHighlight, WorkoutSummary } from "@/types/timeline";
+import type { SummaryHighlight, WorkoutSummary } from "@/types/timeline";
 import type { Exercise, WorkoutExercise } from "@/types/exercise";
 import type { AssignmentWithWorkout, SetProgressData } from "@/types/workoutAssignment";
 import {
   buildBestByExercise,
   computeStrengthVolume,
+  countWorkingSets,
   formatWeight,
   isPersonalRecord,
   isWorkingSet,
@@ -135,7 +134,7 @@ const formatTime = (seconds: number) => {
 const StrengthWorkoutSession = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user, displayName, photoURL, userRole } = useAuth();
+  const { user } = useAuth();
   const { t, language } = useLanguage();
   const { toast } = useToast();
 
@@ -159,11 +158,8 @@ const StrengthWorkoutSession = () => {
     const id = window.setTimeout(() => setSaveConfirmClosed(true), 600);
     return () => window.clearTimeout(id);
   }, [showSaveConfirm, saveConfirmClosed]);
-  const [showShareModal, setShowShareModal] = useState(false);
-  const [shareCaption, setShareCaption] = useState("");
   const [shareSummary, setShareSummary] = useState<WorkoutSummary | undefined>();
   const [showShareSheet, setShowShareSheet] = useState(false);
-  const postedRef = useRef(false);
   // Workout session state. Time is derived from timestamps (not counted with
   // setInterval) so it stays correct when iOS freezes the page while the
   // screen is locked or the app is in the background.
@@ -489,7 +485,7 @@ const StrengthWorkoutSession = () => {
         workoutName: assignment.workout.name,
         elapsed: formatTime(elapsed),
         workingSets,
-        totalSets: progressData.reduce((sum, ex) => sum + ex.sets.length, 0),
+        totalSets: countWorkingSets(progressData),
         volumeKg: volume,
         records,
       });
@@ -525,21 +521,10 @@ const StrengthWorkoutSession = () => {
         completionPercentage,
         volumeKg: Math.round(volume),
         workingSets,
-        totalSets: progressData.reduce((sum, ex) => sum + ex.sets.length, 0),
+        totalSets: countWorkingSets(progressData),
         records: records.length,
         highlights,
       });
-
-      const captionParts = [t.athlete.session.shareCaptionTitle.replace("{{name}}", assignment.workout.name)];
-      if (records.length) {
-        captionParts.push(
-          (records.length === 1 ? t.athlete.session.shareCaptionRecord : t.athlete.session.shareCaptionRecords).replace(
-            "{{n}}",
-            String(records.length)
-          )
-        );
-      }
-      setShareCaption(captionParts.join(" · "));
     } catch (error) {
       console.error("Error saving workout:", error);
       toast({
@@ -874,49 +859,18 @@ const StrengthWorkoutSession = () => {
     else setShowSaveConfirm(true);
   };
 
-  const handleSharePost = async ({ caption, imageUrls, mentions }: ComposerResult) => {
-    if (!user) return;
-    const authorName = displayName || user.email || "Athlete";
-    const postId = await createTimelinePost(
-      { caption, imageUrls, mentions, workoutSummary: shareSummary, assignmentId: assignment?.id },
-      user.uid,
-      authorName,
-      userRole ?? "athlete",
-      photoURL
-    );
-    if (mentions.length) {
-      await createMentionNotifications(postId, mentions.map((m) => m.id), authorName, caption);
-    }
-    postedRef.current = true;
-    toast({ title: t.timeline.postShared });
-  };
-
   return (
     <>
-    <CreatePostModal
-      open={showShareModal}
-      onOpenChange={(open) => {
-        setShowShareModal(open);
-        // Posted → done; closed without posting → back to the recap
-        if (!open && postedRef.current) leaveTo("/athlete");
-      }}
-      onSubmit={handleSharePost}
-      initialCaption={shareCaption}
-      workoutSummary={shareSummary}
-    />
     {shareSummary && (
       <ShareWorkoutSheet
         open={showShareSheet}
         onOpenChange={setShowShareSheet}
         summary={shareSummary}
-        onPostToFeed={(dark) => {
-          setShareSummary((prev) => prev && { ...prev, dark });
-          setShowShareSheet(false);
-          setShowShareModal(true);
-        }}
+        assignmentId={assignment?.id}
+        onPosted={() => leaveTo("/athlete")}
       />
     )}
-    {summary && saveConfirmClosed && !showShareModal && !showShareSheet && (
+    {summary && saveConfirmClosed && !showShareSheet && (
       <SessionSummary
         data={summary}
         t={t}

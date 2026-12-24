@@ -47,7 +47,7 @@ const docToAssignment = (
   completionPercentage: data.completionPercentage ?? undefined,
   totalTime: data.totalTime ?? undefined,
   progressData: data.progressData ?? undefined,
-  activityData: data.activityData,
+  activityData: data.activityData ?? undefined,
   skipped: data.skipped ?? false,
   selfLogged: data.selfLogged ?? false,
   rpe: data.rpe ?? undefined,
@@ -250,33 +250,20 @@ export const createSelfLoggedAssignment = async (
   return docRef.id;
 };
 
-// Complete endurance workout with activity data
-export const completeEnduranceWorkout = async (
+/** What the athlete did in a run, ride or swim, how hard it felt and the note for the coach. An emptied field is cleared. */
+export const saveEnduranceResult = async (
   id: string,
-  activityData: import("../types/workoutAssignment").ActivityData
+  result: { activityData: import("../types/workoutAssignment").ActivityData; rpe?: number; athleteNotes?: string },
+  complete: boolean
 ): Promise<void> => {
-  const docRef = doc(db, ASSIGNMENTS_COLLECTION, id);
-  const cleanData = Object.fromEntries(
-    Object.entries(activityData).filter(([, v]) => v !== undefined && v !== null && v !== "" && !Number.isNaN(v))
+  const activityData = Object.fromEntries(
+    Object.entries(result.activityData).filter(([, v]) => v !== undefined && v !== null && !Number.isNaN(v))
   );
-  await updateDoc(docRef, {
-    completedAt: serverTimestamp(),
-    activityData: cleanData,
-    updatedAt: serverTimestamp(),
-  });
-};
-
-// Update only the activity data (no completion change)
-export const updateAssignmentActivityData = async (
-  id: string,
-  activityData: import("../types/workoutAssignment").ActivityData
-): Promise<void> => {
-  const docRef = doc(db, ASSIGNMENTS_COLLECTION, id);
-  const cleanData = Object.fromEntries(
-    Object.entries(activityData).filter(([, v]) => v !== undefined && v !== null && v !== "" && !Number.isNaN(v))
-  );
-  await updateDoc(docRef, {
-    activityData: cleanData,
+  await updateDoc(doc(db, ASSIGNMENTS_COLLECTION, id), {
+    ...(complete ? { completedAt: serverTimestamp(), skipped: false } : {}),
+    activityData,
+    rpe: result.rpe ?? null,
+    athleteNotes: result.athleteNotes || null,
     updatedAt: serverTimestamp(),
   });
 };
@@ -301,6 +288,7 @@ export const resetWorkoutAssignment = async (id: string): Promise<void> => {
     progressData: null,
     completionPercentage: null,
     totalTime: null,
+    activityData: null,
     rpe: null,
     athleteNotes: null,
     updatedAt: serverTimestamp(),
