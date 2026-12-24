@@ -1,12 +1,7 @@
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { CloseButton } from "@/components/CloseButton";
-import { ANIMATION_BACKDROP, ExerciseAnimation } from "@/components/workout/ExerciseAnimation";
-import { ExerciseFrames } from "@/components/workout/ExerciseFrames";
-import { exerciseInstructions, openRepsFor, openRepsStill, workoutExerciseTitle } from "@/data/openReps";
-import { Badge } from "@/components/ui/badge";
+import { openRepsLoop, workoutExerciseTitle } from "@/data/openReps";
 import { Button } from "@/components/glass/AppButton";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/contexts/AuthContext";
 import { CreatePostModal } from "@/components/timeline/CreatePostModal";
@@ -24,11 +19,6 @@ import SessionSummary, { type SessionSummaryData } from "@/components/athlete/Se
 import ShareWorkoutSheet from "@/components/athlete/ShareWorkoutSheet";
 import type { ComposerResult, SummaryHighlight, WorkoutSummary } from "@/types/timeline";
 import type { Exercise, WorkoutExercise } from "@/types/exercise";
-import {
-  getYouTubeThumbnail,
-  getYouTubeVideoId,
-  muscleGroupLabels,
-} from "@/types/exercise";
 import type { AssignmentWithWorkout, SetProgressData } from "@/types/workoutAssignment";
 import {
   buildBestByExercise,
@@ -39,9 +29,11 @@ import {
   parseNum,
   type ExerciseBest,
 } from "@/utils/strengthStats";
-import { format } from "date-fns";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import RestTimerPill from "@/components/athlete/RestTimerPill";
+import { ExerciseThumb, exerciseMedia } from "@/components/athlete/session/ExerciseMedia";
+import { RestFocus } from "@/components/athlete/session/RestFocus";
+import { SessionList } from "@/components/athlete/session/SessionList";
+import { SetFocus } from "@/components/athlete/session/SetFocus";
+import { asksForLoad, nextOpenSet, type SetPosition } from "@/utils/focusSession";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { cancelRestPush, scheduleRestPush } from "@/services/restTimerPush";
@@ -51,11 +43,10 @@ import {
   saveSessionDraft,
   type RestState,
 } from "@/lib/sessionDraft";
-import { Check, ChevronDown, History, Minus, MoreVertical, Play, Plus, Square } from "lucide-react";
+import { Check, List, Timer } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatHold, parseTimedReps } from "@/utils/timedReps";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { formatDate } from "@/lib/dates";
+import { useNavigate, useParams } from "react-router-dom";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 import { expectsLoad, suggestSet, type SuggestedSet } from "@/utils/setSuggestion";
 
@@ -83,10 +74,6 @@ const settleWithin = (promise: Promise<unknown>, ms: number): Promise<"done" | "
     promise.then(() => "done" as const),
     new Promise<"pending">((resolve) => setTimeout(() => resolve("pending"), ms)),
   ]);
-const WEIGHT_STEP = 2.5;
-// Set · reps/time · weight (with steppers) · done. Fixed reps column so the weight value gets the room.
-const WARMUP_TIP_KEY = "ez-warmup-tip-v1";
-const SET_GRID = "grid grid-cols-[40px_60px_minmax(0,1fr)_48px] gap-1.5";
 
 type SetSuggestion = SuggestedSet;
 
@@ -158,480 +145,6 @@ const formatTime = (seconds: number) => {
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 };
 
-// Exercise Card in Session
-const ExerciseSessionCard = ({
-  workoutExercise,
-  exercise,
-  index,
-  progress,
-  isCurrent,
-  isOpen,
-  onToggleOpen,
-  suggestions,
-  previous,
-  best,
-  onUsePrevious,
-  onStepWeight,
-  onToggleWarmup,
-  onUpdateSet,
-  onAddSet,
-  onRemoveLastSet,
-  onToggleSetComplete,
-  nextSetIndex,
-  t,
-}: {
-  workoutExercise: WorkoutExercise;
-  exercise?: Exercise;
-  index: number;
-  progress: ExerciseProgress;
-  /** The exercise the athlete is on (next set after a rest) */
-  isCurrent: boolean;
-  isOpen: boolean;
-  onToggleOpen: () => void;
-  /** Per set: what to prefill (last session > previous set > coach target) */
-  suggestions: (SetSuggestion | null)[];
-  /** Per set: the same set from the athlete's last session, shown as a reference */
-  previous: (SetProgressData | null)[];
-  onUsePrevious: (setIndex: number) => void;
-  /** Heaviest previous working set for this exercise, for 🏆 PR badges */
-  best?: ExerciseBest;
-  onStepWeight: (setIndex: number, delta: number) => void;
-  onToggleWarmup: (setIndex: number) => void;
-  onUpdateSet: (setIndex: number, field: "reps" | "weight", value: string) => void;
-  onAddSet: () => void;
-  onRemoveLastSet: () => void;
-  onToggleSetComplete: (setIndex: number) => void;
-  /** The set the athlete should do next, when it is in this exercise */
-  nextSetIndex: number | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
-}) => {
-  const { language } = useLanguage();
-  const isActive = isCurrent;
-  // The warm-up tip shows until the athlete has used the set number once on this phone
-  const [warmupTipSeen, setWarmupTipSeen] = useState(() => {
-    try {
-      return localStorage.getItem(WARMUP_TIP_KEY) === "1";
-    } catch {
-      return true;
-    }
-  });
-  const markWarmupTipSeen = () => {
-    if (warmupTipSeen) return;
-    setWarmupTipSeen(true);
-    try {
-      localStorage.setItem(WARMUP_TIP_KEY, "1");
-    } catch {
-      /* private mode: shows again next time */
-    }
-  };
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [instructionsOpen, setInstructionsOpen] = useState(false);
-
-  // Timed holds ("20 seconds") get a countdown per set instead of a reps field
-  const holdSeconds = parseTimedReps(workoutExercise.reps);
-  const [hold, setHold] = useState<{ setIndex: number; endsAt: number } | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  const completeRef = useRef(onToggleSetComplete);
-  completeRef.current = onToggleSetComplete;
-
-  useEffect(() => {
-    if (!hold) return;
-    const id = window.setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= hold.endsAt) {
-        window.clearInterval(id);
-        setHold(null);
-        navigator.vibrate?.([200, 100, 200]);
-        // Ticking the set logs the hold and starts the rest countdown
-        completeRef.current(hold.setIndex);
-      }
-    }, 250);
-    return () => window.clearInterval(id);
-  }, [hold]);
-
-  const toggleHold = (setIndex: number) => {
-    if (!holdSeconds) return;
-    if (hold?.setIndex === setIndex) {
-      setHold(null);
-      return;
-    }
-    const start = Date.now();
-    setNow(start);
-    setHold({ setIndex, endsAt: start + holdSeconds * 1000 });
-  };
-
-  // Use exercise from lookup, or fall back to denormalized data stored with workout
-  const exerciseName = workoutExerciseTitle(workoutExercise, exercise, language) || t.athlete.session.exerciseFallback;
-  const videoUrl = exercise?.videoUrl || workoutExercise.exerciseVideoUrl;
-  const gifUrl = exercise?.gifUrl || workoutExercise.exerciseGifUrl;
-  const frames = exercise?.imageUrls ?? workoutExercise.exerciseImageUrls ?? [];
-  const videoId = videoUrl ? getYouTubeVideoId(videoUrl) : null;
-  const thumbnail = videoId ? getYouTubeThumbnail(videoId) : null;
-  const animation = openRepsFor({ videoUrl, exerciseId: workoutExercise.exerciseId, exerciseDbId: exercise?.exerciseDbId });
-  const instructions = exerciseInstructions(
-    animation,
-    language,
-    exercise?.instructions || workoutExercise.exerciseInstructions,
-    exercise
-  );
-  const hasGif = !!animation || !!gifUrl;
-  const mediaUrl = animation ? openRepsStill(animation) : gifUrl || thumbnail;
-  const hasMedia = !!mediaUrl || !!videoId;
-
-  const completedSets = progress.sets.filter((s) => s.completed).length;
-  const totalSets = progress.sets.length;
-  const allComplete = completedSets === totalSets;
-
-  const hasPR = progress.sets.some((set) => set.completed && isPersonalRecord(set, best));
-  const summary = progress.sets
-    .filter(isWorkingSet)
-    .map((set) => [set.weight && `${set.weight}kg`, set.reps && `×${set.reps}`].filter(Boolean).join(""))
-    .filter(Boolean)
-    .join(" · ");
-
-  return (
-    <Card
-      id={`exercise-${workoutExercise.id}`}
-      className={cn(
-        "overflow-hidden scroll-mt-4 transition-colors",
-        isActive && !allComplete && "border-primary/55 ring-1 ring-primary/55"
-      )}
-    >
-      {/* Header — always visible, toggles the card */}
-      <button type="button"
-        onClick={onToggleOpen}
-        aria-expanded={isOpen}
-        className="w-full flex items-center gap-3 p-4 text-left [-webkit-tap-highlight-color:transparent]"
-      >
-        <div
-          className={cn(
-            "h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-sm font-bold tabular-nums",
-            allComplete
-              ? "bg-success text-background"
-              : isActive
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted text-foreground/70"
-          )}
-        >
-          {allComplete ? <Check className="h-4 w-4" /> : index + 1}
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-base leading-tight line-clamp-2 wrap-break-word">{exerciseName}</h3>
-          <p className="text-xs text-muted-foreground mt-0.5 truncate">
-            {!isOpen && summary ? summary : formatPrescription(workoutExercise, t)}
-          </p>
-        </div>
-        {allComplete && hasPR ? (
-          <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-extrabold text-primary-ink dark:bg-primary dark:text-primary-foreground">
-            PR
-          </span>
-        ) : !allComplete ? (
-          <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-xs font-semibold tabular-nums text-muted-foreground">
-            {completedSets}/{totalSets}
-          </span>
-        ) : null}
-        <ChevronDown
-          className={cn("h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200", isOpen && "rotate-180")}
-        />
-      </button>
-
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            key="body"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 36 }}
-            className="overflow-hidden"
-          >
-            <CardContent className="px-4 pb-4 pt-0">
-              {/* Coach's cue for this exercise */}
-              {workoutExercise.notes?.trim() && (
-                <p className="mb-3 rounded-xl bg-primary/10 px-3 py-2 text-sm whitespace-pre-wrap">
-                  {workoutExercise.notes}
-                </p>
-              )}
-              {/* Media — compact row; opens the player/GIF on demand */}
-              {hasMedia && (
-                isPlaying ? (
-                  <div className={cn(
-                    "relative rounded-xl overflow-hidden mb-4 shadow-lg",
-                    hasGif ? "aspect-square max-w-xs mx-auto" : "aspect-video"
-                  )}>
-                    {animation ? (
-                      <ExerciseAnimation id={animation} alt={exerciseName} className="w-full h-full" />
-                    ) : frames.length > 1 ? (
-                      <ExerciseFrames images={frames} alt={exerciseName} className="w-full h-full" />
-                    ) : hasGif ? (
-                      <img src={gifUrl} alt={exerciseName} className="w-full h-full object-cover" />
-                    ) : videoId ? (
-                      <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&rel=0&modestbranding=1`}
-                        title={exerciseName}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                        allowFullScreen
-                        className="w-full h-full"
-                      />
-                    ) : null}
-                    <CloseButton size="sm" onClick={() => setIsPlaying(false)} className="!absolute right-2 top-2 z-10" />
-                  </div>
-                ) : (
-                  <button type="button"
-                    onClick={() => setIsPlaying(true)}
-                    className="w-full flex items-center gap-3 rounded-xl bg-muted/50 hover:bg-muted p-2 mb-3 text-left transition-colors"
-                  >
-                    <div className={cn("relative h-12 w-16 shrink-0 rounded-lg overflow-hidden", animation ? ANIMATION_BACKDROP : "bg-black")}>
-                      {mediaUrl && <img src={mediaUrl} alt="" className={cn("w-full h-full", animation ? "object-contain" : "object-cover")} />}
-                      {!animation && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play className="h-4 w-4 text-white" fill="currentColor" />
-                        </div>
-                      )}
-                    </div>
-                    <span className="flex-1 text-sm font-medium">
-                      {hasGif ? t.athlete.session.viewFullAnimation : t.athlete.session.watchHowTo}
-                    </span>
-                    {animation ? (
-                      <Play className="mr-2 h-4 w-4 text-muted-foreground" fill="currentColor" aria-hidden />
-                    ) : (
-                      <Badge className={hasGif ? "bg-green-600 text-white border-0" : "bg-red-600 text-white border-0"}>
-                        {hasGif ? "GIF" : "Video"}
-                      </Badge>
-                    )}
-                  </button>
-                )
-              )}
-
-              {/* Instructions */}
-              {instructions && (
-                <div className="bg-muted/50 rounded-lg mb-3 overflow-hidden">
-                  <button type="button"
-                    className="flex items-center justify-between w-full p-3 text-left"
-                    onClick={() => setInstructionsOpen((v) => !v)}
-                  >
-                    <p className="text-xs text-muted-foreground uppercase font-medium">{t.athlete.session.howToPerform}</p>
-                    <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", instructionsOpen && "rotate-180")} />
-                  </button>
-                  {instructionsOpen && (
-                    <p className="text-sm px-3 pb-3 leading-relaxed whitespace-pre-wrap">{instructions}</p>
-                  )}
-                </div>
-              )}
-
-              {/* Sets Table — columns shared by the header and every row */}
-              <div>
-                <div className={cn(SET_GRID, "text-xs font-medium text-muted-foreground mb-2")}>
-                  <span className="text-center">{t.athlete.session.setHeader}</span>
-                  <span className="text-center">{holdSeconds ? t.athlete.session.timeHeader : t.athlete.session.repsHeader}</span>
-                  <span className="text-center">{t.athlete.session.kgHeader}</span>
-                  <span></span>
-                </div>
-                {/* The warm-up toggle has no other visual cue, so say it until the exercise is underway */}
-                {!warmupTipSeen && !progress.sets.some((s) => s.completed || s.warmup) && (
-                  <p className="mb-2 inline-flex rounded-lg bg-foreground/6 px-2 py-1 text-[11px] text-muted-foreground">
-                    {t.athlete.session.warmupHint}
-                  </p>
-                )}
-
-                <div className="space-y-2">
-                  {progress.sets.map((set, setIndex) => {
-                    const suggestion = suggestions[setIndex];
-                    const prev = previous[setIndex];
-                    const isPR = isPersonalRecord(set, best);
-                    const setLabel = String(set.setNumber);
-                    const previousText = prev
-                      ? [prev.weight ? `${prev.weight} kg` : t.athlete.session.noLoad, prev.reps && `× ${prev.reps}`]
-                          .filter(Boolean)
-                          .join(" ")
-                      : "";
-                    return (
-                      <div key={setIndex}>
-                        <div
-                          className={cn(
-                            SET_GRID,
-                            "items-start rounded-xl transition-colors",
-                            set.completed && "bg-success/12"
-                          )}
-                        >
-                          {/* Tap the set number to mark it as warm-up */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                            markWarmupTipSeen();
-                            onToggleWarmup(setIndex);
-                          }}
-                            aria-label={set.warmup ? t.athlete.session.warmupOff : t.athlete.session.warmupOn}
-                            title={t.athlete.session.warmupHint}
-                            className={cn(
-                              "relative h-12 w-10 rounded-lg flex items-center justify-center text-base font-semibold tabular-nums",
-                              set.warmup ? "text-amber-600 dark:text-amber-400" : "text-foreground"
-                            )}
-                          >
-                            {set.warmup ? t.athlete.session.warmupShort : set.setNumber}
-                            {isPR && (
-                              <span
-                                className="absolute -top-1.5 -right-2 rounded-full bg-primary px-1 text-[9px] font-bold leading-4 text-primary-foreground"
-                                aria-label={t.athlete.session.personalRecord}
-                                title={t.athlete.session.personalRecord}
-                              >
-                                PR
-                              </span>
-                            )}
-                          </button>
-                          {holdSeconds && !set.completed ? (
-                            <button
-                              type="button"
-                              onClick={() => toggleHold(setIndex)}
-                              aria-label={
-                                hold?.setIndex === setIndex
-                                  ? t.athlete.session.holdRunning
-                                  : t.athlete.session.startHold.replace("{{time}}", formatHold(holdSeconds))
-                              }
-                              className={cn(
-                                "relative h-12 min-w-0 overflow-hidden rounded-md border px-1 text-base font-semibold tabular-nums flex items-center justify-center gap-1 transition-colors",
-                                hold?.setIndex === setIndex ? "border-primary text-primary" : "border-input text-foreground"
-                              )}
-                            >
-                              {hold?.setIndex === setIndex ? (
-                                <>
-                                  <span
-                                    aria-hidden
-                                    className="absolute inset-y-0 left-0 bg-primary/15"
-                                    style={{ width: `${Math.min(100, (1 - (hold.endsAt - now) / (holdSeconds * 1000)) * 100)}%` }}
-                                  />
-                                  <Square className="relative h-3 w-3 shrink-0 fill-current" />
-                                  <span className="relative">{formatHold(Math.max(0, Math.ceil((hold.endsAt - now) / 1000)))}</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Play className="h-3 w-3 shrink-0 fill-current text-primary" />
-                                  {formatHold(holdSeconds)}
-                                </>
-                              )}
-                            </button>
-                          ) : (
-                            <Input
-                              type="text"
-                              inputMode={holdSeconds ? "text" : "numeric"}
-                              enterKeyHint="next"
-                              id={`set-${workoutExercise.id}-${setIndex}-reps`}
-                              value={set.reps}
-                              onChange={(e) => onUpdateSet(setIndex, "reps", e.target.value)}
-                              placeholder={suggestion?.reps || workoutExercise.reps || "10"}
-                              aria-label={(holdSeconds ? t.athlete.session.setTimeLabel : t.athlete.session.setRepsLabel).replace("{{n}}", setLabel)}
-                              className="h-12 text-center text-base px-1 min-w-0 tabular-nums placeholder:text-muted-foreground"
-                            />
-                          )}
-                          {/* Weight with ±2.5 kg steppers so the keyboard isn't needed between sets.
-                              ≥375px: one segmented [−][kg][+] control; narrower: steppers drop below
-                              the field so the value never gets squeezed. */}
-                          <div className="min-w-0 grid grid-cols-2 gap-1 min-[375px]:h-12 min-[375px]:grid-cols-[40px_minmax(0,1fr)_40px] min-[375px]:gap-0 min-[375px]:overflow-hidden min-[375px]:rounded-md min-[375px]:border min-[375px]:border-input min-[375px]:focus-within:ring-2 min-[375px]:focus-within:ring-ring">
-                            <button
-                              type="button"
-                              onClick={() => onStepWeight(setIndex, -WEIGHT_STEP)}
-                              aria-label={`−${WEIGHT_STEP} kg`}
-                              className="h-10 min-[375px]:h-full flex items-center justify-center rounded-md min-[375px]:rounded-none bg-muted/60 min-[375px]:bg-transparent text-muted-foreground hover:text-foreground active:bg-muted transition-colors"
-                            >
-                              <Minus className="h-4 w-4" />
-                            </button>
-                            <Input
-                              type="text"
-                              inputMode="decimal"
-                              enterKeyHint="done"
-                              id={`set-${workoutExercise.id}-${setIndex}-weight`}
-                              value={set.weight}
-                              onChange={(e) => onUpdateSet(setIndex, "weight", e.target.value)}
-                              placeholder={suggestion?.weight || ""}
-                              aria-label={t.athlete.session.setWeightLabel.replace("{{n}}", setLabel)}
-                              className="order-first col-span-2 h-12 min-w-0 px-0.5 text-center text-base tabular-nums placeholder:text-muted-foreground min-[375px]:order-0 min-[375px]:col-span-1 min-[375px]:h-full min-[375px]:rounded-none min-[375px]:border-0 min-[375px]:focus-visible:ring-0 min-[375px]:focus-visible:ring-offset-0"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => onStepWeight(setIndex, WEIGHT_STEP)}
-                              aria-label={`+${WEIGHT_STEP} kg`}
-                              className="h-10 min-[375px]:h-full flex items-center justify-center rounded-md min-[375px]:rounded-none bg-muted/60 min-[375px]:bg-transparent text-muted-foreground hover:text-foreground active:bg-muted transition-colors"
-                            >
-                              <Plus className="h-4 w-4" />
-                            </button>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              markWarmupTipSeen();
-                              onToggleSetComplete(setIndex);
-                            }}
-                            aria-label={t.athlete.session.complete}
-                            aria-pressed={set.completed}
-                            className={cn(
-                              "h-12 w-12 rounded-full flex items-center justify-center transition-all",
-                              set.completed
-                                ? "bg-success text-background"
-                                : setIndex === nextSetIndex
-                                ? "border-2 border-primary bg-primary/10 text-primary-ink"
-                                : "bg-muted border-2 border-dashed border-muted-foreground/30 hover:bg-primary/15"
-                            )}
-                          >
-                            <Check className={cn("h-5 w-5", !set.completed && setIndex !== nextSetIndex && "opacity-50")} />
-                          </button>
-                        </div>
-                        {/* Last session's same set, once per exercise: under the next set, tap to reuse it */}
-                        {prev && !set.completed && setIndex === nextSetIndex && (
-                          <button
-                            type="button"
-                            onClick={() => onUsePrevious(setIndex)}
-                            className="ml-12 mt-0.5 flex min-h-10 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors"
-                          >
-                            <History className="h-3.5 w-3.5 shrink-0" />
-                            <span>
-                              {t.athlete.session.previousHeader}:{" "}
-                              <span className="font-semibold tabular-nums text-foreground/80">{previousText}</span>
-                              {" · "}
-                              {t.athlete.session.tapToCopy}
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Add / Remove Set Buttons */}
-                <div className="flex items-center justify-between mt-3">
-                  {progress.sets.length > 1 ? (
-                    <Button type="button" variant="outline"
-                     
-                      onClick={onRemoveLastSet}
-                      aria-label={t.athlete.session.removeSetLabel}
-                      className="h-10 gap-1.5 rounded-full px-3 text-sm font-medium"
-                    >
-                      <Minus className="h-4 w-4" />
-                      {t.athlete.session.removeSet}
-                    </Button>
-                  ) : (
-                    <span />
-                  )}
-                  <Button type="button" variant="outline"
-                   
-                    onClick={onAddSet}
-                    aria-label={t.athlete.session.addSetLabel}
-                    className="h-10 gap-1.5 rounded-full px-3 text-sm font-semibold"
-                  >
-                    <Plus className="h-4 w-4" />
-                    {t.athlete.session.addSet}
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </Card>
-  );
-};
-
 const StrengthWorkoutSession = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -674,11 +187,15 @@ const StrengthWorkoutSession = () => {
   const [summary, setSummary] = useState<SessionSummaryData | null>(null);
   const [finishing, setFinishing] = useState(false);
   // Last logged sets per exerciseId from the athlete's other completed sessions
-  // Exercise cards currently expanded (workoutExercise.id). Only the current one opens by default.
   // One fixed screen with one scroller: the page itself never scrolls, so on iOS the bars can't drift
   // off (keyboard) and the last exercises are always reachable
   useVisualViewport();
-  const [openIds, setOpenIds] = useState<Set<string>>(new Set());
+  // The set on screen. It moves on by itself after each finished set; the athlete can go to any other.
+  const [position, setPosition] = useState<SetPosition | null>(null);
+  // During a rest the clock takes the screen, unless the athlete went to look at a set
+  const [lookingAtSet, setLookingAtSet] = useState(false);
+  const [lastDone, setLastDone] = useState<SetPosition | null>(null);
+  const [showList, setShowList] = useState(false);
   const [previousSets, setPreviousSets] = useState<Map<string, SetProgressData[]>>(new Map());
   // Heaviest previous working set per exerciseId, to flag new PRs
   const [bestByExercise, setBestByExercise] = useState<Map<string, ExerciseBest>>(new Map());
@@ -756,15 +273,18 @@ const StrengthWorkoutSession = () => {
             });
           });
           setExerciseProgress(initialProgress);
-          const firstOpen =
-            found.workout.exercises?.find((we) => initialProgress.get(we.id)?.sets.some((s) => !s.completed)) ??
-            found.workout.exercises?.[0];
-          setOpenIds(new Set(firstOpen ? [firstOpen.id] : []));
+          const order = (found.workout.exercises ?? []).map((we) => we.id);
+          const resting = useDraft && draft.rest && draft.rest.endsAt > Date.now() ? draft.rest : null;
+          setPosition(
+            resting
+              ? { exerciseId: resting.nextExerciseId, setIndex: resting.nextSetIndex }
+              : nextOpenSet(order, (weId) => initialProgress.get(weId)?.sets ?? [])
+          );
 
           // Start (or resume) the clock
           if (useDraft) {
             setStartedAt(draft.startedAt);
-            if (draft.rest && draft.rest.endsAt > Date.now()) setRest(draft.rest);
+            if (resting) setRest(resting);
             toast({ title: t.athlete.session.draftRestored });
           } else {
             // Resuming a saved workout continues from its recorded time
@@ -846,14 +366,21 @@ const StrengthWorkoutSession = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isWorkoutStarted, assignment, id, t]);
 
-  // End of rest: clear it and alert (vibration on Android, beep, toast)
+  // End of rest: the next set takes the screen, with a vibration (Android) and a beep
   useEffect(() => {
     if (!rest || now < rest.endsAt) return;
     setRest(null);
     if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
     playRestBeep(audioCtxRef.current);
-    toast({ title: t.athlete.session.restDone });
-  }, [now, rest, toast, t]);
+  }, [now, rest]);
+
+  // Load the next movement during the rest, so it is moving when its turn comes
+  const restNextId = rest?.nextExerciseId;
+  useEffect(() => {
+    const item = assignment?.workout.exercises?.find((we) => we.id === restNextId);
+    const animation = item && exerciseMedia(item, exercises.find((e) => e.id === item.exerciseId)).animation;
+    if (animation) new Image().src = openRepsLoop(animation);
+  }, [restNextId, assignment, exercises]);
 
   const restRemainingSec = rest ? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)) : 0;
 
@@ -1079,59 +606,15 @@ const StrengthWorkoutSession = () => {
     []
   );
 
-  // Next set to do after (exerciseId, setIndex): the next open set of the same
-  // exercise, else the first open set of a later exercise.
   const findNextSet = useCallback(
-    (progressMap: Map<string, ExerciseProgress>, exerciseId: string, setIndex: number) => {
-      const order = assignment?.workout.exercises ?? [];
-      const start = order.findIndex((we) => we.id === exerciseId);
-      for (let i = Math.max(0, start); i < order.length; i++) {
-        const sets = progressMap.get(order[i].id)?.sets ?? [];
-        const from = i === start ? setIndex + 1 : 0;
-        const next = sets.findIndex((s, idx) => idx >= from && !s.completed);
-        if (next >= 0) return { exerciseId: order[i].id, setIndex: next };
-      }
-      return null;
-    },
+    (progressMap: Map<string, ExerciseProgress>, from: SetPosition | null) =>
+      nextOpenSet(
+        (assignment?.workout.exercises ?? []).map((we) => we.id),
+        (weId) => progressMap.get(weId)?.sets ?? [],
+        from
+      ),
     [assignment]
   );
-
-  const toggleOpen = useCallback((workoutExerciseId: string) => {
-    setOpenIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(workoutExerciseId)) next.delete(workoutExerciseId);
-      else next.add(workoutExerciseId);
-      return next;
-    });
-  }, []);
-
-  // Finished exercise → collapse it, open the next one and bring it into view
-  const advanceTo = useCallback((finishedId: string, nextId: string) => {
-    setOpenIds((prev) => {
-      const next = new Set(prev);
-      next.delete(finishedId);
-      next.add(nextId);
-      return next;
-    });
-    // The finished card collapses while the next one expands, which keeps
-    // moving the target; scroll once its position has stopped changing.
-    let lastTop: number | null = null;
-    let stableTicks = 0;
-    let attempts = 0;
-    const settle = () => {
-      const el = document.getElementById(`exercise-${nextId}`);
-      if (!el) return;
-      const top = el.getBoundingClientRect().top;
-      stableTicks = lastTop !== null && Math.abs(top - lastTop) < 1 ? stableTicks + 1 : 0;
-      lastTop = top;
-      if (stableTicks >= 2 || ++attempts > 20) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        window.setTimeout(settle, 80);
-      }
-    };
-    window.setTimeout(settle, 80);
-  }, []);
 
   // What to prefill for a set: the same set from the last session, else the
   // last filled set of this session, else the coach's target reps. A load the
@@ -1177,14 +660,13 @@ const StrengthWorkoutSession = () => {
     []
   );
 
-  // ±2.5 kg from the typed value, else from the suggestion
-  const handleStepWeight = useCallback(
-    (workoutExerciseId: string, setIndex: number, delta: number) => {
-      const suggested = getSuggestion(exerciseProgress, workoutExerciseId, setIndex)?.weight ?? "";
+  // − and + count from the typed value, else from the suggestion
+  const handleStep = useCallback(
+    (workoutExerciseId: string, setIndex: number, field: "reps" | "weight", delta: number) => {
+      const suggested = getSuggestion(exerciseProgress, workoutExerciseId, setIndex)?.[field] ?? "";
       updateSet(workoutExerciseId, setIndex, (set) => {
-        const base = set.weight || suggested;
-        const next = Math.max(0, parseNum(base) + delta);
-        return { ...set, weight: formatWeight(next, base) };
+        const base = set[field] || suggested;
+        return { ...set, [field]: formatWeight(Math.max(0, parseNum(base) + delta), base) };
       });
     },
     [exerciseProgress, getSuggestion, updateSet]
@@ -1205,37 +687,27 @@ const StrengthWorkoutSession = () => {
     [previousSets]
   );
 
-  const handleUsePrevious = useCallback(
-    (workoutExerciseId: string, setIndex: number) => {
-      const exerciseId = exerciseProgress.get(workoutExerciseId)?.exerciseId;
-      const suggestion = exerciseId ? getPreviousSet(exerciseId, setIndex) : null;
-      if (!suggestion) return;
-      setExerciseProgress((prev) => {
-        const newMap = new Map(prev);
-        const progress = newMap.get(workoutExerciseId);
-        if (progress?.sets[setIndex]) {
-          const newSets = [...progress.sets];
-          newSets[setIndex] = { ...newSets[setIndex], reps: suggestion.reps, weight: suggestion.weight };
-          newMap.set(workoutExerciseId, { ...progress, sets: newSets });
-        }
-        return newMap;
-      });
-    },
-    [exerciseProgress, getPreviousSet]
-  );
+  // Creating the sound can hold the page up, so it is done while the workout loads. iOS only lets it
+  // play after a tap, and a rest and a timed set end without one: each finished set resumes it.
+  useEffect(() => {
+    try {
+      audioCtxRef.current = new AudioContext();
+    } catch {
+      audioCtxRef.current = null;
+    }
+    return () => {
+      audioCtxRef.current?.close().catch(() => {});
+      audioCtxRef.current = null;
+    };
+  }, []);
+  const unlockSound = useCallback(() => {
+    audioCtxRef.current?.resume().catch(() => {});
+  }, []);
 
   // Toggle set complete — ticking a set starts the rest countdown
   const handleToggleSetComplete = useCallback(
     (exerciseId: string, setIndex: number) => {
-      // Unlock audio from this user gesture so the end-of-rest beep can play on iOS
-      if (!audioCtxRef.current && typeof window !== "undefined" && "AudioContext" in window) {
-        try {
-          audioCtxRef.current = new AudioContext();
-        } catch {
-          audioCtxRef.current = null;
-        }
-      }
-      audioCtxRef.current?.resume().catch(() => {});
+      unlockSound();
 
       const current = exerciseProgress.get(exerciseId);
       if (!current?.sets[setIndex]) return;
@@ -1274,16 +746,10 @@ const StrengthWorkoutSession = () => {
       setExerciseProgress(newMap);
 
       if (!nowCompleted) return;
-      const next = findNextSet(newMap, exerciseId, setIndex);
-      const exerciseDone = newSets.every((set) => set.completed);
-      if (exerciseDone) {
-        if (next && next.exerciseId !== exerciseId) advanceTo(exerciseId, next.exerciseId);
-        else setOpenIds((prev) => {
-          const updated = new Set(prev);
-          updated.delete(exerciseId);
-          return updated;
-        });
-      }
+      const next = findNextSet(newMap, { exerciseId, setIndex });
+      setLastDone({ exerciseId, setIndex });
+      setPosition(next);
+      setLookingAtSet(false);
       if (!next) {
         setRest(null);
         return;
@@ -1299,7 +765,7 @@ const StrengthWorkoutSession = () => {
         nextSetIndex: next.setIndex,
       });
     },
-    [exerciseProgress, findNextSet, assignment, getSuggestion, advanceTo, previousSets]
+    [exerciseProgress, findNextSet, assignment, getSuggestion, previousSets, unlockSound]
   );
 
   // Remove last set
@@ -1384,23 +850,42 @@ const StrengthWorkoutSession = () => {
   const completedSetCount = allSets.filter((set) => set.completed).length;
   const totalSetCount = allSets.length;
 
-  // The set to do next: the one the rest points at, else the first open one
-  const firstExerciseId = workout.exercises?.[0]?.id;
-  const nextSet = rest
-    ? { exerciseId: rest.nextExerciseId, setIndex: rest.nextSetIndex }
-    : firstExerciseId
-    ? findNextSet(exerciseProgress, firstExerciseId, -1)
-    : null;
-  const restNextExercise = rest ? workout.exercises?.find((we) => we.id === rest.nextExerciseId) : undefined;
-  // "Rest · next: Set 2"; the exercise name only when the next set starts a new exercise
-  const restNextLabel = restNextExercise
-    ? [
-        t.athlete.session.nextSet.replace("{{n}}", String((rest?.nextSetIndex ?? 0) + 1)),
-        rest?.nextSetIndex === 0 ? workoutExerciseTitle(restNextExercise, getExerciseByIdOrName(restNextExercise), language) : undefined,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : undefined;
+  const items = workout.exercises ?? [];
+  const lookup = (weId?: string) => {
+    const item = items.find((we) => we.id === weId);
+    return item && { item, exercise: getExerciseByIdOrName(item), progress: exerciseProgress.get(item.id) };
+  };
+  const current = position && lookup(position.exerciseId);
+  const currentSets = current?.progress?.sets ?? [];
+  const currentIndex = Math.min(position?.setIndex ?? 0, currentSets.length - 1);
+  const goTo = (to: SetPosition | null) => {
+    setPosition(to);
+    setLookingAtSet(true);
+  };
+  const setText = (weId: string, setIndex: number) => {
+    const set = exerciseProgress.get(weId)?.sets[setIndex];
+    const suggestion = getSuggestion(exerciseProgress, weId, setIndex);
+    const weight = set?.weight || (set?.completed ? "" : suggestion?.weight);
+    const reps = set?.reps || (set?.completed ? "" : suggestion?.reps);
+    return [weight && `${weight} kg`, reps && (weight ? `× ${reps}` : /^\d+$/.test(reps) ? `${reps} reps` : reps)].filter(Boolean).join(" ");
+  };
+  const thumbOf = (weId: string, className?: string) => {
+    const found = lookup(weId);
+    return found && <ExerciseThumb media={exerciseMedia(found.item, found.exercise)} className={className} />;
+  };
+  const titleOf = (weId: string) => {
+    const found = lookup(weId);
+    return (found && workoutExerciseTitle(found.item, found.exercise, language)) || t.athlete.session.exerciseFallback;
+  };
+  const doneSet = lastDone && exerciseProgress.get(lastDone.exerciseId)?.sets[lastDone.setIndex];
+  const clock = summary?.elapsed ?? formatTime(totalElapsedTime);
+  const showRest = !!rest && !lookingAtSet;
+
+  const finish = () => {
+    setShowList(false);
+    if (completedSetCount === totalSetCount) handleSave();
+    else setShowSaveConfirm(true);
+  };
 
   const handleSharePost = async ({ caption, imageUrls, mentions }: ComposerResult) => {
     if (!user) return;
@@ -1453,156 +938,155 @@ const StrengthWorkoutSession = () => {
       />
     )}
     <div className="fixed inset-x-0 top-0 flex h-(--app-vh,100dvh) translate-y-(--app-vv-top,0px) flex-col bg-background">
-      {/* Header — before start only; once started the controls live in the floating glass bar */}
-      {!isWorkoutStarted && (
-        <header className="relative z-10 shrink-0 border-b border-border bg-background pt-[env(safe-area-inset-top)]">
-          <div className="px-4 h-14 flex items-center justify-between">
-            <CloseButton onClick={() => navigate(`/athlete/workout/${id}`)} />
-            <span className="font-medium">
-              {formatDate(assignment.scheduledDate, "short", language)}
-            </span>
-            <Button type="button" variant="ghost" size="icon">
-              <MoreVertical className="h-5 w-5" />
-            </Button>
-          </div>
-        </header>
-      )}
-
-      {/* Compact top bar: leave · progress ring · name, time and sets · save (one place for all of it) */}
-      {isWorkoutStarted && (
-        <header className="relative z-10 shrink-0 border-b bg-background pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto flex h-14 max-w-2xl items-center gap-2.5 px-2">
-            <CloseButton onClick={handleCancel} aria-label={t.athlete.session.cancel} />
-            <div
-              role="img"
-              aria-label={t.athlete.session.progressRing.replace("{{percent}}", String(completionPercentage))}
-              className="relative h-9 w-9 shrink-0"
-            >
-              <svg viewBox="0 0 40 40" className="h-9 w-9 -rotate-90">
-                <circle cx="20" cy="20" r="17" className="fill-none stroke-muted" strokeWidth="4" />
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="17"
-                  className={cn("fill-none stroke-primary transition-[stroke-dashoffset] duration-300", completionPercentage === 0 && "opacity-0")}
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  strokeDasharray={2 * Math.PI * 17}
-                  strokeDashoffset={2 * Math.PI * 17 * (1 - completionPercentage / 100)}
-                />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold tabular-nums">
-                {completionPercentage === 100 ? <Check className="h-4 w-4 text-primary-ink" /> : `${completionPercentage}%`}
-              </span>
+      <header className="relative z-10 shrink-0 bg-background pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-14 max-w-lg items-center gap-3 px-4">
+          <CloseButton onClick={handleCancel} aria-label={t.athlete.session.cancel} />
+          {rest && lookingAtSet ? (
+            // Looking at another set: the rest keeps counting here, tap to go back to it
+            <div className="flex min-w-0 flex-1 justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setPosition({ exerciseId: rest.nextExerciseId, setIndex: rest.nextSetIndex });
+                  setLookingAtSet(false);
+                }}
+                className="rounded-full font-bold tabular-nums"
+              >
+                <Timer />
+                {t.athlete.session.rest} {formatTime(restRemainingSec)}
+              </Button>
             </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-sm font-semibold leading-tight">{workout.name}</h1>
+          ) : (
+            <div className="min-w-0 flex-1 text-center">
+              <p className="truncate text-sm font-semibold">
+                {current
+                  ? t.athlete.session.exerciseOf
+                      .replace("{{n}}", String(items.indexOf(current.item) + 1))
+                      .replace("{{total}}", String(items.length))
+                  : workout.name}
+              </p>
               <p className="text-xs text-muted-foreground tabular-nums">
                 <span className="sr-only">{t.athlete.session.totalTime} </span>
-                <span className="font-semibold text-foreground">{formatTime(totalElapsedTime)}</span>
-                {" · "}
-                {t.athlete.session.setsDone.replace("{{done}}", String(completedSetCount)).replace("{{total}}", String(totalSetCount))}
+                {clock}
               </p>
             </div>
-            <Button type="button" 
-             
-              onClick={() => setShowSaveConfirm(true)}
-              disabled={saving}
-              className="h-10 shrink-0 rounded-full px-4 text-sm font-bold"
-            >
-              {saving ? <Spinner size="xs" className="mr-2" /> : null}
-              {t.athlete.session.save}
+          )}
+          <Button type="button" variant="outline" size="icon" aria-label={t.athlete.session.openList} onClick={() => setShowList(true)}>
+            <List />
+          </Button>
+        </div>
+        {/* One piece per exercise, filled as its sets are done */}
+        <div
+          role="img"
+          aria-label={t.athlete.session.progressRing.replace("{{percent}}", String(completionPercentage))}
+          className="mx-auto flex max-w-lg gap-1 px-4"
+        >
+          {items.map((we) => {
+            const sets = exerciseProgress.get(we.id)?.sets ?? [];
+            const share = sets.length ? sets.filter((s) => s.completed).length / sets.length : 0;
+            return (
+              <span key={we.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/10">
+                <span className="block h-full origin-left rounded-full bg-primary transition-transform duration-300" style={{ transform: `scaleX(${share})` }} />
+              </span>
+            );
+          })}
+        </div>
+      </header>
+
+    {/* One thing at a time: the set, the rest, or the end. It fits the screen; it scrolls only when the
+        keyboard leaves too little room. */}
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {showRest && rest ? (
+          <RestFocus
+            remainingSec={restRemainingSec}
+            durationSec={rest.durationSec}
+            done={lastDone ? setText(lastDone.exerciseId, lastDone.setIndex) : undefined}
+            isRecord={!!doneSet && isPersonalRecord(doneSet, bestByExercise.get(exerciseProgress.get(lastDone!.exerciseId)!.exerciseId))}
+            next={{
+              thumb: thumbOf(rest.nextExerciseId, "h-16 w-16"),
+              title: titleOf(rest.nextExerciseId),
+              detail: [
+                t.athlete.session.setOf
+                  .replace("{{n}}", String(rest.nextSetIndex + 1))
+                  .replace("{{total}}", String(exerciseProgress.get(rest.nextExerciseId)?.sets.length ?? 0)),
+                setText(rest.nextExerciseId, rest.nextSetIndex),
+              ].filter(Boolean).join(" · "),
+            }}
+            onAdjust={handleAdjustRest}
+            onSkip={handleSkipRest}
+          />
+        ) : current && currentSets[currentIndex] ? (
+          <SetFocus
+            key={current.item.id}
+            item={current.item}
+            exercise={current.exercise}
+            sets={currentSets}
+            setIndex={currentIndex}
+            suggestion={getSuggestion(exerciseProgress, current.item.id, currentIndex)}
+            previous={getPreviousSet(current.progress!.exerciseId, currentIndex)}
+            target={formatPrescription(current.item, t)}
+            asksLoad={asksForLoad({ item: current.item, exercise: current.exercise, history: previousSets.get(current.progress!.exerciseId), sets: currentSets })}
+            onSelectSet={(setIndex) => goTo({ exerciseId: current.item.id, setIndex })}
+            onChange={(field, value) => handleUpdateSet(current.item.id, currentIndex, field, value)}
+            onStep={(field, delta) => handleStep(current.item.id, currentIndex, field, delta)}
+            onToggleComplete={() => handleToggleSetComplete(current.item.id, currentIndex)}
+            onToggleWarmup={() => handleToggleWarmup(current.item.id, currentIndex)}
+            onAddSet={() => handleAddSet(current.item.id)}
+            onRemoveSet={() => handleRemoveLastSet(current.item.id)}
+            onHoldStart={() => {
+              unlockSound();
+              setRest(null);
+            }}
+            onBackToCurrent={() => {
+              setPosition(findNextSet(exerciseProgress, { exerciseId: current.item.id, setIndex: currentIndex }));
+              setLookingAtSet(false);
+            }}
+          />
+        ) : (
+          <div className="mx-auto flex h-full min-h-fit max-w-lg flex-col items-center gap-3 overflow-clip px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center">
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
+              <span className="flex h-28 w-28 items-center justify-center rounded-full bg-success text-background">
+                <Check className="h-16 w-16" strokeWidth={3} />
+              </span>
+              <h1 className="text-3xl font-bold">{t.athlete.session.allDone}</h1>
+              <p className="text-lg text-muted-foreground tabular-nums">
+                {t.athlete.session.setsDone.replace("{{done}}", String(completedSetCount)).replace("{{total}}", String(totalSetCount))}
+                {" · "}
+                {clock}
+              </p>
+            </div>
+            <Button type="button" onClick={finish} disabled={saving} className="!h-14 w-full rounded-full !text-lg font-bold">
+              {saving && <Spinner size="xs" />}
+              {t.athlete.session.finishWorkout}
             </Button>
           </div>
-        </header>
-      )}
+        )}
+      </main>
 
-      {/* Bottom: the rest countdown, or a shortcut to tick the next set (same handler as its ✓) */}
-      {isWorkoutStarted && (rest || nextSet) && (
-        <MotionConfig reducedMotion="user">
-          <div className="absolute inset-x-3 z-10 mx-auto max-w-lg" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-            {rest ? (
-              <div className="glass rounded-[28px] px-1.5 pt-1.5">
-                <AnimatePresence initial={false}>
-                  <RestTimerPill
-                    key="rest"
-                    remainingSec={restRemainingSec}
-                    durationSec={rest.durationSec}
-                    nextLabel={restNextLabel}
-                    labels={{
-                      rest: t.athlete.session.rest,
-                      skip: t.athlete.session.restSkip,
-                      subtract: t.athlete.session.restSubtract,
-                      add: t.athlete.session.restAdd,
-                    }}
-                    onAdjust={handleAdjustRest}
-                    onSkip={handleSkipRest}
-                  />
-                </AnimatePresence>
-              </div>
-            ) : nextSet ? (
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => handleToggleSetComplete(nextSet.exerciseId, nextSet.setIndex)}
-                className="glass flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-base font-bold"
-              >
-                <Check className="h-5 w-5 text-primary-ink" />
-                {t.athlete.session.markSet.replace("{{n}}", String(nextSet.setIndex + 1))}
-              </motion.button>
-            ) : null}
-          </div>
-        </MotionConfig>
-      )}
-
-      {/* Content — bottom padding clears the floating bar (taller while the rest strip shows) */}
-      <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain transition-[padding] duration-200", rest ? "pb-40" : "pb-32")}>
-        <div className="mx-auto max-w-2xl p-4 space-y-4">
-          {/* Before the auto-start the bar isn't there yet: the name stays visible */}
-          {!isWorkoutStarted && <h1 className="text-xl font-bold text-balance wrap-break-word">{workout.name}</h1>}
-
-          {/* Exercises */}
-          <div className="space-y-4">
-            {workout.exercises?.map((workoutExercise, index) => {
-              const exercise = getExerciseByIdOrName(workoutExercise);
-              const progress = exerciseProgress.get(workoutExercise.id);
-
-              if (!progress) return null;
-
-              return (
-                <ExerciseSessionCard
-                  key={workoutExercise.id}
-                  workoutExercise={workoutExercise}
-                  exercise={exercise}
-                  index={index}
-                  progress={progress}
-                  isCurrent={nextSet?.exerciseId === workoutExercise.id}
-                  nextSetIndex={nextSet?.exerciseId === workoutExercise.id ? nextSet.setIndex : null}
-                  isOpen={openIds.has(workoutExercise.id)}
-                  onToggleOpen={() => toggleOpen(workoutExercise.id)}
-                  suggestions={progress.sets.map((_, setIndex) =>
-                    getSuggestion(exerciseProgress, workoutExercise.id, setIndex)
-                  )}
-                  previous={progress.sets.map((_, setIndex) => getPreviousSet(progress.exerciseId, setIndex))}
-                  onUsePrevious={(setIndex) => handleUsePrevious(workoutExercise.id, setIndex)}
-                  best={bestByExercise.get(workoutExercise.exerciseId)}
-                  onStepWeight={(setIndex, delta) => handleStepWeight(workoutExercise.id, setIndex, delta)}
-                  onToggleWarmup={(setIndex) => handleToggleWarmup(workoutExercise.id, setIndex)}
-                  onUpdateSet={(setIndex, field, value) =>
-                    handleUpdateSet(workoutExercise.id, setIndex, field, value)
-                  }
-                  onAddSet={() => handleAddSet(workoutExercise.id)}
-                  onRemoveLastSet={() => handleRemoveLastSet(workoutExercise.id)}
-                  onToggleSetComplete={(setIndex) =>
-                    handleToggleSetComplete(workoutExercise.id, setIndex)
-                  }
-                  t={t}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <SessionList
+        open={showList}
+        onOpenChange={setShowList}
+        description={t.athlete.session.setsDone.replace("{{done}}", String(completedSetCount)).replace("{{total}}", String(totalSetCount))}
+        currentId={current?.item.id}
+        items={() => items.map((we) => {
+          const sets = exerciseProgress.get(we.id)?.sets ?? [];
+          return {
+            id: we.id,
+            thumb: thumbOf(we.id),
+            title: titleOf(we.id),
+            detail: formatPrescription(we, t),
+            done: sets.filter((s) => s.completed).length,
+            total: sets.length,
+          };
+        })}
+        onSelect={(weId) => {
+          const open = exerciseProgress.get(weId)?.sets.findIndex((s) => !s.completed) ?? 0;
+          goTo({ exerciseId: weId, setIndex: Math.max(0, open) });
+          setShowList(false);
+        }}
+        onFinish={finish}
+      />
 
       {/* Bottom Button - only shown during loading before auto-start */}
 
