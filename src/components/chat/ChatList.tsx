@@ -38,7 +38,7 @@ export default function ChatList({ chats, loading, selectedChatId, currentUserId
                 </Button>
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-3 pt-3 pb-24 md:pt-0 md:pb-3">
+            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-3 pt-3 pb-24 md:pt-1 md:pb-3">
                 {invite}
                 {loading ? (
                     <ListSkeleton />

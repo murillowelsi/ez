@@ -24,6 +24,8 @@ export type GlassButtonProps = {
   tint?: number
   /** Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go. Default `true`. */
   pull?: boolean
+  /** Swell under the pointer and grow when pressed (default). `false` keeps it still: a row in a list, whose scroller would cut what grows past it. */
+  swell?: boolean
   /** Render the glass on the single child element (e.g. a router `<Link>`) instead of a `<button>`. */
   asChild?: boolean
   /** `quick`: a label or an icon that changes comes in over 250 ms instead of about 400 (Emil Kowalski's timings). Default: the page's tempo (`setGlassTempo`), else `default`. */
@@ -55,6 +57,7 @@ export function GlassButton({
   iconPosition = 'end',
   tint,
   pull = true,
+  swell = true,
   asChild = false,
   tempo,
   className = '',
@@ -69,7 +72,7 @@ export function GlassButton({
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} backdrop={backdrop} tint={material === 'clear' && isAppPath(window.location.pathname) ? Math.min(tint ?? APP_TINT, APP_TINT) : tint} pull={pull} />
+      <GlassLayer material={material} backdrop={backdrop} tint={material === 'clear' && isAppPath(window.location.pathname) ? Math.min(tint ?? APP_TINT, APP_TINT) : tint} pull={pull} swell={swell} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>
