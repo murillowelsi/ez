@@ -96,7 +96,7 @@ registerRoute(
   new StaleWhileRevalidate({
     cacheName: 'exercise-animations',
     plugins: [
-      new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 60 }),
+      new ExpirationPlugin({ maxEntries: 160, maxAgeSeconds: 60 * 60 * 24 * 60 }),
       new CacheableResponsePlugin({ statuses: [200] }),
     ],
   })

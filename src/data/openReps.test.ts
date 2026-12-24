@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { getAllSuggestedWorkouts } from "./suggestedWorkouts";
 import { openRepsInstructions } from "./openRepsInstructions";
 import { exerciseInstructions, nameInWorkout, openRepsFor, workoutExerciseTitle, openRepsIds, openRepsLoop, openRepsStill } from "./openReps";
 
@@ -30,9 +31,15 @@ describe("openRepsFor", () => {
     expect(openRepsFor({ videoUrl: "", exerciseId: "QRHHIqdXcjdQDyHuMpuA" })).toBe("incline-treadmill-walk");
   });
 
+  it("animates every exercise of the suggested workouts", () => {
+    const ids = getAllSuggestedWorkouts("en").flatMap((w) => (w.exercises ?? []).map((e) => e.exerciseId));
+    expect(ids.length).toBeGreaterThan(20);
+    expect(ids.filter((exerciseId) => !openRepsFor({ exerciseId }))).toEqual([]);
+  });
+
   it("returns null when there is no animation", () => {
     expect(openRepsFor({})).toBeNull();
-    expect(openRepsFor({ exerciseDbId: "fed:Superman" })).toBeNull();
+    expect(openRepsFor({ exerciseDbId: "fed:Ab_Roller" })).toBeNull();
     expect(openRepsFor({ exerciseDbId: "fed:constructor" })).toBeNull();
   });
 
