@@ -2,6 +2,7 @@
 // ~870 exercises with a start/end photo each, released into the public domain
 // (Unlicense). It replaced the ExerciseDB API, whose free tier was shut down.
 // The whole dataset is ~1 MB of JSON, so it's fetched once and searched locally.
+import { openRepsFor, openRepsName } from "@/data/openReps";
 import type { EquipmentType, MuscleGroup } from "@/types/exercise";
 
 const CDN = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main";
@@ -117,11 +118,13 @@ export const filterCatalog = (
   { query = "", muscle }: { query?: string; muscle?: MuscleGroup }
 ): CatalogExercise[] => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return list.filter(
-    (e) =>
-      (!muscle || e.muscleGroups.includes(muscle)) &&
-      words.every((w) => e.name.toLowerCase().includes(w))
-  );
+  return list.filter((e) => {
+    if (muscle && !e.muscleGroups.includes(muscle)) return false;
+    // The name on screen can be OpenReps', in either language
+    const animation = openRepsFor({ exerciseDbId: `fed:${e.id}` });
+    const names = [e.name, openRepsName(animation, "en"), openRepsName(animation, "pt")].join(" ").toLowerCase();
+    return words.every((w) => names.includes(w));
+  });
 };
 
 /** Muscle groups offered as filter chips, in body order */

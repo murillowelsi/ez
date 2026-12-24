@@ -19,7 +19,10 @@ import { muscleGroupLabels } from "@/types/exercise";
 import { AlertCircle, Loader2, Plus, RotateCw, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AddExerciseButton } from "./AddExerciseButton";
+import { ANIMATION_BACKDROP, ExerciseAnimation } from "./ExerciseAnimation";
 import { ExerciseFrames } from "./ExerciseFrames";
+import { openRepsInstructions } from "@/data/openRepsInstructions";
+import { openRepsFor, openRepsName, openRepsStill } from "@/data/openReps";
 import { ListSkeleton } from "@/components/feedback/skeletons";
 
 interface ExerciseCatalogBrowserProps {
@@ -31,10 +34,12 @@ interface ExerciseCatalogBrowserProps {
 const PAGE = 40;
 
 /** Browse the free exercise catalog; adding one copies it (and its photos) into the library */
+const animationOf = (item: CatalogExercise) => openRepsFor({ exerciseDbId: catalogExerciseDbId(item.id) });
+
 const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: ExerciseCatalogBrowserProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const tl = t.workout.library;
   const muscleLabel = (m: MuscleGroup) => t.workout.muscleGroups[m] || muscleGroupLabels[m];
   const equipmentLabel = (e: string) =>
@@ -64,6 +69,9 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
 
   const results = useMemo(() => filterCatalog(all, { query, muscle }), [all, query, muscle]);
   useEffect(() => setLimit(PAGE), [query, muscle]);
+  const previewAnimation = preview && animationOf(preview);
+  const previewSteps =
+    (previewAnimation && openRepsInstructions[previewAnimation]?.[language === "pt" ? "pt" : "en"]) || preview?.instructions || [];
 
   const handleAdd = async (item: CatalogExercise) => {
     if (!user || importing) return;
@@ -128,20 +136,22 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
           ) : (
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">{tl.catalogCount.replace("{{n}}", String(results.length))}</p>
-              {results.slice(0, limit).map((item) => (
+              {results.slice(0, limit).map((item) => {
+                const animation = animationOf(item);
+                return (
                 <div
                   key={item.id}
                   onClick={() => setPreview(item)}
                   className="flex items-center gap-3 p-3 rounded-2xl border bg-card hover:border-primary/50 transition-colors cursor-pointer"
                 >
                   <img
-                    src={item.images[0]}
+                    src={animation ? openRepsStill(animation) : item.images[0]}
                     alt=""
                     loading="lazy"
-                    className="w-11 h-11 rounded-full object-cover bg-white shrink-0"
+                    className={cn("w-11 h-11 rounded-full object-cover shrink-0", animation ? ANIMATION_BACKDROP : "bg-white")}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm truncate">{item.name}</p>
+                    <p className="font-medium text-sm truncate">{openRepsName(animation, language) ?? item.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{item.muscleGroups.slice(0, 2).map(muscleLabel).join(" · ")}</p>
                   </div>
                   <AddExerciseButton
@@ -151,7 +161,8 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
                     label={tl.addToWorkout}
                   />
                 </div>
-              ))}
+                );
+              })}
               {results.length > limit && (
                 <Button variant="ghost" className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
                   {tl.showMore}
@@ -167,7 +178,7 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
       <ResponsiveModal
         open={!!preview}
         onOpenChange={(open) => !open && setPreview(null)}
-        title={preview?.name ?? ""}
+        title={openRepsName(previewAnimation, language) ?? preview?.name ?? ""}
         description={preview ? preview.muscleGroups.map(muscleLabel).join(" · ") : undefined}
         size="md"
         footer={
@@ -188,7 +199,11 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
       >
         {preview && (
           <div className="space-y-4">
-            <ExerciseFrames images={preview.images} alt={preview.name} className="aspect-4/3 rounded-2xl" />
+            {previewAnimation ? (
+              <ExerciseAnimation id={previewAnimation} alt={preview.name} className="aspect-square mx-auto max-w-xs rounded-2xl" />
+            ) : (
+              <ExerciseFrames images={preview.images} alt={preview.name} className="aspect-4/3 rounded-2xl" />
+            )}
             <div className="flex flex-wrap gap-1.5">
               <Badge variant="outline">{equipmentLabel(preview.equipment)}</Badge>
               {preview.secondaryMuscles.map((m) => (
@@ -197,9 +212,9 @@ const ExerciseCatalogBrowser = ({ onExerciseImported, addedCounts = {} }: Exerci
                 </Badge>
               ))}
             </div>
-            {preview.instructions.length > 0 && (
+            {previewSteps.length > 0 && (
               <ol className="text-sm space-y-1.5 list-decimal list-inside text-muted-foreground">
-                {preview.instructions.map((step, i) => (
+                {previewSteps.map((step, i) => (
                   <li key={i}>{step}</li>
                 ))}
               </ol>

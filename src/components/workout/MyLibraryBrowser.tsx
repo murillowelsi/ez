@@ -1,7 +1,10 @@
 import { ModalActions } from "@/components/ui/modal-actions";
 import { CloseButton } from "@/components/CloseButton";
 import { Badge } from "@/components/ui/badge";
+import { ANIMATION_BACKDROP, ExerciseAnimation } from "./ExerciseAnimation";
 import { ExerciseFrames } from "./ExerciseFrames";
+import { exerciseInstructions, exerciseSearchNames, exerciseTitle, openRepsFor, openRepsStill } from "@/data/openReps";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -61,7 +64,8 @@ const LibraryExerciseCard = ({
   count: number;
   translations: ReturnType<typeof useLanguage>["t"];
 }) => {
-  const thumbnailUrl = exercise.gifUrl ||
+  const animation = openRepsFor({ ...exercise, exerciseId: exercise.id });
+  const thumbnailUrl = animation ? openRepsStill(animation) : exercise.gifUrl ||
     (exercise.videoUrl ? getYouTubeThumbnail(getYouTubeVideoId(exercise.videoUrl) || "") : null);
 
   return (
@@ -69,20 +73,20 @@ const LibraryExerciseCard = ({
       className="flex items-center gap-3 p-3 rounded-2xl border bg-card hover:border-primary/50 transition-colors cursor-pointer"
       onClick={onPreview}
     >
-      <div className="w-11 h-11 rounded-full overflow-hidden bg-sport-strength/10 shrink-0 flex items-center justify-center relative">
+      <div className={cn("w-11 h-11 rounded-full overflow-hidden shrink-0 flex items-center justify-center relative", animation ? ANIMATION_BACKDROP : "bg-sport-strength/10")}>
         {thumbnailUrl ? (
           <img src={thumbnailUrl} alt={exercise.name} className="w-full h-full object-cover" loading="lazy" />
         ) : (
           <MuscleIcon muscles={exercise.muscleGroups.slice(0, 2)} className="h-8 w-8" />
         )}
-        {exercise.videoUrl && (
+        {exercise.videoUrl && !animation && (
           <div className="absolute bottom-0.5 right-0.5">
             <Youtube className="h-3 w-3 text-red-500" />
           </div>
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-sm capitalize truncate">{exercise.name}</p>
+        <p className="font-medium text-sm capitalize truncate">{exerciseTitle(exercise)}</p>
         <p className="truncate text-xs text-muted-foreground">
           {exercise.muscleGroups.slice(0, 2).map((mg) => translations.workout.muscleGroups[mg] || muscleGroupLabels[mg]).join(" · ")}
         </p>
@@ -110,22 +114,27 @@ const ExercisePreviewDialog = ({
   onDelete: () => void;
   translations: ReturnType<typeof useLanguage>["t"];
 }) => {
+  const { language } = useLanguage();
   if (!exercise) return null;
 
   const videoId = exercise.videoUrl ? getYouTubeVideoId(exercise.videoUrl) : null;
+  const animation = openRepsFor({ ...exercise, exerciseId: exercise.id });
+  const instructions = exerciseInstructions(animation, language, exercise.instructions, exercise);
 
   return (
     <ResponsiveModal
       open={open}
       onOpenChange={onOpenChange}
-      title={exercise.name}
+      title={exerciseTitle(exercise, language)}
       description={exercise.isCustom ? translations.workout.library.customExercise : translations.workout.library.fromExerciseLibrary}
       size="lg"
     >
         <div className="grid md:grid-cols-2 gap-6">
           {/* Video/Image */}
-          <div className="aspect-video bg-muted rounded-lg overflow-hidden">
-            {videoId ? (
+          <div className={cn("bg-muted rounded-lg overflow-hidden", animation ? "aspect-square mx-auto max-w-xs" : "aspect-video")}>
+            {animation ? (
+              <ExerciseAnimation id={animation} alt={exercise.name} className="w-full h-full" />
+            ) : videoId ? (
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${videoId}`}
                 className="w-full h-full"
@@ -186,13 +195,13 @@ const ExercisePreviewDialog = ({
               </div>
             )}
 
-            {exercise.instructions && (
+            {instructions && (
               <div>
                 <p className="text-sm font-medium text-muted-foreground mb-2">
                   {translations.workout.exerciseForm.instructions}
                 </p>
                 <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                  {exercise.instructions}
+                  {instructions}
                 </p>
               </div>
             )}
@@ -578,7 +587,7 @@ const DeleteExerciseDialog = ({
       open={open}
       onOpenChange={onOpenChange}
       title={translations.workout.deleteDialog.deleteExercise}
-      description={translations.workout.deleteDialog.confirmDelete.replace("{{name}}", exercise.name)}
+      description={translations.workout.deleteDialog.confirmDelete.replace("{{name}}", exerciseTitle(exercise))}
       confirmLabel={translations.workout.common.delete}
       cancelLabel={translations.workout.common.cancel}
       destructive
@@ -589,7 +598,7 @@ const DeleteExerciseDialog = ({
 };
 
 const MyLibraryBrowser = ({ onExerciseSelected, addedCounts = {} }: MyLibraryBrowserProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -623,23 +632,27 @@ const MyLibraryBrowser = ({ onExerciseSelected, addedCounts = {} }: MyLibraryBro
     loadExercises();
   }, [loadExercises]);
 
-  // Filter exercises based on search
+  // Filter exercises based on search, in the order of the names on screen
   useEffect(() => {
+    const sorted = exercises
+      .map((exercise) => ({ exercise, title: exerciseTitle(exercise, language).trim() }))
+      .sort((a, b) => a.title.localeCompare(b.title, language))
+      .map(({ exercise }) => exercise);
     if (!searchQuery.trim()) {
-      setFilteredExercises(exercises);
+      setFilteredExercises(sorted);
       return;
     }
 
     const query = searchQuery.toLowerCase();
-    const filtered = exercises.filter(
+    const filtered = sorted.filter(
       (ex) =>
-        ex.name.toLowerCase().includes(query) ||
+        exerciseSearchNames(ex).some((name) => name.toLowerCase().includes(query)) ||
         ex.muscleGroups.some((mg) =>
           muscleGroupLabels[mg].toLowerCase().includes(query)
         )
     );
     setFilteredExercises(filtered);
-  }, [searchQuery, exercises]);
+  }, [searchQuery, exercises, language]);
 
   const handleAddExercise = (exercise: Exercise) => {
     // The count badge on the row is the feedback; no toast per tap

@@ -97,13 +97,14 @@ async function upsertAuthUser(u) {
 }
 
 // ─── Exercise library ────────────────────────────────────────────────────────
+// Squat, deadlift and plank: third-party videos an OpenReps animation replaces. Lunge: a video by Edgar, which stays.
 const exercises = [
-  { id: "demo-ex-squat", name: "Agachamento livre", muscleGroups: ["quadriceps", "glutes"], equipment: ["barbell"] },
-  { id: "demo-ex-rdl", name: "Levantamento terra romeno", muscleGroups: ["hamstrings", "glutes"], equipment: ["barbell"] },
-  { id: "demo-ex-lunge", name: "Avanço com halteres", muscleGroups: ["quadriceps", "glutes"], equipment: ["dumbbell"] },
+  { id: "demo-ex-squat", name: "Agachamento livre", muscleGroups: ["quadriceps", "glutes"], equipment: ["barbell"], videoUrl: "https://www.youtube.com/watch?v=-bJIpOq-LWk" },
+  { id: "demo-ex-rdl", name: "Levantamento terra romeno", muscleGroups: ["hamstrings", "glutes"], equipment: ["barbell"], videoUrl: "https://www.youtube.com/watch?v=7j-2w4-P14I" },
+  { id: "demo-ex-lunge", name: "Avanço com halteres", muscleGroups: ["quadriceps", "glutes"], equipment: ["dumbbell"], videoUrl: "https://www.youtube.com/watch?v=R_NsXAk74kY" },
   { id: "demo-ex-bench", name: "Supino reto", muscleGroups: ["chest", "triceps"], equipment: ["barbell", "bench"] },
   { id: "demo-ex-row", name: "Remada curvada", muscleGroups: ["back", "biceps"], equipment: ["barbell"] },
-  { id: "demo-ex-plank", name: "Prancha", muscleGroups: ["core"], equipment: ["bodyweight"] },
+  { id: "demo-ex-plank", name: "Prancha", muscleGroups: ["core"], equipment: ["bodyweight"], videoUrl: "https://www.youtube.com/watch?v=pvIjsG5Svck" },
 ];
 const exById = Object.fromEntries(exercises.map((e) => [e.id, e]));
 

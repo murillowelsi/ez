@@ -1,3 +1,4 @@
+import { nameInWorkout } from "@/data/openReps";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
@@ -55,7 +56,7 @@ export function SessionResults({ assignment, history = [], compact, hideStats, s
     0
   );
   const nameOf = (exerciseId: string) =>
-    workout.exercises?.find((we) => we.exerciseId === exerciseId)?.exerciseName || "—";
+    nameInWorkout(workout, exerciseId) || "—";
 
   const hasFeedback = assignment.rpe !== undefined || !!assignment.athleteNotes;
 

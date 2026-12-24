@@ -1,6 +1,8 @@
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { CloseButton } from "@/components/CloseButton";
+import { ANIMATION_BACKDROP, ExerciseAnimation } from "@/components/workout/ExerciseAnimation";
 import { ExerciseFrames } from "@/components/workout/ExerciseFrames";
+import { exerciseInstructions, openRepsFor, openRepsStill, workoutExerciseTitle } from "@/data/openReps";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/glass/AppButton";
 import { Card, CardContent } from "@/components/ui/card";
@@ -203,6 +205,7 @@ const ExerciseSessionCard = ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: any;
 }) => {
+  const { language } = useLanguage();
   const isActive = isCurrent;
   // The warm-up tip shows until the athlete has used the set number once on this phone
   const [warmupTipSeen, setWarmupTipSeen] = useState(() => {
@@ -259,15 +262,21 @@ const ExerciseSessionCard = ({
   };
 
   // Use exercise from lookup, or fall back to denormalized data stored with workout
-  const exerciseName = exercise?.name || workoutExercise.exerciseName || t.athlete.session.exerciseFallback;
+  const exerciseName = workoutExerciseTitle(workoutExercise, exercise, language) || t.athlete.session.exerciseFallback;
   const videoUrl = exercise?.videoUrl || workoutExercise.exerciseVideoUrl;
   const gifUrl = exercise?.gifUrl || workoutExercise.exerciseGifUrl;
   const frames = exercise?.imageUrls ?? workoutExercise.exerciseImageUrls ?? [];
-  const instructions = exercise?.instructions || workoutExercise.exerciseInstructions;
   const videoId = videoUrl ? getYouTubeVideoId(videoUrl) : null;
   const thumbnail = videoId ? getYouTubeThumbnail(videoId) : null;
-  const hasGif = !!gifUrl;
-  const mediaUrl = gifUrl || thumbnail;
+  const animation = openRepsFor({ videoUrl, exerciseId: workoutExercise.exerciseId, exerciseDbId: exercise?.exerciseDbId });
+  const instructions = exerciseInstructions(
+    animation,
+    language,
+    exercise?.instructions || workoutExercise.exerciseInstructions,
+    exercise
+  );
+  const hasGif = !!animation || !!gifUrl;
+  const mediaUrl = animation ? openRepsStill(animation) : gifUrl || thumbnail;
   const hasMedia = !!mediaUrl || !!videoId;
 
   const completedSets = progress.sets.filter((s) => s.completed).length;
@@ -351,7 +360,9 @@ const ExerciseSessionCard = ({
                     "relative rounded-xl overflow-hidden mb-4 shadow-lg",
                     hasGif ? "aspect-square max-w-xs mx-auto" : "aspect-video"
                   )}>
-                    {frames.length > 1 ? (
+                    {animation ? (
+                      <ExerciseAnimation id={animation} alt={exerciseName} className="w-full h-full" />
+                    ) : frames.length > 1 ? (
                       <ExerciseFrames images={frames} alt={exerciseName} className="w-full h-full" />
                     ) : hasGif ? (
                       <img src={gifUrl} alt={exerciseName} className="w-full h-full object-cover" />
@@ -371,18 +382,24 @@ const ExerciseSessionCard = ({
                     onClick={() => setIsPlaying(true)}
                     className="w-full flex items-center gap-3 rounded-xl bg-muted/50 hover:bg-muted p-2 mb-3 text-left transition-colors"
                   >
-                    <div className="relative h-12 w-16 shrink-0 rounded-lg overflow-hidden bg-black">
-                      {mediaUrl && <img src={mediaUrl} alt="" className="w-full h-full object-cover" />}
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                        <Play className="h-4 w-4 text-white" fill="currentColor" />
-                      </div>
+                    <div className={cn("relative h-12 w-16 shrink-0 rounded-lg overflow-hidden", animation ? ANIMATION_BACKDROP : "bg-black")}>
+                      {mediaUrl && <img src={mediaUrl} alt="" className={cn("w-full h-full", animation ? "object-contain" : "object-cover")} />}
+                      {!animation && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                          <Play className="h-4 w-4 text-white" fill="currentColor" />
+                        </div>
+                      )}
                     </div>
                     <span className="flex-1 text-sm font-medium">
                       {hasGif ? t.athlete.session.viewFullAnimation : t.athlete.session.watchHowTo}
                     </span>
-                    <Badge className={hasGif ? "bg-green-600 text-white border-0" : "bg-red-600 text-white border-0"}>
-                      {hasGif ? "GIF" : "Video"}
-                    </Badge>
+                    {animation ? (
+                      <Play className="mr-2 h-4 w-4 text-muted-foreground" fill="currentColor" aria-hidden />
+                    ) : (
+                      <Badge className={hasGif ? "bg-green-600 text-white border-0" : "bg-red-600 text-white border-0"}>
+                        {hasGif ? "GIF" : "Video"}
+                      </Badge>
+                    )}
                   </button>
                 )
               )}
@@ -804,7 +821,7 @@ const StrengthWorkoutSession = () => {
         const remaining = Math.ceil((current.endsAt - Date.now()) / 1000);
         if (remaining > 3) {
           const next = assignment?.workout.exercises?.find((we) => we.id === current.nextExerciseId);
-          const nextName = next ? getExerciseByIdOrName(next)?.name || next.exerciseName || "" : "";
+          const nextName = next ? workoutExerciseTitle(next, getExerciseByIdOrName(next)) : "";
           scheduleRestPush(
             remaining,
             t.athlete.session.restDone,
@@ -944,7 +961,7 @@ const StrengthWorkoutSession = () => {
           .sort((a, b) => parseNum(b.weight) - parseNum(a.weight) || parseNum(b.reps) - parseNum(a.reps))[0];
         if (top) {
           records.push({
-            exercise: getExerciseByIdOrName(we)?.name || we.exerciseName || "",
+            exercise: workoutExerciseTitle(we, getExerciseByIdOrName(we)),
             value: `${top.weight} kg × ${top.reps || "–"}`,
           });
         }
@@ -971,7 +988,7 @@ const StrengthWorkoutSession = () => {
           if (!top) return null;
           const pr = isPersonalRecord(top, bestByExercise.get(we.exerciseId));
           return {
-            name: getExerciseByIdOrName(we)?.name || we.exerciseName || "",
+            name: workoutExerciseTitle(we, getExerciseByIdOrName(we)),
             value: `${top.weight} kg × ${top.reps || "–"}`,
             ...(pr ? { pr: true } : {}),
             weight: parseNum(top.weight),
@@ -1375,7 +1392,7 @@ const StrengthWorkoutSession = () => {
   const restNextLabel = restNextExercise
     ? [
         t.athlete.session.nextSet.replace("{{n}}", String((rest?.nextSetIndex ?? 0) + 1)),
-        rest?.nextSetIndex === 0 ? getExerciseByIdOrName(restNextExercise)?.name || restNextExercise.exerciseName : undefined,
+        rest?.nextSetIndex === 0 ? workoutExerciseTitle(restNextExercise, getExerciseByIdOrName(restNextExercise), language) : undefined,
       ]
         .filter(Boolean)
         .join(" · ")

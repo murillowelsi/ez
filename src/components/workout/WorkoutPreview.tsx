@@ -1,3 +1,4 @@
+import { workoutExerciseTitle } from "@/data/openReps";
 import type { Workout, WorkoutFormData, WorkoutStage } from "@/types/workout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatRest } from "@/lib/formatRest";
@@ -36,7 +37,7 @@ export function WorkoutSteps({ workout: form, highlightId, zones }: { workout: W
             <li key={we.id} className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-2", highlightId === we.id && "border-primary/60 ring-1 ring-primary/60")}>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold tabular-nums">{i + 1}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{we.exercise?.name || we.exerciseName || "—"}</span>
+                <span className="block truncate text-sm font-semibold">{workoutExerciseTitle(we) || "—"}</span>
                 <span className="block text-xs text-muted-foreground tabular-nums">
                   {[`${we.sets} × ${we.reps || "10"}`, we.weight?.trim() && (/^\d+([.,]\d+)?$/.test(we.weight.trim()) ? `${we.weight.trim()} kg` : we.weight.trim()), we.restSeconds > 0 && formatRest(we.restSeconds)]
                     .filter(Boolean)

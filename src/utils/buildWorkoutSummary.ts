@@ -1,3 +1,4 @@
+import { nameInWorkout } from "@/data/openReps";
 import type { SummaryHighlight, WorkoutSummary } from "@/types/timeline";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { swimDistanceMeters } from "@/utils/activityFormat";
@@ -49,7 +50,7 @@ export const buildWorkoutSummary = (
   );
   const best = buildBestByExercise(earlier);
   const nameOf = (exerciseId: string) =>
-    workout.exercises?.find((we) => we.exerciseId === exerciseId)?.exerciseName || "";
+    nameInWorkout(workout, exerciseId) || "";
 
   const { sets: workingSets, volume } = computeStrengthVolume(progressData);
   let records = 0;

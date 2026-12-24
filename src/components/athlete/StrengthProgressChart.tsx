@@ -1,3 +1,4 @@
+import { nameInWorkout } from "@/data/openReps";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -41,7 +42,7 @@ const buildSeries = (assignments: AssignmentWithWorkout[], dateFormat: (d: Date)
         if (!top || weight > top.weight || (weight === top.weight && reps > top.reps)) top = { weight, reps };
       }
       if (!top) continue;
-      const name = a.workout.exercises?.find((we) => we.exerciseId === ex.exerciseId)?.exerciseName || "—";
+      const name = nameInWorkout(a.workout, ex.exerciseId) || "—";
       const series = byExercise.get(ex.exerciseId) ?? { exerciseId: ex.exerciseId, name, points: [] };
       series.points.push({ date: a.completedAt!, label: dateFormat(a.completedAt!), ...top });
       byExercise.set(ex.exerciseId, series);

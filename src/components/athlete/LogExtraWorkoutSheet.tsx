@@ -8,13 +8,17 @@ import { ListItemCard } from "@/components/shared/ListItemCard";
 import { Button } from "@/components/ui/button";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
+import { ANIMATION_BACKDROP } from "@/components/workout/ExerciseAnimation";
 import { ExerciseFrames } from "@/components/workout/ExerciseFrames";
+import { openRepsFor, openRepsStill, workoutExerciseTitle } from "@/data/openReps";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isSuggestedWorkoutId, suggestStrengthWorkouts, type SuggestedEquipment } from "@/data/suggestedWorkouts";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/dates";
 import { formatRest } from "@/lib/formatRest";
 import { createSelfLoggedAssignment } from "@/services/workoutAssignmentsService";
+import type { WorkoutExercise } from "@/types/exercise";
 import type { Workout } from "@/types/workout";
 import type { AssignmentWithWorkout } from "@/types/workoutAssignment";
 import { estimateWorkoutDurationSec } from "@/utils/workoutDuration";
@@ -28,6 +32,9 @@ interface Props {
   /** Workouts still loading (opened from the top bar before they're fetched) */
   loading?: boolean;
 }
+
+const animationOf = (exercise: WorkoutExercise) =>
+  openRepsFor({ videoUrl: exercise.exerciseVideoUrl, exerciseId: exercise.exerciseId });
 
 interface WorkoutOption {
   workout: Workout;
@@ -152,7 +159,14 @@ const LogExtraWorkoutSheet = ({ open, onOpenChange, athleteId, date, assignments
         <ol className="space-y-4">
           {picked.exercises?.map((exercise) => (
             <li key={exercise.id} className="flex gap-3">
-              {exercise.exerciseImageUrls?.length ? (
+              {animationOf(exercise) ? (
+                <img
+                  src={openRepsStill(animationOf(exercise)!)}
+                  alt=""
+                  loading="lazy"
+                  className={cn("aspect-[3/2] w-24 shrink-0 self-start rounded-xl object-contain", ANIMATION_BACKDROP)}
+                />
+              ) : exercise.exerciseImageUrls?.length ? (
                 <ExerciseFrames images={exercise.exerciseImageUrls} alt="" className="aspect-[3/2] w-24 shrink-0 self-start rounded-xl" />
               ) : (
                 <span className="grid aspect-[3/2] w-24 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
@@ -160,7 +174,7 @@ const LogExtraWorkoutSheet = ({ open, onOpenChange, athleteId, date, assignments
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold leading-tight">{exercise.exerciseName}</p>
+                <p className="text-[15px] font-semibold leading-tight">{workoutExerciseTitle(exercise, undefined, language)}</p>
                 <p className="mt-0.5 text-[13px] font-medium tabular-nums text-primary-ink">
                   {`${exercise.sets} × ${exercise.reps ?? "10"}`}
                   {exercise.restSeconds > 0 && ` · ${formatRest(exercise.restSeconds)} ${th.logExtraRest}`}

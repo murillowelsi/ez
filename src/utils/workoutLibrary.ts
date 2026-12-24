@@ -1,3 +1,4 @@
+import { workoutExerciseTitle } from "@/data/openReps";
 import type { Workout, WorkoutStage, WorkoutType } from "@/types/workout";
 
 /** Words the summary needs in the coach's language */
@@ -80,7 +81,7 @@ const describeStage = (s: WorkoutStage, L: LibraryLabels, locale: string): strin
 /** What the athlete does, in one line, read from the stages: "15 min warmup · 5 × (800 m + 1 min 30 s recovery)" */
 export const describeWorkout = (w: Workout, L: LibraryLabels, locale = "en"): string =>
   w.type === "strength"
-    ? (w.exercises ?? []).map((e) => e.exercise?.name || e.exerciseName).filter(Boolean).join(" · ")
+    ? (w.exercises ?? []).map((e) => workoutExerciseTitle(e)).filter(Boolean).join(" · ")
     : (w.stages ?? []).map((s) => describeStage(s, L, locale)).join(" · ");
 
 const DEFAULT_NAME = /^(?:(?:running|cycling|swimming|strength)\s+workout|treino de (?:corrida|ciclismo|natação|força))\s*/i;

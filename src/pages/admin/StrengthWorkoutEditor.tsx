@@ -54,6 +54,8 @@ import { MuscleIcon } from "@/components/workout/MuscleIcon";
 import { WorkoutPreview } from "@/components/workout/WorkoutPreview";
 import type { Workout } from "@/types/workout";
 import { EditorHeader, EditorNotes, EditorTabs, LeaveConfirm, TwinConfirm } from "@/components/workout/EditorChrome";
+import { ANIMATION_BACKDROP } from "@/components/workout/ExerciseAnimation";
+import { openRepsFor, openRepsStill, workoutExerciseTitle } from "@/data/openReps";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AdminLayout from "../../components/AdminLayout";
@@ -64,7 +66,16 @@ type T = ReturnType<typeof useLanguage>["t"];
 
 const REST_PRESETS = [30, 45, 60, 90, 120, 180];
 
+const animationOf = (item: WorkoutExercise, exercise?: Exercise) =>
+  openRepsFor({
+    videoUrl: exercise?.videoUrl || item.exerciseVideoUrl,
+    exerciseId: item.exerciseId,
+    exerciseDbId: exercise?.exerciseDbId,
+  });
+
 const thumbnailOf = (item: WorkoutExercise, exercise?: Exercise) => {
+  const animation = animationOf(item, exercise);
+  if (animation) return openRepsStill(animation);
   const gif = exercise?.gifUrl || item.exerciseGifUrl;
   if (gif) return gif;
   const video = exercise?.videoUrl || item.exerciseVideoUrl;
@@ -165,7 +176,7 @@ const ExerciseCard = ({
   const te = t.workout.editor;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const [noteOpen, setNoteOpen] = useState(!!item.notes?.trim());
-  const name = exercise?.name || item.exerciseName || "—";
+  const name = workoutExerciseTitle(item, exercise) || "—";
   const thumb = thumbnailOf(item, exercise);
   const muscles = (exercise?.muscleGroups ?? item.exerciseMuscleGroups ?? []) as MuscleGroup[];
   const kilos = /^\d+([.,]\d+)?$/.test(item.weight?.trim() ?? "");
@@ -190,7 +201,7 @@ const ExerciseCard = ({
           <GripVertical className="h-4 w-4 opacity-60" />
           <span className="w-4 text-center text-xs font-semibold tabular-nums">{index + 1}</span>
         </button>
-        <div className="grid h-11 w-11 shrink-0 @sm:h-9 @sm:w-9 place-items-center overflow-hidden rounded-full bg-sport-strength/10">
+        <div className={cn("grid h-11 w-11 shrink-0 @sm:h-9 @sm:w-9 place-items-center overflow-hidden rounded-full", animationOf(item, exercise) ? ANIMATION_BACKDROP : "bg-sport-strength/10")}>
           {thumb ? (
             <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
           ) : (
@@ -417,7 +428,7 @@ const StrengthWorkoutEditor = () => {
     const removed = items[index];
     if (!removed) return;
     setItems((prev) => prev.filter((i) => i.id !== itemId));
-    const label = exerciseById.get(removed.exerciseId)?.name || removed.exerciseName || "";
+    const label = workoutExerciseTitle(removed, exerciseById.get(removed.exerciseId));
     toast({
       title: te.removed.replace("{{name}}", label),
       action: (

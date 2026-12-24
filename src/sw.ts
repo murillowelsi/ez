@@ -94,6 +94,18 @@ registerRoute(
   })
 )
 
+// Exercise animations: played again and again, often on a gym's poor signal
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/images/openreps/'),
+  new StaleWhileRevalidate({
+    cacheName: 'exercise-animations',
+    plugins: [
+      new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 60 }),
+      new CacheableResponsePlugin({ statuses: [200] }),
+    ],
+  })
+)
+
 registerRoute(
   ({ url }) => url.origin === 'https://fonts.googleapis.com',
   new StaleWhileRevalidate({ cacheName: 'google-fonts-stylesheets' })

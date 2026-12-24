@@ -1,3 +1,5 @@
+import { ANIMATION_BACKDROP, ExerciseAnimation } from "@/components/workout/ExerciseAnimation";
+import { exerciseInstructions, openRepsFor, openRepsStill, workoutExerciseTitle } from "@/data/openReps";
 import { ModalActions } from "@/components/ui/modal-actions";
 import { ResponsiveConfirm } from "@/components/ui/responsive-confirm";
 import { ResponsiveModal } from "@/components/ui/responsive-modal";
@@ -240,25 +242,32 @@ const ExerciseItem = ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: any;
 }) => {
+  const { language } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
 
   // Use exercise from lookup, or fall back to denormalized data stored with workout
-  const exerciseName = exercise?.name || workoutExercise.exerciseName || t.athlete.workoutView.exercisesSection;
+  const exerciseName = workoutExerciseTitle(workoutExercise, exercise, language) || t.athlete.workoutView.exercisesSection;
   const videoUrl = exercise?.videoUrl || workoutExercise.exerciseVideoUrl;
   const thumbnailUrl = exercise?.thumbnailUrl || workoutExercise.exerciseThumbnailUrl;
   const gifUrl = exercise?.gifUrl || workoutExercise.exerciseGifUrl;
   const muscleGroups = exercise?.muscleGroups || workoutExercise.exerciseMuscleGroups;
-  const instructions = exercise?.instructions || workoutExercise.exerciseInstructions;
 
   const videoId = videoUrl ? getYouTubeVideoId(videoUrl) : null;
   const thumbnail = videoId
     ? getYouTubeThumbnail(videoId)
     : thumbnailUrl || null;
   const holdSeconds = parseTimedReps(workoutExercise.reps);
-  const hasGif = !!gifUrl;
-  const mediaUrl = gifUrl || thumbnail;
+  const animation = openRepsFor({ videoUrl, exerciseId: workoutExercise.exerciseId, exerciseDbId: exercise?.exerciseDbId });
+  const instructions = exerciseInstructions(
+    animation,
+    language,
+    exercise?.instructions || workoutExercise.exerciseInstructions,
+    exercise
+  );
+  const hasGif = !!animation || !!gifUrl;
+  const mediaUrl = animation ? openRepsStill(animation) : gifUrl || thumbnail;
 
   return (
     <div className="rounded-xl border bg-card hover:border-primary/50 hover:shadow-md transition-all overflow-hidden">
@@ -288,7 +297,9 @@ const ExerciseItem = ({
                   "relative rounded-lg overflow-hidden",
                   hasGif ? "aspect-square max-w-xs mx-auto" : "aspect-video"
                 )}>
-                  {hasGif ? (
+                  {animation ? (
+                    <ExerciseAnimation id={animation} alt={exerciseName} className="w-full h-full" />
+                  ) : hasGif ? (
                     <img
                       src={gifUrl}
                       alt={exerciseName}
@@ -312,14 +323,15 @@ const ExerciseItem = ({
                     setIsPlaying(true);
                   }}
                   className={cn(
-                    "relative w-full bg-muted rounded-lg overflow-hidden group",
+                    "relative w-full rounded-lg overflow-hidden group",
+                    animation ? cn("block", ANIMATION_BACKDROP) : "bg-muted",
                     hasGif ? "aspect-square max-w-xs mx-auto" : "aspect-video"
                   )}
                 >
                   <img
                     src={mediaUrl}
                     alt={exerciseName}
-                    className="w-full h-full object-cover"
+                    className={cn("w-full h-full", animation ? "object-contain" : "object-cover")}
                   />
                   {!hasGif && (
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
