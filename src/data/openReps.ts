@@ -47,6 +47,18 @@ const BY_YOUTUBE_ID: Record<string, string> = {
   o4GKiEoYClI: "dead-bug",
   _leI4qFfPVw: "glute-bridge",
   Fmjj7wFJWRE: "split-squat",
+  J9zXkxUAfUA: "superman",
+  XY8KzdDcMFg: "reverse-crunch",
+  FK4rHfWKEac: "dumbbell-pullover",
+  eGjt4lk6g34: "butterfly",
+  MWi5nJgFh6o: "rope-pushdown",
+  "7iw2gLZKZ0w": "box-squat",
+  CjAVezAggkI: "thigh-adductor",
+  MAbThtU8Sis: "seated-leg-curl",
+  "1BDGIcMTSXc": "lying-dumbbell-triceps-extension",
+  "2cdIRe5tcqI": "push-ups-close-grip",
+  s7i94Okznns: "bodyweight-squat",
+  "8q9LVgN2RD4": "dumbbell-step-up",
   // The predefined exercises (exercisesService)
   IODxDxX7oi4: "push-ups",
   VmB1G1K7v94: "dumbbell-bench-press",
@@ -78,9 +90,15 @@ const BY_YOUTUBE_ID: Record<string, string> = {
   nmwgirgXLYM: "mountain-climber",
 };
 
-/** Library exercises that never had a video */
+/** Library exercises that never had a video, only a GIF from the old catalog */
 const BY_EXERCISE_ID: Record<string, string> = {
   QRHHIqdXcjdQDyHuMpuA: "incline-treadmill-walk",
+  "2az9hEWs4r3CZHcZHJhH": "thigh-abductor",
+  CSqA9Qecp1Ea5UlVQn6W: "seated-cable-row",
+  Jl5sZZDnYranL32yoqBr: "underhand-cable-pulldown",
+  dx0UMWQODpLN1w7oYYMZ: "stiff-legged-deadlift",
+  vxLDHHHtOQYQrUv5dq0h: "reverse-crunch",
+  tMI3qbaDlHmqgzzfQXRp: "box-squat",
 };
 
 /** free-exercise-db ids: catalog, exercises imported from it and suggested workouts */

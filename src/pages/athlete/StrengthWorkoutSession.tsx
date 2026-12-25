@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { getAllExercises } from "@/services/exercisesService";
+import { findExercise } from "@/utils/findExercise";
 import {
   completeWorkoutWithProgress,
   getAssignmentsWithWorkoutsByAthlete,
@@ -328,7 +329,7 @@ const StrengthWorkoutSession = () => {
         const remaining = Math.ceil((current.endsAt - Date.now()) / 1000);
         if (remaining > 3) {
           const next = assignment?.workout.exercises?.find((we) => we.id === current.nextExerciseId);
-          const nextName = next ? workoutExerciseTitle(next, getExerciseByIdOrName(next)) : "";
+          const nextName = next ? workoutExerciseTitle(next, findExercise(exercises, next)) : "";
           scheduleRestPush(
             remaining,
             t.athlete.session.restDone,
@@ -475,7 +476,7 @@ const StrengthWorkoutSession = () => {
           .sort((a, b) => parseNum(b.weight) - parseNum(a.weight) || parseNum(b.reps) - parseNum(a.reps))[0];
         if (top) {
           records.push({
-            exercise: workoutExerciseTitle(we, getExerciseByIdOrName(we)),
+            exercise: workoutExerciseTitle(we, findExercise(exercises, we)),
             value: `${top.weight} kg × ${top.reps || "–"}`,
           });
         }
@@ -502,7 +503,7 @@ const StrengthWorkoutSession = () => {
           if (!top) return null;
           const pr = isPersonalRecord(top, bestByExercise.get(we.exerciseId));
           return {
-            name: workoutExerciseTitle(we, getExerciseByIdOrName(we)),
+            name: workoutExerciseTitle(we, findExercise(exercises, we)),
             value: `${top.weight} kg × ${top.reps || "–"}`,
             ...(pr ? { pr: true } : {}),
             weight: parseNum(top.weight),
@@ -777,17 +778,6 @@ const StrengthWorkoutSession = () => {
     });
   }, []);
 
-  // Helper to get exercise by ID or name (fallback for old workouts)
-  const getExerciseByIdOrName = (workoutExercise: WorkoutExercise) => {
-    // Try by ID first
-    let exercise = exercises.find((e) => e.id === workoutExercise.exerciseId);
-    // If not found, try by name
-    if (!exercise && workoutExercise.exerciseName) {
-      exercise = exercises.find((e) => e.name === workoutExercise.exerciseName);
-    }
-    return exercise;
-  };
-
   // Calculate completion percentage
   const getCompletionPercentage = () => {
     let totalSets = 0;
@@ -825,7 +815,7 @@ const StrengthWorkoutSession = () => {
   const items = workout.exercises ?? [];
   const lookup = (weId?: string) => {
     const item = items.find((we) => we.id === weId);
-    return item && { item, exercise: getExerciseByIdOrName(item), progress: exerciseProgress.get(item.id) };
+    return item && { item, exercise: findExercise(exercises, item), progress: exerciseProgress.get(item.id) };
   };
   const current = position && lookup(position.exerciseId);
   const currentSets = current?.progress?.sets ?? [];

@@ -22,6 +22,7 @@ import { clearSessionDraft, getDraftProgress, loadSessionDraft } from "@/lib/ses
 import ShareWorkoutSheet from "@/components/athlete/ShareWorkoutSheet";
 import { buildWorkoutSummary } from "@/utils/buildWorkoutSummary";
 import { getAllExercises } from "@/services/exercisesService";
+import { findExercise } from "@/utils/findExercise";
 import {
   getAssignmentsWithWorkoutsByAthlete,
   resetWorkoutAssignment,
@@ -274,10 +275,6 @@ const AthleteWorkoutView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, id, toast]);
 
-  // By name for old workouts
-  const getExerciseByIdOrName = (item: WorkoutExercise): Exercise | undefined =>
-    exercises.find((e) => e.id === item.exerciseId) ?? exercises.find((e) => !!item.exerciseName && e.name === item.exerciseName);
-
   if (loading) {
     return (
       <div className="min-h-dvh bg-background">
@@ -375,7 +372,7 @@ const AthleteWorkoutView = () => {
 
   const plan = isStrength ? (
     <div className="space-y-2.5">
-      {workout.exercises?.map((item) => <ExerciseItem key={item.id} item={item} exercise={getExerciseByIdOrName(item)} />)}
+      {workout.exercises?.map((item) => <ExerciseItem key={item.id} item={item} exercise={findExercise(exercises, item)} />)}
     </div>
   ) : (
     <StageTimeline stages={workout.stages} sport={sportKey(workout.type)} workoutType={workout.type} zones={zones} t={t} />
