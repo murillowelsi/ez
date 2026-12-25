@@ -48,6 +48,8 @@ const BY_YOUTUBE_ID: Record<string, string> = {
   _leI4qFfPVw: "glute-bridge",
   Fmjj7wFJWRE: "split-squat",
   J9zXkxUAfUA: "superman",
+  "5WxMW-Fu5KU": "stiff-legged-deadlift",
+  xAL7lHwj30E: "stiff-legged-deadlift",
   XY8KzdDcMFg: "reverse-crunch",
   FK4rHfWKEac: "dumbbell-pullover",
   eGjt4lk6g34: "butterfly",
