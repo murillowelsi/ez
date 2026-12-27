@@ -10,6 +10,8 @@ export interface WatchStatus {
   expired: boolean;
   /** Brands that get the planned workouts */
   devices: string[];
+  /** The athlete let EZ read their activities, so done workouts are ticked off by themselves */
+  marksDone?: boolean;
   /** Only in the answer to "finish": permissions the athlete left out, so nothing was connected */
   missing?: string[];
 }

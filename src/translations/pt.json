@@ -527,7 +527,7 @@
     "introText": "Tudo o que seu treinador marcar vai sozinho para lá. Você conecta uma vez só.",
     "introSteps": [
       "Toque em Conectar. O EZ usa o Intervals.icu, que é grátis: entre ou crie uma conta.",
-      "Permita que o EZ coloque treinos no seu calendário.",
+      "Permita o acesso ao calendário, às configurações e às atividades. Com as atividades, o treino feito é marcado sozinho.",
       "Volte aqui para ligar o seu relógio."
     ],
     "connect": "Conectar",
@@ -550,6 +550,9 @@
     "missingCalendar": "Sem acesso ao seu calendário, o EZ não consegue colocar os treinos.",
     "missingSettings": "Sem acesso às configurações, o EZ não consegue ajustar sua frequência cardíaca nem ver o seu relógio.",
     "missingRetry": "Conecte de novo e deixe tudo marcado.",
+    "readyDone": "Quando você terminar, o treino aparece como feito no EZ.",
+    "doneOffText": "Para o EZ marcar os treinos como feitos, conecte de novo e permita o acesso às atividades.",
+    "doneOffButton": "Permitir atividades",
     "expiredTitle": "A conexão parou",
     "expiredText": "O EZ não consegue mais acessar sua conta do Intervals.icu.",
     "disconnect": "Desconectar",
@@ -1700,6 +1703,7 @@
       }
     },
     "activity": {
+      "fromDevice": "Registrado com {{device}}",
       "loading": "Carregando...",
       "edit": "Editar atividade",
       "save": "Salvar",
@@ -2115,8 +2119,9 @@
           "Conectar o relógio é opcional e usa o Intervals.icu, um serviço de terceiros, com conta e política de privacidade próprias. Se você não conectar, o EZ não envia nem lê nada lá.",
           "Enviamos para o seu calendário no Intervals.icu os treinos planejados: data, nome, esporte e etapas, com as metas de ritmo, potência ou frequência cardíaca calculadas a partir das suas zonas e, nos treinos de força, os exercícios, repetições e cargas.",
           "Lemos a sua frequência cardíaca de limiar e quais marcas de relógio estão ligadas. Guardamos essas duas informações, a chave de acesso à sua conta e o registro dos treinos enviados.",
+          "Se você permitir o acesso às atividades, consultamos os seus treinos dos últimos dias e guardamos só os que correspondem a um treino planejado no EZ: data e hora, duração, distância, ritmo ou velocidade, frequência cardíaca média, potência média e o nome do aparelho. Eles marcam o treino como feito e ficam visíveis para você e o seu coach. Você pode recusar essa permissão e continuar recebendo os treinos no relógio.",
           "O Intervals.icu repassa os treinos para a marca do relógio que você ligar lá, como Garmin, Coros ou Suunto.",
-          "Você pode desconectar a qualquer momento na tela Relógio do app. O EZ apaga a chave de acesso e pede ao Intervals.icu que retire os treinos de hoje em diante; os de dias anteriores continuam lá. Excluir a sua conta no EZ também desconecta. Você também pode retirar o acesso nas configurações do Intervals.icu."
+          "Você pode desconectar a qualquer momento na tela Relógio do app. O EZ apaga a chave de acesso e pede ao Intervals.icu que retire os treinos de hoje em diante; os de dias anteriores continuam lá. Excluir a sua conta no EZ também desconecta. Você também pode retirar o acesso nas configurações do Intervals.icu. Os treinos já marcados como feitos continuam no EZ."
         ]
       },
       {

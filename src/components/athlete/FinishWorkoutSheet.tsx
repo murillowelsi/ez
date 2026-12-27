@@ -87,6 +87,7 @@ const FinishWorkoutSheet = ({ open, onOpenChange, assignment, onSaved }: Props) 
       const before = assignment.activityData;
       const activityData: ActivityData = {
         ...(before?.stageTimes ? { stageTimes: before.stageTimes } : {}),
+        ...(before?.device ? { device: before.device } : {}),
         elapsedTime,
         distance,
         avgHeartRate: toNumber(form.hr),

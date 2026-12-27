@@ -36,6 +36,7 @@ export interface ActivityData {
   avgSpeed?: number;    // km/h (cycling)
   avgPower?: number;    // watts (cycling, optional)
   stageTimes?: StageTimeData[]; // actual time per stage
+  device?: string;      // watch the activity came from (api/_lib/watchDone.js)
 }
 
 // Workout assignment domain model

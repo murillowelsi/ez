@@ -125,18 +125,24 @@ enviados e as conexões salvas continuam. Para limpar tudo, os atletas desconect
 - **Teste em `localhost`:** o Intervals.icu aceita, mas exige mandar o mesmo `redirect_uri` ao trocar o
   código, e `exchangeCode` não manda. O `npm run dev` sozinho também não serve `/api`.
 
-## Fora desta etapa
+## Marcar como feito (pronto no código, falta ligar)
 
-Marcar o treino como feito no EZ quando o atleta termina no relógio. Precisaria de:
+Quando o atleta termina no relógio, o EZ marca o treino como feito para ele e para o coach, com tempo,
+distância, frequência cardíaca e o nome do aparelho. Só atividades que o Intervals.icu liga a um treino
+planejado. O que o atleta já marcou à mão não muda.
 
-- escopo `ACTIVITY:READ`, com os atletas conectando de novo;
-- guardar o id do atleta no Intervals.icu, que hoje não é salvo;
-- um endereço para receber webhooks, conferindo o secret que vem no aviso;
-- confirmar o que vale para atividades da Garmin. Atividades do Strava não saem pela API.
+- [ ] Publicar o código.
+- [ ] No Intervals.icu (**Manage App** → webhooks): endereço `https://www.edgarzanin.com/api/watch`,
+      eventos de atividade (`ACTIVITY_UPLOADED` e `ACTIVITY_ANALYZED`), e copiar o secret.
+- [ ] No Vercel (Production): `INTERVALS_WEBHOOK_SECRET` com esse secret, marcado como sensível. Novo deploy.
+- [ ] Atletas já conectados: conectar de novo e permitir as atividades (a tela do Relógio pede).
+- [ ] Testar com relógio real. Confirmar com uma atividade da Garmin.
+
+Sem o webhook, o treino só é marcado quando o atleta abre o EZ. Atividades do Strava não saem pela API.
 
 ## Fontes
 
 - [OAuth do Intervals.icu](https://forum.intervals.icu/t/intervals-icu-oauth-support/2759)
 - [Guia de integração e webhooks](https://forum.intervals.icu/t/intervals-icu-api-integration-cookbook/80090)
 - [Documentação da API](https://intervals.icu/api-docs.html)
-- [Termos da API](https://www.intervals.icu/api-terms/) (não lidos ainda: ler antes de liberar)
+- [Termos da API](https://www.intervals.icu/api-terms/) (lidos em parte em 2026-12-27: cláusulas 1 a 5 e trechos sobre limites e fontes de terceiros; o atleta precisa saber antes o que é lido e quem vê, e a origem do aparelho deve ser indicada)

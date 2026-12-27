@@ -84,6 +84,7 @@ export function WorkoutResult({ assignment, history, athlete }: Props) {
             ))}
           </dl>
         )}
+        {data?.device && <p className="text-[13px] text-muted-foreground">{ta.fromDevice.replace("{{device}}", data.device)}</p>}
       </Card>}
 
       {hasResults && <SessionResults assignment={assignment} history={history} hideStats showMissingFeedback={!!athlete} />}

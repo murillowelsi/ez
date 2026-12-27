@@ -69,6 +69,9 @@ export function SessionResults({ assignment, history = [], compact, hideStats, s
           {tr.extra}
         </p>
       )}
+      {assignment.activityData?.device && !hideStats && (
+        <p className="text-xs text-muted-foreground">{t.athlete.activity.fromDevice.replace("{{device}}", assignment.activityData.device)}</p>
+      )}
 
       {assignment.skipped ? (
         <div className="flex items-center gap-2 rounded-xl bg-muted p-3 text-sm">

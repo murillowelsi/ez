@@ -1,21 +1,23 @@
 /**
  * Vercel Serverless Function: POST /api/watch
  *
- * Sends the planned workouts to the athlete's watch through their own Intervals.icu account.
- *   { idToken, action: "status" }              → { available, connected, expired, devices }
+ * Sends the planned workouts to the athlete's watch through their own Intervals.icu account, and
+ * ticks them off when the watch brings back the activity.
+ *   { idToken, action: "status" }              → { available, connected, expired, devices, marksDone }
  *   { idToken, action: "start" }               → { url } to authorise EZ on Intervals.icu
  *   { idToken, action: "finish", code, state } → connects and sends what is planned
  *       If the athlete left a permission out, nothing is kept and `missing` names it
  *   { idToken, action: "disconnect" }          → takes the planned workouts back and forgets the token
  *   { idToken, action: "sync", athleteIds?, workoutId? }
  *       An athlete syncs only themselves. The coach names the athletes, or a workout that changed.
+ *   { secret, events }                         → webhook of Intervals.icu: there are new activities
  *
  * - The token lives in watchConnections/{uid}, which the Firestore rules close to every client.
  * - A sync compares what is planned with what was sent, so it can run any number of times.
  * - Intervals passes on the next 7 days to the watch by itself, so everything ahead is sent at once.
  *
  * Env vars: the ones of /api/notify plus those in _lib/intervals.js. Without the latter the feature
- * reports available: false and the app doesn't show it.
+ * reports available: false and the app doesn't show it. INTERVALS_WEBHOOK_SECRET turns the webhook on.
  */
 
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
@@ -25,6 +27,7 @@ import { getAuth } from 'firebase-admin/auth';
 import * as intervals from './_lib/intervals.js';
 import { connectionRef as connectionIn, dayString, externalId, forgetConnection } from './_lib/watchConnection.js';
 import { toIntervalsWorkout } from './_lib/intervalsWorkout.js';
+import { markDone } from './_lib/watchDone.js';
 
 if (!getApps().length) {
   initializeApp({
@@ -168,18 +171,45 @@ async function syncAthlete(uid) {
   }
 }
 
-/** A few athletes at a time, so each one's lease only starts when their turn comes */
-async function syncAthletes(uids) {
+/** A few at a time, so each athlete's lease only starts when their turn comes */
+async function inTurns(items, fn) {
   const results = [];
   let next = 0;
   const worker = async () => {
-    while (next < uids.length) {
+    while (next < items.length) {
       const i = next++;
-      results[i] = await syncAthlete(uids[i]);
+      results[i] = await fn(items[i]);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(PARALLEL_SYNCS, uids.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(PARALLEL_SYNCS, items.length) }, worker));
   return results;
+}
+
+/** Ticks off what the athlete recorded. Never stops the rest: what fails is picked up next time */
+async function checkDone(uid) {
+  const ref = connectionRef(uid);
+  const connection = (await ref.get()).data();
+  if (!connection?.token || connection.expired) return;
+  try {
+    await markDone(db, uid, connection);
+  } catch (err) {
+    if (err instanceof intervals.Unauthorized) await ref.update({ expired: true });
+    else console.error('watch done error:', err?.message || 'unknown');
+  }
+}
+
+const sameText = (given, expected) => {
+  const [a, b] = [Buffer.from(String(given)), Buffer.from(expected)];
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
+/** The webhook only says whose activities changed; they are then read with that athlete's own token */
+async function activitiesChanged(events) {
+  const ids = [...new Set(events.filter((e) => String(e?.type).startsWith('ACTIVITY_')).map((e) => e.athlete_id))]
+    .filter((id) => typeof id === 'string' && id)
+    .slice(0, MAX_ATHLETES);
+  const found = await Promise.all(ids.map((id) => db.collection('watchConnections').where('icuId', '==', id).get()));
+  await inTurns(found.flatMap((snap) => snap.docs.map((d) => d.id)), checkDone);
 }
 
 const isDay = (a, from) => typeof a.scheduledDay === 'string' && a.scheduledDay >= from;
@@ -196,6 +226,7 @@ const status = (data) => ({
   connected: !!data?.token && !data.expired,
   expired: !!data?.expired,
   devices: data?.devices || [],
+  marksDone: !!data?.token && !data.expired && !!data.activities,
 });
 
 const isAdmin = async (uid) => {
@@ -223,16 +254,23 @@ const actions = {
 
   async finish({ uid, body }) {
     if (typeof body.code !== 'string' || !stateBelongsTo(body.state, uid)) return null;
-    const { token, missing } = await intervals.exchangeCode(body.code);
+    const { token, missing, activities } = await intervals.exchangeCode(body.code);
+    const ref = connectionRef(uid);
+    const before = (await ref.get()).data();
     if (missing.length) {
       // EZ can't work with part of it, so it keeps none; the next try asks for all again
       await intervals.revoke(token).catch(() => {});
-      return { ...status(null), missing };
+      if (before) await ref.update({ expired: true });
+      return { ...status(before ? { ...before, expired: true } : null), missing };
     }
     const account = await intervals.getAccount(token);
-    await connectionRef(uid).set({ token, ...account, accountAt: Date.now(), sent: {}, connectedAt: FieldValue.serverTimestamp() });
+    // Connecting again keeps track of what was sent, and sends it again (it may be another account)
+    const sent = Object.fromEntries(Object.entries(before?.sent || {}).map(([id, s]) => [id, { ...s, hash: '' }]));
+    const data = { token, activities, ...account, accountAt: Date.now(), sent, imported: before?.imported || {} };
+    await ref.set({ ...data, connectedAt: FieldValue.serverTimestamp() });
     await syncAthlete(uid);
-    return status({ token, ...account });
+    await checkDone(uid);
+    return status(data);
   },
 
   async disconnect({ uid }) {
@@ -243,7 +281,9 @@ const actions = {
   async sync({ uid, body }) {
     const { athleteIds, workoutId } = body;
     let targets = [uid];
-    if (athleteIds !== undefined || workoutId !== undefined) {
+    // The athlete's own app also asks what was done, in case the webhook didn't get through
+    if (athleteIds === undefined && workoutId === undefined) await checkDone(uid);
+    else {
       if (!(await isAdmin(uid))) return false;
       if (workoutId !== undefined) {
         if (typeof workoutId !== 'string' || !ID_RE.test(workoutId)) return null;
@@ -253,7 +293,7 @@ const actions = {
         targets = [...new Set(athleteIds)];
       }
     }
-    const results = await syncAthletes(targets);
+    const results = await inTurns(targets, syncAthlete);
     return { synced: results.filter(Boolean).length };
   },
 };
@@ -261,6 +301,18 @@ const actions = {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const body = req.body || {};
+  if (Array.isArray(body.events)) {
+    const secret = process.env.INTERVALS_WEBHOOK_SECRET;
+    if (!secret || !intervals.isConfigured()) return res.status(404).json({ error: 'Not found' });
+    if (!sameText(body.secret, secret)) return res.status(401).json({ error: 'Invalid secret' });
+    try {
+      await activitiesChanged(body.events);
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('watch webhook error:', err?.message || 'unknown');
+      return res.status(502).json({ error: 'Try again' });
+    }
+  }
   const action = Object.hasOwn(actions, body.action) ? actions[body.action] : null;
   if (!action || typeof body.idToken !== 'string' || !body.idToken) return res.status(400).json({ error: 'Invalid request' });
 

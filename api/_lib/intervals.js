@@ -4,7 +4,10 @@
  */
 
 const HOST = () => process.env.INTERVALS_HOST || 'https://intervals.icu';
-const SCOPE = 'CALENDAR:WRITE,SETTINGS:READ';
+const REQUIRED = ['CALENDAR:WRITE', 'SETTINGS:READ'];
+// Optional: without it the workouts still go out, they are just not ticked off by themselves
+const ACTIVITIES = 'ACTIVITY:READ';
+const SCOPE = [...REQUIRED, ACTIVITIES].join(',');
 
 export const isConfigured = () =>
   !!(process.env.INTERVALS_CLIENT_ID && process.env.INTERVALS_CLIENT_SECRET && process.env.INTERVALS_REDIRECT_URI);
@@ -35,12 +38,14 @@ async function send(url, init, timeout) {
   }
 }
 
-/** What EZ asked for and the athlete left out. WRITE includes READ */
-const missingScopes = (granted) => {
-  if (typeof granted !== 'string') return [];
-  const given = new Set(granted.split(/[\s,]+/));
-  return SCOPE.split(',').filter((s) => !given.has(s) && !given.has(s.replace(':READ', ':WRITE')));
+/** WRITE includes READ */
+const has = (granted, scope) => {
+  const given = new Set(String(granted).split(/[\s,]+/));
+  return given.has(scope) || given.has(scope.replace(':READ', ':WRITE'));
 };
+
+/** What EZ can't do without and the athlete left out */
+const missingScopes = (granted) => (typeof granted === 'string' ? REQUIRED.filter((s) => !has(granted, s)) : []);
 
 /** The athlete took the access back, or the token was replaced */
 export class Unauthorized extends Error {}
@@ -53,7 +58,7 @@ export const authorizeUrl = (state) =>
     state,
   })}`;
 
-/** Returns the token and the permissions the athlete did not give */
+/** Returns the token, the needed permissions the athlete left out and whether activities may be read */
 export async function exchangeCode(code) {
   const res = await send(`${HOST()}/api/oauth/token`, {
     method: 'POST',
@@ -67,7 +72,7 @@ export async function exchangeCode(code) {
   if (!res.ok) throw new Unauthorized();
   const { access_token: token, scope } = await res.json();
   if (typeof token !== 'string' || !token) throw new Unauthorized();
-  return { token, missing: missingScopes(scope) };
+  return { token, missing: missingScopes(scope), activities: typeof scope === 'string' && has(scope, ACTIVITIES) };
 }
 
 async function call(token, path, method = 'GET', body) {
@@ -96,6 +101,7 @@ export async function getAccount(token) {
   const athlete = await (await call(token, '/athlete/0')).json();
   const lthrOf = (type) => (athlete.sportSettings || []).find((s) => (s.types || []).includes(type))?.lthr || null;
   return {
+    icuId: athlete.id ? String(athlete.id) : null,
     devices: Object.keys(BRANDS).filter((name) => athlete[BRANDS[name]] === true),
     lthr: { running: lthrOf('Run'), cycling: lthrOf('Ride'), swimming: lthrOf('Swim') },
   };
@@ -106,5 +112,13 @@ export const saveEvents = (token, events) =>
 
 export const deleteEvents = (token, externalIds) =>
   call(token, '/athlete/0/events/bulk-delete', 'PUT', externalIds.map((external_id) => ({ external_id })));
+
+const between = (oldest, newest) => new URLSearchParams({ oldest, newest });
+
+export const listActivities = async (token, oldest, newest) =>
+  (await call(token, `/athlete/0/activities?${between(oldest, newest)}`)).json();
+
+export const listEvents = async (token, oldest, newest) =>
+  (await call(token, `/athlete/0/events?${between(oldest, newest)}`)).json();
 
 export const revoke = (token) => call(token, '/disconnect-app', 'DELETE');

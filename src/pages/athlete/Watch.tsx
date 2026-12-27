@@ -93,7 +93,7 @@ const Watch = () => {
     w.missingRetry,
   ].filter(Boolean).join(" ");
   const view = ready
-    ? { title: w.readyTitle.replace("{{devices}}", status.devices.join(", ")), text: w.readyText }
+    ? { title: w.readyTitle.replace("{{devices}}", status.devices.join(", ")), text: status.marksDone ? `${w.readyText} ${w.readyDone}` : w.readyText }
     : waiting
       ? { title: w.waitingTitle, text: w.waitingText }
       : missing.length
@@ -152,6 +152,15 @@ const Watch = () => {
                   {status.expired || missing.length ? w.reconnect : w.connect}
                 </Button>
               )
+            )}
+            {status.connected && !status.marksDone && (
+              <Card className="space-y-3 px-5 py-4 text-center">
+                <p className="text-sm text-muted-foreground text-balance">{w.doneOffText}</p>
+                <Button size="lg" variant={waiting ? "outline" : "default"} className="w-full rounded-full" disabled={busy} onClick={connect}>
+                  {busy && <Loader2 className="size-4 animate-spin" />}
+                  {w.doneOffButton}
+                </Button>
+              </Card>
             )}
             {status.connected && (
               <Button variant="secondary" className="!h-12 w-full rounded-full !text-destructive-ink" onClick={() => setConfirmOff(true)}>

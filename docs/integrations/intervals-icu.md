@@ -3,12 +3,12 @@
 EZ writes the planned workouts to the athlete's own Intervals.icu calendar, and Intervals.icu passes the
 next 7 days on to Garmin, Coros, Suunto, Wahoo, Amazfit, Huawei or Zwift.
 
-- `api/watch.js`: connect, sync, disconnect. The token is in `watchConnections/{uid}`, closed to every client by the last rule of `firestore.rules`.
+- `api/watch.js`: connect, sync, disconnect, and the webhook that ticks done workouts off (`api/_lib/watchDone.js`). The token is in `watchConnections/{uid}`, closed to every client by the last rule of `firestore.rules`.
 - `src/utils/intervalsWorkout.ts`: workout → Intervals.icu text. After a change run `npm run bundle:watch`.
 - `src/services/watchService.ts`: the app side. `src/pages/athlete/Watch.tsx`: the athlete's page.
 - `scripts/intervals/test-send.ts`: sends one test workout of each sport to your own account.
 
-Without the three variables below the feature is off and nothing about watches shows in the app.
+Without the three variables below the feature is off and nothing about watches shows in the app.\nThe webhook also needs `INTERVALS_WEBHOOK_SECRET` (the secret on the app's management page, with\n`https://www.edgarzanin.com/api/watch` as its address).
 
 ## Turning it on
 
@@ -24,7 +24,7 @@ Without the three variables below the feature is off and nothing about watches s
 - **Website:** https://www.edgarzanin.com
 - **Privacy policy:** https://www.edgarzanin.com/privacy
 - **Redirect URI:** https://www.edgarzanin.com/athlete/watch
-- **Scopes:** `CALENDAR:WRITE`, `SETTINGS:READ`
+- **Scopes:** `CALENDAR:WRITE`, `SETTINGS:READ`, `ACTIVITY:READ` (optional for the athlete)
 
 > EZ Training Hub is the private coaching app of one endurance and strength coach, used by the athletes
 > they train. The coach plans running, cycling, swimming and strength workouts in EZ. With the

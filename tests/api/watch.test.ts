@@ -52,7 +52,10 @@ let calendar: Record<string, { name: string; description: string; start_date_loc
 let calls: string[] = [];
 let answer = 200;
 let duringSave: (() => Promise<unknown>) | null = null;
-let granted = "CALENDAR:WRITE,SETTINGS:READ";
+const ALL = "CALENDAR:WRITE,SETTINGS:READ,ACTIVITY:READ";
+let granted = ALL;
+let activities: Doc[] = [];
+let events: Doc[] = [];
 let limited = 0; // how many of the next calls get a 429
 let saveMs = 0;
 let inFlight = 0;
@@ -83,8 +86,10 @@ const fakeFetch = async (url: string, init: { method?: string; body?: unknown; h
     inFlight--;
   }
   if (path.endsWith("/bulk-delete")) for (const e of JSON.parse(init.body as string)) delete calendar[e.external_id];
+  if (path === "/api/v1/athlete/0/activities") return Response.json(activities);
+  if (path === "/api/v1/athlete/0/events") return Response.json(events);
   return Response.json(
-    path === "/api/v1/athlete/0" ? { icu_garmin_upload_workouts: true, sportSettings: [{ types: ["Run"], lthr: 170 }] } : {}
+    path === "/api/v1/athlete/0" ? { id: "i1", icu_garmin_upload_workouts: true, sportSettings: [{ types: ["Run"], lthr: 170 }] } : {}
   );
 };
 
@@ -125,7 +130,10 @@ beforeEach(async () => {
   calls = [];
   answer = 200;
   duringSave = null;
-  granted = "CALENDAR:WRITE,SETTINGS:READ";
+  granted = ALL;
+  activities = [];
+  events = [];
+  vi.stubEnv("INTERVALS_WEBHOOK_SECRET", "hook");
   limited = 0;
   saveMs = 0;
   inFlight = 0;
@@ -157,7 +165,7 @@ describe("api/watch", () => {
     plan("other", { athleteId: "bruno" });
     const { code, body } = await connect();
     expect(code).toBe(200);
-    expect(body).toEqual({ available: true, connected: true, expired: false, devices: ["Garmin"] });
+    expect(body).toEqual({ available: true, connected: true, expired: false, devices: ["Garmin"], marksDone: true });
     expect(Object.keys(calendar)).toEqual(["ez-a1"]);
     // 114–133 bpm of a 170 threshold
     expect(calendar["ez-a1"]).toMatchObject({ name: "Easy run", start_date_local: `${day(2)}T00:00:00`, description: "- Run 30m 67-78% LTHR intensity=active" });
@@ -183,7 +191,7 @@ describe("api/watch", () => {
     granted = scope;
     const { code, body } = await connect();
     expect(code).toBe(200);
-    expect(body).toEqual({ available: true, connected: false, expired: false, devices: [], missing });
+    expect(body).toEqual({ available: true, connected: false, expired: false, devices: [], marksDone: false, missing });
     expect(store["watchConnections/ana"]).toBeUndefined();
     expect(calls).toEqual(["POST /api/oauth/token", "DELETE /api/v1/disconnect-app"]);
   });
@@ -200,12 +208,13 @@ describe("api/watch", () => {
 
     plan("a2");
     limited = 2;
-    expect((await post({ idToken: "ana", action: "sync" })).body).toEqual({ synced: 1 });
+    const sync = () => post({ idToken: "coach", action: "sync", athleteIds: ["ana"] });
+    expect((await sync()).body).toEqual({ synced: 1 });
     expect(calendar["ez-a2"]).toBeDefined();
 
     plan("a3");
     limited = 4; // the call and its 3 retries
-    expect((await post({ idToken: "ana", action: "sync" })).body).toEqual({ synced: 0 });
+    expect((await sync()).body).toEqual({ synced: 0 });
     expect(store["watchConnections/ana"]).toMatchObject({ leaseUntil: 0 });
     expect(store["watchConnections/ana"].expired).toBeUndefined();
   });
@@ -298,5 +307,92 @@ describe("api/watch", () => {
     answer = 500;
     expect((await post({ idToken: "ana", action: "disconnect" })).code).toBe(200);
     expect(store["watchConnections/ana"]).toBeUndefined();
+  });
+
+  // ─── What the athlete did comes back ──────────────────────────────────────────
+  const recorded = (over: Doc = {}) => ({
+    id: "act1",
+    paired_event_id: 5,
+    start_date: `${day(0)}T10:00:00Z`,
+    start_date_local: `${day(0)}T07:00:00`,
+    moving_time: 1800,
+    elapsed_time: 1900,
+    distance: 5000,
+    average_heartrate: 150,
+    device_name: "Garmin Forerunner",
+    ...over,
+  });
+  const onWatch = async (assignment: Doc = {}) => {
+    plan("a1", { scheduledDay: day(0), ...assignment });
+    await connect();
+    activities = [recorded()];
+    events = [{ id: 5, external_id: "ez-a1" }];
+  };
+  const webhook = (secret = "hook", athlete = "i1") => post({ secret, events: [{ athlete_id: athlete, type: "ACTIVITY_ANALYZED" }] });
+
+  it("ticks a workout off when the watch brings it back", async () => {
+    await onWatch();
+    expect((await webhook()).code).toBe(200);
+    expect(store["workoutAssignments/a1"]).toMatchObject({
+      completedAt: new Date(`${day(0)}T10:31:40Z`),
+      skipped: false,
+      activityData: { elapsedTime: 1800, distance: 5, avgPace: 360, avgHeartRate: 150, device: "Garmin Forerunner" },
+    });
+  });
+
+  it("also when the athlete opens the app, but not for the coach's plan changes", async () => {
+    await onWatch();
+    await post({ idToken: "coach", action: "sync", athleteIds: ["ana"] });
+    expect(store["workoutAssignments/a1"].completedAt).toBeNull();
+    await post({ idToken: "ana", action: "sync" });
+    expect(store["workoutAssignments/a1"].completedAt).toBeInstanceOf(Date);
+  });
+
+  it("does it once: a reset stays reset, and what was ticked off by hand stays as typed", async () => {
+    await onWatch();
+    await webhook();
+    store["workoutAssignments/a1"] = { ...store["workoutAssignments/a1"], completedAt: null, activityData: null };
+    await webhook();
+    expect(store["workoutAssignments/a1"].completedAt).toBeNull();
+
+    plan("a1", { scheduledDay: day(0), completedAt: "by hand", activityData: { distance: 9 } });
+    activities = [recorded({ id: "act2" })];
+    await webhook();
+    expect(store["workoutAssignments/a1"]).toMatchObject({ completedAt: "by hand", activityData: { distance: 9 } });
+  });
+
+  it("touches nothing of somebody else, without the secret, or for an unpaired activity", async () => {
+    await onWatch();
+    expect((await webhook("guess")).code).toBe(401);
+    await webhook("hook", "i2");
+    activities = [recorded({ paired_event_id: null })];
+    await webhook();
+    store["workoutAssignments/b1"] = { athleteId: "bruno", workoutId: "w1", scheduledDay: day(0), completedAt: null };
+    events = [{ id: 5, external_id: "ez-b1" }];
+    activities = [recorded()];
+    await webhook();
+    expect(store["workoutAssignments/a1"].completedAt).toBeNull();
+    expect(store["workoutAssignments/b1"].completedAt).toBeNull();
+
+    vi.stubEnv("INTERVALS_WEBHOOK_SECRET", "");
+    expect((await webhook("")).code).toBe(404);
+  });
+
+  it("still sends the workouts when the athlete keeps the activities to themselves", async () => {
+    granted = "CALENDAR:WRITE,SETTINGS:READ";
+    plan("a1");
+    expect((await connect()).body).toMatchObject({ connected: true, marksDone: false });
+    expect(calendar["ez-a1"]).toBeDefined();
+    await post({ idToken: "ana", action: "sync" });
+    expect(calls).not.toContain("GET /api/v1/athlete/0/activities");
+  });
+
+  it("reads each sport in its own units", async () => {
+    // @ts-expect-error plain JS function
+    const { resultOf } = await import("../../api/_lib/watchDone.js");
+    const activity = { moving_time: 1200, distance: 1000, icu_average_watts: 210 };
+    expect(resultOf(activity, "swimming")).toEqual({ elapsedTime: 1200, distance: 1000, avgPace: 120 });
+    expect(resultOf(activity, "cycling")).toEqual({ elapsedTime: 1200, distance: 1, avgSpeed: 3, avgPower: 210 });
+    expect(resultOf(activity, "strength")).toEqual({ elapsedTime: 1200 });
   });
 });
