@@ -52,13 +52,24 @@ let calendar: Record<string, { name: string; description: string; start_date_loc
 let calls: string[] = [];
 let answer = 200;
 let duringSave: (() => Promise<unknown>) | null = null;
+let granted = "CALENDAR:WRITE,SETTINGS:READ";
+let limited = 0; // how many of the next calls get a 429
+let saveMs = 0;
+let inFlight = 0;
+let mostInFlight = 0;
+let times: number[] = [];
 
 const fakeFetch = async (url: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) => {
   const path = new URL(url).pathname;
   calls.push(`${init.method ?? "GET"} ${path}`);
+  times.push(Date.now());
+  if (limited > 0) {
+    limited--;
+    return new Response("", { status: 429, headers: { "retry-after": "0" } });
+  }
   if (path === "/api/oauth/token") {
     const code = (init.body as URLSearchParams).get("code");
-    return code === "good" ? Response.json({ access_token: "secret-token" }) : new Response("", { status: 400 });
+    return code === "good" ? Response.json({ access_token: "secret-token", scope: granted }) : new Response("", { status: 400 });
   }
   if (answer !== 200) return new Response("", { status: answer });
   expect(init.headers?.Authorization).toBe("Bearer secret-token");
@@ -67,6 +78,9 @@ const fakeFetch = async (url: string, init: { method?: string; body?: unknown; h
     const hook = duringSave;
     duringSave = null;
     await hook?.();
+    mostInFlight = Math.max(mostInFlight, ++inFlight);
+    await new Promise((resolve) => setTimeout(resolve, saveMs));
+    inFlight--;
   }
   if (path.endsWith("/bulk-delete")) for (const e of JSON.parse(init.body as string)) delete calendar[e.external_id];
   return Response.json(
@@ -111,6 +125,12 @@ beforeEach(async () => {
   calls = [];
   answer = 200;
   duringSave = null;
+  granted = "CALENDAR:WRITE,SETTINGS:READ";
+  limited = 0;
+  saveMs = 0;
+  inFlight = 0;
+  mostInFlight = 0;
+  times = [];
   // @ts-expect-error plain JS function
   handler = (await import("../../api/watch.js")).default;
 });
@@ -153,6 +173,55 @@ describe("api/watch", () => {
     expect(store["watchConnections/ana"]).toBeUndefined();
     expect(store["watchConnections/bruno"]).toBeUndefined();
   });
+
+  it.each([
+    ["SETTINGS:READ", ["CALENDAR:WRITE"]],
+    ["CALENDAR:WRITE", ["SETTINGS:READ"]],
+    ["CALENDAR:READ,SETTINGS:READ", ["CALENDAR:WRITE"]],
+  ])("keeps nothing when the athlete only gave %s", async (scope, missing) => {
+    plan("a1");
+    granted = scope;
+    const { code, body } = await connect();
+    expect(code).toBe(200);
+    expect(body).toEqual({ available: true, connected: false, expired: false, devices: [], missing });
+    expect(store["watchConnections/ana"]).toBeUndefined();
+    expect(calls).toEqual(["POST /api/oauth/token", "DELETE /api/v1/disconnect-app"]);
+  });
+
+  it("accepts a WRITE where it asked to READ", async () => {
+    granted = "CALENDAR:WRITE,SETTINGS:WRITE";
+    expect((await connect()).body).toMatchObject({ connected: true });
+  });
+
+  it("tries again after a 429, and leaves it for later when it goes on", async () => {
+    plan("a1");
+    limited = 1; // the token exchange
+    expect((await connect()).body).toMatchObject({ connected: true });
+
+    plan("a2");
+    limited = 2;
+    expect((await post({ idToken: "ana", action: "sync" })).body).toEqual({ synced: 1 });
+    expect(calendar["ez-a2"]).toBeDefined();
+
+    plan("a3");
+    limited = 4; // the call and its 3 retries
+    expect((await post({ idToken: "ana", action: "sync" })).body).toEqual({ synced: 0 });
+    expect(store["watchConnections/ana"]).toMatchObject({ leaseUntil: 0 });
+    expect(store["watchConnections/ana"].expired).toBeUndefined();
+  });
+
+  it("syncs many athletes a few at a time, under 10 calls a second", async () => {
+    const athletes = Array.from({ length: 12 }, (_, i) => `athlete${i}`);
+    for (const uid of athletes) {
+      store[`watchConnections/${uid}`] = { token: "secret-token", lthr: {}, accountAt: Date.now(), sent: {} };
+      plan(`a-${uid}`, { athleteId: uid });
+    }
+    saveMs = 700;
+    expect((await post({ idToken: "coach", action: "sync", athleteIds: athletes })).body).toEqual({ synced: 12 });
+    expect(mostInFlight).toBeLessThanOrEqual(4);
+    expect(times).toHaveLength(12);
+    for (let i = 10; i < times.length; i++) expect(times[i] - times[i - 10]).toBeGreaterThanOrEqual(1000);
+  }, 15000);
 
   it("follows the coach: new, moved, edited and deleted workouts, and nothing when nothing changed", async () => {
     plan("a1");

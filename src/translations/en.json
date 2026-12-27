@@ -544,6 +544,12 @@
     "openIntervals": "Open Intervals.icu",
     "readyTitle": "{{devices}} connected",
     "readyText": "Workouts of the next 7 days go to your watch by themselves. Sync it before you head out.",
+    "deniedTitle": "You did not allow EZ",
+    "deniedText": "Without your permission, workouts can't reach your watch. When you want to, tap Connect and allow it.",
+    "missingTitle": "A permission is missing",
+    "missingCalendar": "Without access to your calendar, EZ can't add your workouts.",
+    "missingSettings": "Without access to your settings, EZ can't set your heart rate targets or see your watch.",
+    "missingRetry": "Connect again and leave everything ticked.",
     "expiredTitle": "The connection stopped",
     "expiredText": "EZ can no longer reach your Intervals.icu account.",
     "disconnect": "Disconnect",
@@ -2092,7 +2098,7 @@
       {
         "title": "Legal basis",
         "body": [
-          "We use your data to deliver the coaching service you signed up for, with your consent (usage analytics and notifications) and to keep the service secure. [CONFIRM THE LEGAL BASES AND APPLICABLE LAWS WITH LEGAL ADVICE.]"
+          "We use your data to deliver the coaching service you signed up for, with your consent (usage analytics, notifications and the watch connection) and to keep the service secure. [CONFIRM THE LEGAL BASES AND APPLICABLE LAWS WITH LEGAL ADVICE.]"
         ]
       },
       {
@@ -2100,7 +2106,17 @@
         "body": [
           "We don't sell your data. We use providers that process data on our behalf:",
           "Google Firebase (sign-in, database, photo storage and notifications); Google Analytics (only if you accept); Vercel (site hosting); Cloudinary (post images); YouTube (videos on the site, which only load when you press play).",
-          "These providers may store data outside your country. [CONFIRM STORAGE LOCATIONS AND TRANSFER SAFEGUARDS.]"
+          "These providers may store data outside your country. The app's database (Google Firebase) and server functions (Vercel) are in the United States. [CONFIRM THE TRANSFER SAFEGUARDS WITH LEGAL ADVICE.]"
+        ]
+      },
+      {
+        "title": "Watch and Intervals.icu",
+        "body": [
+          "Connecting your watch is optional and uses Intervals.icu, a third-party service with its own account and privacy policy. If you don't connect, EZ sends nothing there and reads nothing from it.",
+          "We send your planned workouts to your Intervals.icu calendar: date, name, sport and steps, with pace, power or heart rate targets worked out from your zones and, for strength workouts, the exercises, reps and loads.",
+          "We read your threshold heart rate and which watch brands are switched on. We keep those two, the access key to your account and a record of the workouts sent.",
+          "Intervals.icu passes the workouts on to the watch brand you link there, such as Garmin, Coros or Suunto.",
+          "You can disconnect at any time on the Watch screen in the app. EZ deletes the access key and asks Intervals.icu to remove the workouts from today onwards; earlier days stay there. Deleting your EZ account also disconnects. You can also remove the access in your Intervals.icu settings."
         ]
       },
       {

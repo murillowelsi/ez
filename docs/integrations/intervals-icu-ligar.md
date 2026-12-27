@@ -18,7 +18,7 @@ vão sozinhos para o calendário do Intervals.icu e, de lá, para o relógio.
 |---|---|
 | Aprovação do app no Intervals.icu | Informada pelo Murillo em 2026-12-27. Falta conferir na página do app |
 | Código (servidor, tela do atleta, textos PT/EN) | Pronto, em `main` |
-| Testes | 28 passam em `watch`, `intervalsWorkout` e `user-account`. O typecheck não mostrou erros |
+| Testes | 34 passam em `watch`, `intervalsWorkout` e `user-account`. O typecheck não mostrou erros |
 | Chaves `INTERVALS_*` no Vercel (Production) | **Não existem ainda** |
 | Política de privacidade | **Rascunho**, com campos entre colchetes e sem citar o Intervals.icu |
 | Teste com conta e relógio reais | Sem registro no repositório |
@@ -64,22 +64,23 @@ Seção `privacy` de `src/translations/pt.json` e `en.json`:
 
 - [ ] Preencher os campos entre colchetes (responsável, contato, prazos, bases legais). Só o Murillo e o
       Edgar têm essas respostas; não inventar.
-- [ ] Citar o Intervals.icu: o EZ envia os treinos planejados e lê a frequência cardíaca de limiar e
+- [x] Citar o Intervals.icu (rascunho escrito em 2026-12-27, por revisar): o EZ envia os treinos planejados e lê a frequência cardíaca de limiar e
       quais relógios estão ligados. Só acontece se o atleta conectar, e ele pode desconectar.
 - [ ] Revisão do Murillo e do Edgar, se possível com assessoria jurídica.
 
 ### 4. Corrigir no código antes de ligar
 
-Pontos vistos na leitura do código, ainda não reproduzidos:
+Corrigido no código em 2026-12-27. Falta publicar e conferir com uma conta real.
 
-- [ ] **Permissão parcial.** O atleta escolhe quais permissões dar. `exchangeCode` ignora o campo `scope`
+- [x] **Permissão parcial.** O atleta escolhe quais permissões dar. `exchangeCode` ignora o campo `scope`
       da resposta. Sem `CALENDAR:WRITE`, a conexão pode ser salva e falhar no envio. Conferir o `scope` e
       explicar o que faltou.
-- [ ] **Atleta recusou.** O Intervals.icu volta com `?error=access_denied`. A tela ignora e não avisa.
-- [ ] **Muitos atletas de uma vez.** `sync` roda até 100 atletas em paralelo, e o limite informado no
+- [x] **Atleta recusou.** O Intervals.icu volta com `?error=access_denied`. A tela ignora e não avisa.
+- [x] **Muitos atletas de uma vez.** `sync` roda até 100 atletas em paralelo, e o limite informado no
       fórum é de cerca de 10 chamadas por segundo por IP. Pôr uma fila pequena e tratar a resposta 429.
       Hoje, o que falha só é reenviado numa próxima sincronização, como quando o atleta abre o app.
-- [ ] Testes para os três casos em `tests/api/watch.test.ts`.
+- [x] Testes em `tests/api/watch.test.ts` para a permissão parcial e o limite de chamadas. A recusa só existe na
+      tela: foi conferida no navegador com o servidor simulado, sem teste automático.
 
 ### 5. Testar de verdade, com uma conta do próprio Murillo
 

@@ -9,6 +9,39 @@ const SCOPE = 'CALENDAR:WRITE,SETTINGS:READ';
 export const isConfigured = () =>
   !!(process.env.INTERVALS_CLIENT_ID && process.env.INTERVALS_CLIENT_SECRET && process.env.INTERVALS_REDIRECT_URI);
 
+// Intervals.icu allows about 10 calls a second per IP: the calls of this instance queue up under that
+const GAP_MS = 125;
+const RETRIES = 3;
+const MAX_WAIT_MS = 10000;
+let nextAt = 0;
+
+const turn = () => {
+  const now = Date.now();
+  const at = Math.max(now, nextAt);
+  nextAt = at + GAP_MS;
+  return new Promise((resolve) => setTimeout(resolve, at - now));
+};
+
+/** fetch, in turn. A 429 holds the whole queue back and is tried again */
+async function send(url, init, timeout) {
+  for (let attempt = 0; ; attempt++) {
+    await turn();
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) });
+    if (res.status !== 429 || attempt === RETRIES) return res;
+    const after = res.headers.get('retry-after');
+    const wait = /^\d+$/.test(after) ? after * 1000 : 1000 * 2 ** attempt;
+    if (wait > MAX_WAIT_MS) return res;
+    nextAt = Math.max(nextAt, Date.now() + wait);
+  }
+}
+
+/** What EZ asked for and the athlete left out. WRITE includes READ */
+const missingScopes = (granted) => {
+  if (typeof granted !== 'string') return [];
+  const given = new Set(granted.split(/[\s,]+/));
+  return SCOPE.split(',').filter((s) => !given.has(s) && !given.has(s.replace(':READ', ':WRITE')));
+};
+
 /** The athlete took the access back, or the token was replaced */
 export class Unauthorized extends Error {}
 
@@ -20,29 +53,29 @@ export const authorizeUrl = (state) =>
     state,
   })}`;
 
+/** Returns the token and the permissions the athlete did not give */
 export async function exchangeCode(code) {
-  const res = await fetch(`${HOST()}/api/oauth/token`, {
+  const res = await send(`${HOST()}/api/oauth/token`, {
     method: 'POST',
     body: new URLSearchParams({
       client_id: process.env.INTERVALS_CLIENT_ID,
       client_secret: process.env.INTERVALS_CLIENT_SECRET,
       code,
     }),
-    signal: AbortSignal.timeout(15000),
-  });
+  }, 15000);
+  if (res.status === 429) throw new Error('intervals 429');
   if (!res.ok) throw new Unauthorized();
-  const { access_token: token } = await res.json();
+  const { access_token: token, scope } = await res.json();
   if (typeof token !== 'string' || !token) throw new Unauthorized();
-  return token;
+  return { token, missing: missingScopes(scope) };
 }
 
 async function call(token, path, method = 'GET', body) {
-  const res = await fetch(`${HOST()}/api/v1${path}`, {
+  const res = await send(`${HOST()}/api/v1${path}`, {
     method,
     headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body && JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
-  });
+  }, 20000);
   if (res.status === 401 || res.status === 403) throw new Unauthorized();
   if (!res.ok) throw new Error(`intervals ${res.status}`);
   return res;

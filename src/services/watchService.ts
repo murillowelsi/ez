@@ -10,6 +10,8 @@ export interface WatchStatus {
   expired: boolean;
   /** Brands that get the planned workouts */
   devices: string[];
+  /** Only in the answer to "finish": permissions the athlete left out, so nothing was connected */
+  missing?: string[];
 }
 
 const MAX_ATHLETES = 100; // same limit as api/watch.js

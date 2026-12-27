@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/watch.js": { "maxDuration": 60 }
+  },
   "rewrites": [
     {
       "source": "/diario",

@@ -544,6 +544,12 @@
     "openIntervals": "Abrir o Intervals.icu",
     "readyTitle": "{{devices}} conectado",
     "readyText": "Os treinos dos próximos 7 dias vão sozinhos para o relógio. Sincronize antes de sair.",
+    "deniedTitle": "Você não autorizou o EZ",
+    "deniedText": "Sem a sua permissão, os treinos não vão para o relógio. Quando quiser, toque em Conectar e autorize.",
+    "missingTitle": "Faltou uma permissão",
+    "missingCalendar": "Sem acesso ao seu calendário, o EZ não consegue colocar os treinos.",
+    "missingSettings": "Sem acesso às configurações, o EZ não consegue ajustar sua frequência cardíaca nem ver o seu relógio.",
+    "missingRetry": "Conecte de novo e deixe tudo marcado.",
     "expiredTitle": "A conexão parou",
     "expiredText": "O EZ não consegue mais acessar sua conta do Intervals.icu.",
     "disconnect": "Desconectar",
@@ -2092,7 +2098,7 @@
       {
         "title": "Base legal",
         "body": [
-          "Usamos os seus dados para cumprir o serviço de acompanhamento que você contratou, com o seu consentimento (análise de uso e notificações) e para a segurança do serviço. [CONFIRMAR AS BASES LEGAIS E AS LEIS APLICÁVEIS COM ASSESSORIA JURÍDICA.]"
+          "Usamos os seus dados para cumprir o serviço de acompanhamento que você contratou, com o seu consentimento (análise de uso, notificações e conexão do relógio) e para a segurança do serviço. [CONFIRMAR AS BASES LEGAIS E AS LEIS APLICÁVEIS COM ASSESSORIA JURÍDICA.]"
         ]
       },
       {
@@ -2100,7 +2106,17 @@
         "body": [
           "Não vendemos os seus dados. Usamos fornecedores que processam dados em nosso nome:",
           "Google Firebase (login, banco de dados, armazenamento de fotos e notificações); Google Analytics (só com o seu aceite); Vercel (hospedagem do site); Cloudinary (imagens de publicações); YouTube (vídeos no site, que só carregam quando você toca em reproduzir).",
-          "Esses fornecedores podem guardar dados fora do seu país. [CONFIRMAR LOCAL DE ARMAZENAMENTO E GARANTIAS DE TRANSFERÊNCIA.]"
+          "Esses fornecedores podem guardar dados fora do seu país. O banco de dados do app (Google Firebase) e as funções do servidor (Vercel) ficam nos Estados Unidos. [CONFIRMAR AS GARANTIAS DE TRANSFERÊNCIA COM ASSESSORIA JURÍDICA.]"
+        ]
+      },
+      {
+        "title": "Relógio e Intervals.icu",
+        "body": [
+          "Conectar o relógio é opcional e usa o Intervals.icu, um serviço de terceiros, com conta e política de privacidade próprias. Se você não conectar, o EZ não envia nem lê nada lá.",
+          "Enviamos para o seu calendário no Intervals.icu os treinos planejados: data, nome, esporte e etapas, com as metas de ritmo, potência ou frequência cardíaca calculadas a partir das suas zonas e, nos treinos de força, os exercícios, repetições e cargas.",
+          "Lemos a sua frequência cardíaca de limiar e quais marcas de relógio estão ligadas. Guardamos essas duas informações, a chave de acesso à sua conta e o registro dos treinos enviados.",
+          "O Intervals.icu repassa os treinos para a marca do relógio que você ligar lá, como Garmin, Coros ou Suunto.",
+          "Você pode desconectar a qualquer momento na tela Relógio do app. O EZ apaga a chave de acesso e pede ao Intervals.icu que retire os treinos de hoje em diante; os de dias anteriores continuam lá. Excluir a sua conta no EZ também desconecta. Você também pode retirar o acesso nas configurações do Intervals.icu."
         ]
       },
       {

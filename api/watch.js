@@ -5,6 +5,7 @@
  *   { idToken, action: "status" }              → { available, connected, expired, devices }
  *   { idToken, action: "start" }               → { url } to authorise EZ on Intervals.icu
  *   { idToken, action: "finish", code, state } → connects and sends what is planned
+ *       If the athlete left a permission out, nothing is kept and `missing` names it
  *   { idToken, action: "disconnect" }          → takes the planned workouts back and forgets the token
  *   { idToken, action: "sync", athleteIds?, workoutId? }
  *       An athlete syncs only themselves. The coach names the athletes, or a workout that changed.
@@ -39,6 +40,7 @@ const db = getFirestore();
 const adminAuth = getAuth();
 
 const MAX_ATHLETES = 100;
+const PARALLEL_SYNCS = 4;
 const DAY = 86400000;
 const AHEAD_DAYS = 90;
 const LEASE_MS = 55 * 1000;
@@ -166,6 +168,20 @@ async function syncAthlete(uid) {
   }
 }
 
+/** A few athletes at a time, so each one's lease only starts when their turn comes */
+async function syncAthletes(uids) {
+  const results = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < uids.length) {
+      const i = next++;
+      results[i] = await syncAthlete(uids[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PARALLEL_SYNCS, uids.length) }, worker));
+  return results;
+}
+
 const isDay = (a, from) => typeof a.scheduledDay === 'string' && a.scheduledDay >= from;
 
 async function athletesOfWorkout(workoutId) {
@@ -207,7 +223,12 @@ const actions = {
 
   async finish({ uid, body }) {
     if (typeof body.code !== 'string' || !stateBelongsTo(body.state, uid)) return null;
-    const token = await intervals.exchangeCode(body.code);
+    const { token, missing } = await intervals.exchangeCode(body.code);
+    if (missing.length) {
+      // EZ can't work with part of it, so it keeps none; the next try asks for all again
+      await intervals.revoke(token).catch(() => {});
+      return { ...status(null), missing };
+    }
     const account = await intervals.getAccount(token);
     await connectionRef(uid).set({ token, ...account, accountAt: Date.now(), sent: {}, connectedAt: FieldValue.serverTimestamp() });
     await syncAthlete(uid);
@@ -232,7 +253,7 @@ const actions = {
         targets = [...new Set(athleteIds)];
       }
     }
-    const results = await Promise.all(targets.map(syncAthlete));
+    const results = await syncAthletes(targets);
     return { synced: results.filter(Boolean).length };
   },
 };

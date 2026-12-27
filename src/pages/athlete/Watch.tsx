@@ -26,7 +26,8 @@ const Watch = () => {
   const [failed, setFailed] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
   // Read once: the code works a single time, so it leaves the address right away
-  const [answer] = useState(() => ({ code: params.get("code"), state: params.get("state") }));
+  const [answer] = useState(() => ({ code: params.get("code"), state: params.get("state"), error: params.get("error") }));
+  const [missing, setMissing] = useState<string[]>([]);
   const [finishing, setFinishing] = useState(!!(answer.code && answer.state));
   const started = useRef(false);
 
@@ -37,12 +38,16 @@ const Watch = () => {
     if (location.search) navigate(location.pathname, { replace: true });
     if (answer.code && answer.state) {
       finishWatchConnection(answer.code, answer.state)
+        .then((result) => setMissing(result.missing ?? []))
         .catch(() => {
           toast({ title: w.connectFailed, variant: "destructive" });
           return load();
         })
         .finally(() => setFinishing(false));
-    } else void load();
+    } else {
+      if (answer.error && answer.error !== "access_denied") toast({ title: w.connectFailed, variant: "destructive" });
+      void load();
+    }
   }, [answer, location, navigate, toast, w]);
 
   // Back from turning the watch on at Intervals.icu
@@ -79,16 +84,25 @@ const Watch = () => {
   };
 
   // Opened from Intervals.icu there is nothing of the app to go back to
-  const goBack = () => (location.key === "default" || answer.code ? navigate("/athlete") : navigate(-1));
+  const goBack = () => (location.key === "default" || answer.code || answer.error ? navigate("/athlete") : navigate(-1));
 
   const ready = !!status?.connected && !waiting;
+  const missingText = [
+    missing.includes("CALENDAR:WRITE") && w.missingCalendar,
+    missing.includes("SETTINGS:READ") && w.missingSettings,
+    w.missingRetry,
+  ].filter(Boolean).join(" ");
   const view = ready
     ? { title: w.readyTitle.replace("{{devices}}", status.devices.join(", ")), text: w.readyText }
     : waiting
       ? { title: w.waitingTitle, text: w.waitingText }
-      : status?.expired
-        ? { title: w.expiredTitle, text: w.expiredText }
-        : { title: w.introTitle, text: w.introText };
+      : missing.length
+        ? { title: w.missingTitle, text: missingText }
+        : answer.error === "access_denied"
+          ? { title: w.deniedTitle, text: w.deniedText }
+          : status?.expired
+            ? { title: w.expiredTitle, text: w.expiredText }
+            : { title: w.introTitle, text: w.introText };
   const Mark = ready ? CircleCheck : WatchIcon;
   const steps = ready ? null : waiting ? w.waitingSteps : w.introSteps;
 
@@ -135,7 +149,7 @@ const Watch = () => {
               !ready && (
                 <Button className="!h-12 w-full rounded-full" disabled={busy} onClick={connect}>
                   {busy && <Loader2 className="size-4 animate-spin" />}
-                  {status.expired ? w.reconnect : w.connect}
+                  {status.expired || missing.length ? w.reconnect : w.connect}
                 </Button>
               )
             )}
