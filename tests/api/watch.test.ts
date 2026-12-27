@@ -378,6 +378,38 @@ describe("api/watch", () => {
     expect((await webhook("")).code).toBe(404);
   });
 
+  const planned = () => ({ id: 5, external_id: "ez-a1", name: "Run 5 min", type: "Run", start_date_local: `${day(0)}T00:00:00` });
+  const cutShort = (over: Doc = {}) => recorded({ paired_event_id: null, name: "Run 5 min", type: "Run", moving_time: 13, elapsed_time: 13, distance: 0, ...over });
+
+  it("also takes a start cut short, which Intervals.icu does not pair", async () => {
+    await onWatch();
+    events = [planned()];
+    for (const other of [{ name: "Morning run" }, { type: "Ride" }, { start_date_local: `${day(-1)}T07:00:00` }]) {
+      activities = [cutShort(other)];
+      await webhook();
+    }
+    expect(store["workoutAssignments/a1"].completedAt).toBeNull();
+
+    activities = [cutShort()];
+    await webhook();
+    expect(store["workoutAssignments/a1"].activityData).toMatchObject({ elapsedTime: 13 });
+  });
+
+  it("lets the full run take over from a false start, unless the athlete changed it", async () => {
+    await onWatch();
+    events = [planned()];
+    activities = [cutShort()];
+    await webhook();
+    activities = [cutShort(), recorded({ id: "act2" })];
+    await webhook();
+    expect(store["workoutAssignments/a1"].activityData).toMatchObject({ elapsedTime: 1800, distance: 5 });
+
+    store["workoutAssignments/a1"].activityData = { elapsedTime: 1800, distance: 6 };
+    activities = [recorded({ id: "act3", moving_time: 2000 })];
+    await webhook();
+    expect(store["workoutAssignments/a1"].activityData).toEqual({ elapsedTime: 1800, distance: 6 });
+  });
+
   it("still sends the workouts when the athlete keeps the activities to themselves", async () => {
     granted = "CALENDAR:WRITE,SETTINGS:READ";
     plan("a1");

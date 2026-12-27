@@ -1,6 +1,6 @@
 /**
- * Ticks off in EZ what the athlete recorded: Intervals.icu pairs an activity with the planned event,
- * and the event carries our assignment id. Only paired activities are used.
+ * Ticks off in EZ what the athlete recorded. The planned event carries our assignment id; the activity
+ * reaches it through Intervals.icu's pairing or, without one, through the name the watch gave it.
  */
 import { FieldValue } from 'firebase-admin/firestore';
 import * as intervals from './intervals.js';
@@ -29,6 +29,13 @@ export function resultOf(activity, type) {
   return clean(base);
 }
 
+const lasted = (activity) => activity.moving_time || activity.elapsed_time || 0;
+const dayOf = (item) => String(item.start_date_local || '').slice(0, 10);
+
+/** Intervals.icu pairs only what comes close to the plan. One cut short still has the workout's name */
+const startedFrom = (activity, event) =>
+  !!activity.name && activity.name === event.name && activity.type === event.type && dayOf(activity) === dayOf(event);
+
 /** Once per activity, so a workout the athlete resets afterwards stays reset */
 const complete = (db, uid, assignmentId, activity, oldest) =>
   db.runTransaction(async (tx) => {
@@ -37,17 +44,26 @@ const complete = (db, uid, assignmentId, activity, oldest) =>
     const assignment = (await tx.get(ref)).data();
     const data = (await tx.get(connection)).data();
     if (!data?.token || assignment?.athleteId !== uid) return false;
-    if (data.imported?.[assignmentId]?.activity === activity.id) return false;
+    const before = data.imported?.[assignmentId];
+    if (before?.activity === activity.id) return false;
     const workout = (await tx.get(db.collection('workouts').doc(assignment.workoutId))).data();
 
+    // What the athlete typed stays. A longer recording only takes over from what the watch itself wrote
+    const untouched = ['elapsedTime', 'distance'].every((k) => assignment.activityData?.[k] === before?.wrote?.[k]);
+    const replaces = !!before?.wrote && untouched && lasted(activity) > (before.wrote.elapsedTime || 0);
+    const write = !assignment.completedAt || replaces;
+
+    const result = resultOf(activity, workout?.type);
     const recent = Object.entries(data.imported || {}).filter(([, i]) => i.day >= oldest);
-    const day = String(activity.start_date_local || '').slice(0, 10) || dayString(Date.now());
-    tx.update(connection, { imported: { ...Object.fromEntries(recent), [assignmentId]: { activity: activity.id, day } } });
-    // Ticked off by hand: what the athlete typed stays
-    if (assignment.completedAt) return false;
+    const record = {
+      activity: activity.id,
+      day: dayOf(activity) || dayString(Date.now()),
+      ...(write ? { wrote: clean({ elapsedTime: result.elapsedTime, distance: result.distance }) } : {}),
+    };
+    tx.update(connection, { imported: { ...Object.fromEntries(recent), [assignmentId]: record } });
+    if (!write) return false;
 
     const start = Date.parse(activity.start_date);
-    const result = resultOf(activity, workout?.type);
     tx.update(ref, {
       completedAt: Number.isNaN(start) ? FieldValue.serverTimestamp() : new Date(start + (activity.elapsed_time || 0) * 1000),
       skipped: false,
@@ -63,17 +79,22 @@ export async function markDone(db, uid, { token, activities: allowed }) {
   if (!allowed) return 0;
   const oldest = dayString(Date.now() - BACK_DAYS * DAY);
   const newest = dayString(Date.now() + 2 * DAY);
-  const paired = (await intervals.listActivities(token, oldest, newest)).filter((a) => a.paired_event_id);
-  if (!paired.length) return 0;
+  const activities = await intervals.listActivities(token, oldest, newest);
+  if (!activities.length) return 0;
 
-  const events = await intervals.listEvents(token, oldest, newest);
-  const assignmentOf = new Map(
-    events.filter((e) => String(e.external_id || '').startsWith(PREFIX)).map((e) => [e.id, e.external_id.slice(PREFIX.length)])
-  );
+  const ours = (await intervals.listEvents(token, oldest, newest)).filter((e) => String(e.external_id || '').startsWith(PREFIX));
+  // One activity per workout: the longest
+  const found = new Map();
+  for (const activity of activities) {
+    const event = ours.find((e) => (activity.paired_event_id ? e.id === activity.paired_event_id : startedFrom(activity, e)));
+    const id = event?.external_id.slice(PREFIX.length);
+    if (!id || !ID_RE.test(id)) continue;
+    if (!found.has(id) || lasted(activity) > lasted(found.get(id))) found.set(id, activity);
+  }
+
   let marked = 0;
-  for (const activity of paired) {
-    const id = assignmentOf.get(activity.paired_event_id);
-    if (id && ID_RE.test(id) && (await complete(db, uid, id, activity, oldest))) marked++;
+  for (const [id, activity] of found) {
+    if (await complete(db, uid, id, activity, oldest)) marked++;
   }
   return marked;
 }

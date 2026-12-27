@@ -128,8 +128,12 @@ enviados e as conexões salvas continuam. Para limpar tudo, os atletas desconect
 ## Marcar como feito (pronto no código, falta ligar)
 
 Quando o atleta termina no relógio, o EZ marca o treino como feito para ele e para o coach, com tempo,
-distância, frequência cardíaca e o nome do aparelho. Só atividades que o Intervals.icu liga a um treino
-planejado. O que o atleta já marcou à mão não muda.
+distância, frequência cardíaca e o nome do aparelho. Vale para a atividade que o Intervals.icu liga ao
+treino planejado e também para a iniciada no relógio a partir dele, mesmo curta (mesmo nome, esporte e
+dia). Uma gravação mais longa substitui um começo em falso. O que o atleta marcou ou mudou à mão não muda.
+
+Cada atleta precisa ligar **Download activities** da sua marca no Intervals.icu (a tela do Relógio ainda
+não pede isso).
 
 - [ ] Publicar o código.
 - [ ] No Intervals.icu (**Manage App** → webhooks): endereço `https://www.edgarzanin.com/api/watch`,
