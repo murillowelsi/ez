@@ -133,7 +133,8 @@ const AddEventSheet = ({ open, onOpenChange, athleteId, event, onDeleted }: Prop
                 : te.fields.datePlaceholder}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
+          {/* Portalled outside the window, which blocks presses out there, and its Radix layer is another copy */}
+          <PopoverContent className="pointer-events-auto w-auto p-0" align="start">
             <Calendar
               mode="single"
               selected={eventDate}
